@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private AI Lab — Launchpad</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121c30;
+      --card-hover: #182540;
+      --border: #243554;
+      --text: #eef3ff;
+      --muted: #9eb0d0;
+      --green: #34d399;
+      --red: #f87171;
+      --gold: #fbbf24;
+      --blue: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #15233d 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--green);
+      margin-bottom: 0.85rem;
+    }
+    h1 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 auto;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.4rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--blue);
+    }
+    .card h2 {
+      margin: 0 0 0.45rem;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .url-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 0.32rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(96, 165, 250, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      align-self: flex-start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .panel h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.08rem;
+      color: var(--gold);
+    }
+    ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+    }
+    li { margin-bottom: 0.5rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      color: var(--text);
+    }
+    .note {
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-left: 3px solid var(--green);
+      padding-left: 0.85rem;
+      margin-top: 0.9rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">Private Cloud AI Lab &bull; Connected</div>
+      <h1>__GIFT_HEADING__</h1>
+      <p class="subtitle">
+        __GIFT_MESSAGE__
+      </p>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="http://localhost:__HERMES_WEB_PORT__" target="_blank" rel="noopener">
+        <div>
+          <h2>Hermes Agent Web UI</h2>
+          <p>Chat with your private AI agent, explore built-in skills, inspect memories, and schedule tasks.</p>
+        </div>
+        <span class="url-pill">http://localhost:__HERMES_WEB_PORT__</span>
+      </a>
+
+      <a class="card" href="http://localhost:__N8N_PORT__" target="_blank" rel="noopener">
+        <div>
+          <h2>n8n Automations</h2>
+          <p>Build visual workflows connecting Hermes Agent and OpenRouter models to schedules, news feeds, forms, and APIs.</p>
+        </div>
+        <span class="url-pill">http://localhost:__N8N_PORT__</span>
+      </a>
+
+      <div class="card" style="cursor: default;">
+        <div>
+          <h2>Hermes Local API Bridge</h2>
+          <p>Point any local script, CLI, or OpenAI-compatible client on this computer straight at your cloud Hermes Agent.</p>
+        </div>
+        <span class="url-pill">http://localhost:__HERMES_API_PORT__/v1</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Fun First Prompts to Try in Hermes</h3>
+      <ul>
+        <li><code>Use your ai-lab-tutor skill to give me a 2-minute tour of what you can do.</code></li>
+        <li><code>Help me brainstorm a morning briefing workflow using the daily-briefing skill.</code></li>
+        <li><code>Use n8n-workflow-helper to design a simple automation I can import into n8n.</code></li>
+      </ul>
+      <div class="note">
+        <strong>Tip for n8n Form Workflows:</strong> If an n8n Form Trigger displays a <code>https://...ts.net:8443/form/...</code> link, simply replace the host with <code>http://localhost:__N8N_PORT__/form/...</code> in your browser.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Managing Your Local Bridge</h3>
+      <ul>
+        <li>Your bridge lives in <code>~/ai-lab</code> and restarts automatically whenever Docker starts—you can safely eject the USB drive.</li>
+        <li>Check status: <code>cd ~/ai-lab &amp;&amp; docker compose ps</code></li>
+        <li>Stop bridge: <code>cd ~/ai-lab &amp;&amp; docker compose down</code></li>
+        <li>Start bridge: <code>cd ~/ai-lab &amp;&amp; docker compose up -d</code></li>
+      </ul>
+    </section>
+
+    <footer>
+      Private WireGuard tunnel running inside Docker &bull; Bound strictly to <code>127.0.0.1</code>
+    </footer>
+  </div>
+</body>
+</html>

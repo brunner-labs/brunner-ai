@@ -21,14 +21,16 @@ override.tf.json
 .env.*
 **/.env.*
 !local/.env.example
+!usb-kit/kit/.env.example
 *.pem
 *.key
 *.pub
 *.p12
 *.kdbx
 
-# Local All-in-Docker persistent runtime data (never commit)
+# Local All-in-Docker & USB bridge persistent runtime data (never commit)
 local/data/
+usb-kit/kit/state/
 
 # OS & editor artifacts
 .DS_Store

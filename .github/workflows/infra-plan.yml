@@ -6,6 +6,7 @@ on:
       - "infra/**"
       - "app/**"
       - "local/**"
+      - "usb-kit/**"
       - ".github/workflows/infra-*.yml"
   workflow_dispatch:
 
@@ -47,6 +48,9 @@ jobs:
           bash -n app/scripts/ai-lab-maintain.sh
           bash -n app/scripts/render-config.sh
           bash -n local/init.sh
+          bash -n usb-kit/unwrap.sh
+          bash -n usb-kit/prepare-usb.sh
+          bash -n usb-kit/qa-suse-vm.sh
 
       - name: Validate JSON files
         run: |

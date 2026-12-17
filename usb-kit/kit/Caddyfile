@@ -1,0 +1,47 @@
+{
+	auto_https off
+	admin off
+}
+
+# Local Launchpad (http://localhost or http://localhost:<LAUNCHPAD_PORT>)
+:80 {
+	root * /srv/launchpad
+	file_server
+}
+
+# Hermes Agent Web UI -> https://<TS_FQDN> (port 443 on cloud lab)
+:9119 {
+	reverse_proxy https://{$TS_FQDN} {
+		header_up Host {$TS_FQDN}
+		header_up Origin https://{$TS_FQDN}
+		header_down Set-Cookie "(?i);[[:space:]]*Secure" ""
+		header_down Location "^https://{$TS_FQDN}" "http://localhost:{$HERMES_WEB_PORT}"
+		transport http {
+			resolvers 100.100.100.100
+		}
+	}
+}
+
+# n8n Automations -> https://<TS_FQDN>:8443 (port 8443 on cloud lab)
+:5678 {
+	reverse_proxy https://{$TS_FQDN}:8443 {
+		header_up Host {$TS_FQDN}:8443
+		header_up Origin https://{$TS_FQDN}:8443
+		header_down Set-Cookie "(?i);[[:space:]]*Secure" ""
+		header_down Location "^https://{$TS_FQDN}:8443" "http://localhost:{$N8N_PORT}"
+		transport http {
+			resolvers 100.100.100.100
+		}
+	}
+}
+
+# Hermes OpenAI-Compatible API -> https://<TS_FQDN>:8642
+:8642 {
+	reverse_proxy https://{$TS_FQDN}:8642 {
+		header_up Host {$TS_FQDN}:8642
+		header_up Origin https://{$TS_FQDN}:8642
+		transport http {
+			resolvers 100.100.100.100
+		}
+	}
+}

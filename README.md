@@ -35,6 +35,7 @@ flowchart LR
 - **[Linux Dev Environment Guide](docs/DEV-ENVIRONMENT.md)** — Set up Google Antigravity and GitHub CLI (`gh`) over HTTPS on Linux to clone, branch, and open Pull Requests (MRs).
 - **[Setup Guide (OCI Cloud)](docs/SETUP.md)** — Initial OCI, S3 state bucket, Tailscale (GitHub org), OpenRouter, and GitHub Actions Secrets/Variables setup.
 - **[Local All-in-Docker Guide](local/README.md)** — Run the full Hermes + n8n + OpenRouter stack locally in Docker (with an optional Tailscale sidecar profile).
+- **[USB Gift Kit (Docker Bridge)](usb-kit/README.md)** — Deliver the running cloud lab on a thumbdrive using a non-invasive Docker Tailscale + Caddy `localhost` bridge (openSUSE-ready, plus Day 2 local-porting instructions).
 - **[Operator Guide](docs/OPERATOR-GUIDE.md)** — Day-to-day plain-English guide for opening Hermes & n8n, connecting workflows, changing models, and running upgrades.
 - **[Maintenance & Support Runbook](docs/MAINTENANCE.md)** — Upgrading the 50 GB OS boot disk while preserving the 75 GB data volume, rotating keys, restoring backups, and troubleshooting.
 
@@ -47,4 +48,5 @@ flowchart LR
 | `app/scripts/` | Idempotent boot mount/Tailscale bootstrap, config renderer, and maintenance CLI |
 | `app/n8n-workflows/` | Starter n8n workflow pre-wired to Hermes Agent's local OpenAI-compatible API |
 | `local/` | All-in-Docker local variant (`docker-compose.yml`, `init.sh`, `.env.example`, optional Tailscale sidecar) |
+| `usb-kit/` | Thumbdrive delivery kit (`unwrap.sh`, `prepare-usb.sh`, 2-container Tailscale + Caddy `localhost` bridge, and Day 2 local guide) |
 | `.github/workflows/` | `infra-plan.yml`, `infra-apply.yml`, `infra-destroy.yml`, and `lab-maintain.yml` |
