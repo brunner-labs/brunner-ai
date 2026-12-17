@@ -27,19 +27,32 @@ Replace `<lab-address>` below with the private `.ts.net` address listed for the 
 
 ---
 
-## 3. Using Hermes Agent inside n8n
+## 3. Starter Pack: Ready-to-Import n8n Workflows & Hermes Skills
 
-A ready-to-use starter workflow is included in this repository at `app/n8n-workflows/hermes-agent-starter.json`:
+Your AI Lab ships with **5 ready-to-import n8n workflows** (in `app/n8n-workflows/`) and **3 built-in Hermes skills** (automatically loaded into Hermes):
 
+### Starter n8n Workflows
+| File | What It Does | Credential Needed |
+| --- | --- | --- |
+| `hermes-agent-starter.json` | Simple test prompt sent directly to Hermes Agent | Hermes (`Authorization: Bearer <HERMES_API_KEY>`) |
+| `model-arena.json` | Web form that compares **two OpenRouter models side by side** on the same prompt | OpenRouter (`Authorization: Bearer <OPENROUTER_API_KEY>`) |
+| `url-article-summarizer.json` | Web form where you paste any article URL and Hermes returns a 5-bullet summary | Hermes |
+| `morning-briefing.json` | Scheduled RSS news digest summarized by Hermes using the `daily-briefing` skill | Hermes |
+| `openrouter-credit-watchdog.json` | Checks your OpenRouter spend & remaining credit balance (with `< $2` alert branch) | OpenRouter |
+
+**How to import any workflow:**
 1. Open **n8n** (`https://<lab-address>:8443`).
-2. Click **Create Workflow → ⋮ (top right) → Import from File** and select `hermes-agent-starter.json`.
-3. Double-click the **Ask Hermes Agent** node.
-4. Under **Credential for Header Auth**, create a new credential:
-   - **Name:** `Authorization`
-   - **Value:** `Bearer <HERMES_API_KEY>` *(ask your tech support contact for this key if you don't already have it saved)*
-5. Click **Test workflow** — n8n will send a prompt directly to Hermes Agent and display its reply!
+2. Click **Create Workflow → ⋮ (top right) → Import from File** and pick a JSON file from `app/n8n-workflows/`.
+3. Follow the sticky note inside the workflow to attach your **Header Auth** credential once (n8n saves it for all future workflows!).
+4. Click **Test workflow**!
 
 Because Hermes exposes an OpenAI-compatible API at `http://hermes-agent:8642/v1` inside the lab, you can reuse that same URL and credential in any n8n HTTP Request or OpenAI-compatible AI node.
+
+### Starter Hermes Skills (Pre-Loaded Automatically)
+Ask Hermes to use these anytime in chat:
+- **`ai-lab-tutor`** — Explains AI concepts in plain English with 2-minute hands-on experiments.
+- **`n8n-workflow-helper`** — Helps design, troubleshoot, and generate importable n8n workflows tailored to your lab.
+- **`daily-briefing`** — Turns news feeds or articles into a calm, scannable daily digest.
 
 ---
 

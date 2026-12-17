@@ -116,6 +116,13 @@ else
   echo "[init] Updated model.default -> ${OPENROUTER_MODEL} in ${HERMES_CFG}"
 fi
 
+# Seed starter Hermes skills non-destructively (preserves user edits).
+STARTER_SKILLS="${SCRIPT_DIR}/../app/hermes-skills"
+if [[ -d "${STARTER_SKILLS}" ]]; then
+  mkdir -p "${HERMES_DIR}/skills"
+  cp -rn "${STARTER_SKILLS}/." "${HERMES_DIR}/skills/" 2>/dev/null || true
+fi
+
 echo ""
 echo "[init] Local AI Lab is ready!"
 if [[ -z "${OPENROUTER_API_KEY}" ]]; then

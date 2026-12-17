@@ -25,11 +25,20 @@ write_files:
     encoding: b64
     content: ${docker_compose_b64}
 
-  - path: /opt/ai-lab/templates/hermes-agent-starter.json
+%{ for name, b64 in n8n_workflows ~}
+  - path: /opt/ai-lab/templates/${name}
     owner: root:root
     permissions: "0644"
     encoding: b64
-    content: ${starter_workflow_b64}
+    content: ${b64}
+%{ endfor ~}
+%{ for relpath, b64 in hermes_skills ~}
+  - path: /opt/ai-lab/hermes-skills/${relpath}
+    owner: root:root
+    permissions: "0644"
+    encoding: b64
+    content: ${b64}
+%{ endfor ~}
 
   - path: /usr/local/bin/render-config.sh
     owner: root:root

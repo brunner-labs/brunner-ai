@@ -1,0 +1,100 @@
+{
+  "name": "Web Article Summarizer (via Hermes Agent)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Article Summarizer",
+        "formDescription": "Paste any public article URL and Hermes will summarize it clearly.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Article URL",
+              "placeholder": "https://example.com/article",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Focus Question (optional)",
+              "placeholder": "What are the main practical takeaways?",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "sum-form-1",
+      "name": "URL Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json['Article URL'] }}",
+        "options": {
+          "response": { "response": { "responseFormat": "text" } },
+          "timeout": 30000
+        }
+      },
+      "id": "sum-fetch-1",
+      "name": "Fetch Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = String($json.data || $json.body || '');\nconst text = html\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim()\n  .slice(0, 12000);\nconst form = $('URL Form').first().json;\nreturn [{ json: { url: form['Article URL'], focus: form['Focus Question (optional)'] || '', text } }];"
+      },
+      "id": "sum-clean-1",
+      "name": "Extract Readable Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://hermes-agent:8642/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"hermes-agent\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify('Summarize this article from ' + $json.url + ' in 5 concise bullet points plus 1 bottom-line takeaway.' + ($json.focus ? ' Also answer: ' + $json.focus : '') + '\\n\\nArticle text:\\n' + $json.text) }}\n    }\n  ]\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "sum-hermes-1",
+      "name": "Summarize with Hermes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Article Summarizer Setup\n\n1. Open **Summarize with Hermes** and select your `Hermes` Header Auth credential (`Authorization: Bearer YOUR_HERMES_API_KEY`).\n2. Click **Test workflow** (or activate it and bookmark the Form URL) to paste any URL and get a clean summary from Hermes.",
+        "height": 180,
+        "width": 440
+      },
+      "id": "sum-note-1",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 60]
+    }
+  ],
+  "connections": {
+    "URL Form": {
+      "main": [[{ "node": "Fetch Page", "type": "main", "index": 0 }]]
+    },
+    "Fetch Page": {
+      "main": [[{ "node": "Extract Readable Text", "type": "main", "index": 0 }]]
+    },
+    "Extract Readable Text": {
+      "main": [[{ "node": "Summarize with Hermes", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "1"
+}

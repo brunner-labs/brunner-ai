@@ -69,11 +69,18 @@ chown -R 1000:1000 \
   "${MOUNT_POINT}/n8n" \
   "${MOUNT_POINT}/n8n-templates"
 
-# Copy latest compose & starter workflow from image into persistent volume.
+# Copy latest compose & starter workflows from image into persistent volume.
 cp /opt/ai-lab/docker-compose.yml "${MOUNT_POINT}/config/docker-compose.yml"
-if [[ -f /opt/ai-lab/templates/hermes-agent-starter.json ]]; then
-  cp /opt/ai-lab/templates/hermes-agent-starter.json "${MOUNT_POINT}/n8n-templates/hermes-agent-starter.json"
-  chown 1000:1000 "${MOUNT_POINT}/n8n-templates/hermes-agent-starter.json"
+if [[ -d /opt/ai-lab/templates ]]; then
+  cp -f /opt/ai-lab/templates/*.json "${MOUNT_POINT}/n8n-templates/" 2>/dev/null || true
+  chown -R 1000:1000 "${MOUNT_POINT}/n8n-templates"
+fi
+
+# Seed starter Hermes skills non-destructively (never overwrites user-edited skills).
+if [[ -d /opt/ai-lab/hermes-skills ]]; then
+  mkdir -p "${MOUNT_POINT}/hermes/skills"
+  cp -rn /opt/ai-lab/hermes-skills/. "${MOUNT_POINT}/hermes/skills/" 2>/dev/null || true
+  chown -R 1000:1000 "${MOUNT_POINT}/hermes/skills"
 fi
 
 # 4. Load bootstrap env if present (first boot or freshly replaced boot disk).

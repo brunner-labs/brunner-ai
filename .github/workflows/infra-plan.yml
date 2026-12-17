@@ -50,7 +50,9 @@ jobs:
 
       - name: Validate JSON files
         run: |
-          jq empty app/n8n-workflows/hermes-agent-starter.json
+          for f in app/n8n-workflows/*.json; do
+            jq empty "$f"
+          done
           jq empty local/tailscale/serve.json
 
   plan:

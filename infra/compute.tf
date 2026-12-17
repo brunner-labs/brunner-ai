@@ -15,6 +15,16 @@ locals {
     "TZ='${replace(var.timezone, "'", "'\\''")}'",
   ]
 
+  n8n_workflows = {
+    for f in sort(fileset("${path.module}/../app/n8n-workflows", "*.json")) :
+    f => base64encode(file("${path.module}/../app/n8n-workflows/${f}"))
+  }
+
+  hermes_skills = {
+    for f in sort(fileset("${path.module}/../app/hermes-skills", "**/*.md")) :
+    f => base64encode(file("${path.module}/../app/hermes-skills/${f}"))
+  }
+
   cloud_init_rendered = templatefile("${path.module}/templates/cloud-init.yaml.tftpl", {
     timezone                 = var.timezone
     bootstrap_env_b64        = base64encode("${join("\n", local.bootstrap_env_lines)}\n")
@@ -22,7 +32,8 @@ locals {
     bootstrap_script_b64     = base64encode(file("${path.module}/../app/scripts/ai-lab-bootstrap.sh"))
     maintain_script_b64      = base64encode(file("${path.module}/../app/scripts/ai-lab-maintain.sh"))
     render_config_script_b64 = base64encode(file("${path.module}/../app/scripts/render-config.sh"))
-    starter_workflow_b64     = base64encode(file("${path.module}/../app/n8n-workflows/hermes-agent-starter.json"))
+    n8n_workflows            = local.n8n_workflows
+    hermes_skills            = local.hermes_skills
   })
 
   instance_metadata = merge(
