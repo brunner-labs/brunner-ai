@@ -66,7 +66,7 @@ Plug in a FAT32/exFAT USB thumbdrive and run the builder helper from the repo ro
 ./usb-kit/prepare-usb.sh /run/media/$USER/YOUR_USB_NAME
 ```
 
-The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, and an optional custom holiday greeting (saved only to the USB drive, never committed to git).
+The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, and an optional custom holiday greeting (saved only to the USB drive, never committed to git), and also copies `docs/WELCOME-CARD.md`, `docs/OPERATOR-GUIDE.md`, and the starter workflows from `app/n8n-workflows/` onto the USB drive for offline reference.
 
 ### 1.5 Pre-Delivery QA in a Clean openSUSE VM (macOS via Lima)
 If you have [Lima](https://lima-vm.io/) (`limactl`, e.g. from Colima) installed on macOS, you can validate the entire `zypper` → Docker → Tailscale → Caddy → Launchpad flow in a disposable openSUSE Leap or Tumbleweed VM with a simulated read-only USB mount:
@@ -131,5 +131,5 @@ Because Day 1 already installed Docker, moving to a **100% local stack** (runnin
 If he has built workflows, memories, or skills on the cloud server and wants to bring them over:
 1. Run **Actions → Lab Maintain & Upgrade → `backup`** on GitHub to create a fresh tarball under `/mnt/data/backups/` on the OCI VM.
 2. Copy the latest backup archive from the cloud VM (over Tailscale SSH as an admin) to his machine.
-3. Extract `hermes/` and `n8n/` into `local/data/hermes/` and `local/data/n8n/` inside the cloned repo, set `N8N_ENCRYPTION_KEY` in `local/.env` to match the cloud lab's key (so saved n8n credentials decrypt cleanly), run `./init.sh`, and start with `docker compose up -d`.
+3. Extract `hermes/`, `n8n/`, and `workspace/` into `local/data/hermes/`, `local/data/n8n/`, and `local/data/workspace/` inside the cloned repo, set `N8N_ENCRYPTION_KEY` in `local/.env` to match the cloud lab's key (so saved n8n credentials decrypt cleanly), run `./init.sh`, and start with `docker compose up -d`.
 4. To return to the cloud bridge anytime, stop `local/` (`docker compose down`) and restart `~/ai-lab` (`docker compose up -d`).

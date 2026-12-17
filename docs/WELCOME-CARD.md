@@ -6,14 +6,15 @@
 
 ## Your Private Lab Details
 
-| Item | Fill In Before Gifting |
-| --- | --- |
-| **Tailscale Sign-In Account** | `GitHub username: _______________________` |
-| **Hermes Agent Web UI** | `https://________________________________` |
-| **n8n Automations** | `https://___________________________:8443` |
-| **Tech Support / Credit Top-Ups** | `Call / Text: ___________________________` |
+| Item | USB Gift Bridge (`bash unwrap.sh`) | Direct Tailscale App |
+| --- | --- | --- |
+| **Launchpad / Home** | `http://localhost` *(or `:8080`)* | *(bookmark links below)* |
+| **Hermes Agent Web UI** | `http://localhost:9119` | `https://________________________` |
+| **n8n Automations** | `http://localhost:5678` | `https://___________________:8443` |
+| **Sign-In / Account** | *Automatic via USB bridge* | `GitHub: ________________________` |
+| **Tech Support / Credits** | `Call / Text: _____________________________________________` | |
 
-> **Remember:** Everything is private to your **Tailscale** network—make sure the Tailscale app is switched **On** in your menu bar or system tray before opening the links above.
+> **Remember:** Everything stays private to your encrypted **Tailscale** network. If using the **USB Gift Bridge**, just leave Docker running and open `http://localhost` (no host VPN needed). If connecting directly with the Tailscale app on another device, make sure Tailscale is switched **On** first.
 
 ---
 

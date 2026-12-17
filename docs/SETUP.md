@@ -45,17 +45,18 @@ OCI Always Free includes 20 GB of Object Storage.
 2. In the **Tailscale Admin Console → DNS**:
    - Enable **MagicDNS**
    - Enable **HTTPS Certificates** (required for `tailscale serve` automatic TLS)
-3. In **Access Controls**, configure `tagOwners` and `ssh` so the VM (`tag:ai-lab`), GitHub Actions (`tag:ci`), and your tailnet members can access the lab:
+3. In **Access Controls**, configure `tagOwners`, `grants`, and `ssh` so the cloud VM (`tag:ai-lab`), GitHub Actions (`tag:ci`), your tailnet members, and the optional USB gift bridge (`tag:operator`, see [usb-kit/README.md](../usb-kit/README.md)) can reach the lab cleanly:
 
 ```jsonc
 {
   "tagOwners": {
     "tag:ai-lab": ["autogroup:admin"],
-    "tag:ci": ["autogroup:admin"]
+    "tag:ci": ["autogroup:admin"],
+    "tag:operator": ["autogroup:admin"]
   },
   "grants": [
     {
-      "src": ["autogroup:member"],
+      "src": ["autogroup:member", "tag:operator"],
       "dst": ["tag:ai-lab"],
       "ip": ["*"]
     },

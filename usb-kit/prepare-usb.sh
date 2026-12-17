@@ -85,11 +85,22 @@ escape_sed() {
   printf '%s' "$1" | sed -e 's/[\\|&]/\\&/g'
 }
 
-mkdir -p "${TARGET_DIR}/kit/launchpad"
+mkdir -p "${TARGET_DIR}/kit/launchpad" "${TARGET_DIR}/docs" "${TARGET_DIR}/starter-workflows"
 
 cp "${SCRIPT_DIR}/unwrap.sh" "${TARGET_DIR}/unwrap.sh"
 cp "${SCRIPT_DIR}/kit/docker-compose.yml" "${TARGET_DIR}/kit/docker-compose.yml"
 cp "${SCRIPT_DIR}/kit/Caddyfile" "${TARGET_DIR}/kit/Caddyfile"
+
+# Bundle offline operator docs and starter n8n workflows onto the USB drive.
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+for doc in WELCOME-CARD.md OPERATOR-GUIDE.md; do
+  if [[ -f "${REPO_ROOT}/docs/${doc}" ]]; then
+    cp "${REPO_ROOT}/docs/${doc}" "${TARGET_DIR}/docs/${doc}"
+  fi
+done
+if [[ -d "${REPO_ROOT}/app/n8n-workflows" ]]; then
+  cp -f "${REPO_ROOT}/app/n8n-workflows/"*.json "${TARGET_DIR}/starter-workflows/" 2>/dev/null || true
+fi
 
 # Stamp the custom heading & message into the USB's launchpad HTML (ports are rendered by unwrap.sh)
 sed \
