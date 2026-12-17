@@ -31,13 +31,15 @@ Replace `<lab-address>` below with the private `.ts.net` address listed for the 
 
 ## 3. Starter Pack: Ready-to-Import n8n Workflows & Hermes Skills
 
-Your AI Lab ships with **5 ready-to-import n8n workflows** (in `app/n8n-workflows/`) and **3 built-in Hermes skills** (automatically loaded into Hermes):
+Your AI Lab ships with **7 ready-to-import n8n workflows** (in `app/n8n-workflows/`, and copied into `~/ai-lab/starter-workflows/` if using the USB kit) and **3 built-in Hermes skills** (automatically loaded into Hermes). See **[Lab Experiments & Prompt Playbook](EXPERIMENTS.md)** for fun ideas to try!
 
 ### Starter n8n Workflows
 | File | What It Does | Credential Needed |
 | --- | --- | --- |
 | `hermes-agent-starter.json` | Simple test prompt sent directly to Hermes Agent | Hermes (`Authorization: Bearer <HERMES_API_KEY>`) |
 | `model-arena.json` | Web form that compares **two OpenRouter models side by side** on the same prompt | OpenRouter (`Authorization: Bearer <OPENROUTER_API_KEY>`) |
+| `three-persona-roundtable.json` | Web form that answers one question from **3 contrasting personas** (Teacher, Skeptical Engineer, Brainstormer) | OpenRouter |
+| `photo-identifier.json` | Web form with **photo upload** ("What is this?") powered by a vision-capable OpenRouter model | OpenRouter |
 | `url-article-summarizer.json` | Web form where you paste any article URL and Hermes returns a 5-bullet summary | Hermes |
 | `morning-briefing.json` | Scheduled RSS news digest summarized by Hermes using the `daily-briefing` skill | Hermes |
 | `openrouter-credit-watchdog.json` | Checks your OpenRouter spend & remaining credit balance (with `< $2` alert branch) | OpenRouter |

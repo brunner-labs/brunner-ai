@@ -67,13 +67,17 @@ jobs:
           root = pathlib.Path(".")
           tpl = (root / "infra/templates/cloud-init.yaml.tftpl").read_text(encoding="utf-8")
 
+          def indent6(text: str) -> str:
+              lines = text.rstrip("\n").splitlines()
+              return "\n".join(lines[:1] + [("      " + l if l else "") for l in lines[1:]])
+
           wf_files = sorted((root / "app/n8n-workflows").glob("*.json"))
           wf_block = "\n".join(
               f"  - path: /opt/ai-lab/templates/{f.name}\n"
               f"    owner: root:root\n"
               f"    permissions: \"0644\"\n"
-              f"    encoding: b64\n"
-              f"    content: {base64.b64encode(f.read_bytes()).decode()}"
+              f"    content: |\n"
+              f"      {indent6(f.read_text(encoding='utf-8'))}"
               for f in wf_files
           )
 
@@ -82,20 +86,20 @@ jobs:
               f"  - path: /opt/ai-lab/hermes-skills/{f.relative_to(root / 'app/hermes-skills').as_posix()}\n"
               f"    owner: root:root\n"
               f"    permissions: \"0644\"\n"
-              f"    encoding: b64\n"
-              f"    content: {base64.b64encode(f.read_bytes()).decode()}"
+              f"    content: |\n"
+              f"      {indent6(f.read_text(encoding='utf-8'))}"
               for f in skill_files
           )
 
-          rendered = re.sub(r"%\{ for name, b64 in n8n_workflows ~\}.*?%\{ endfor ~\}", lambda _: wf_block, tpl, flags=re.S)
-          rendered = re.sub(r"%\{ for relpath, b64 in hermes_skills ~\}.*?%\{ endfor ~\}", lambda _: skill_block, rendered, flags=re.S)
+          rendered = re.sub(r"%\{ for name, raw in n8n_workflows ~\}.*?%\{ endfor ~\}", lambda _: wf_block, tpl, flags=re.S)
+          rendered = re.sub(r"%\{ for relpath, raw in hermes_skills ~\}.*?%\{ endfor ~\}", lambda _: skill_block, rendered, flags=re.S)
           replacements = {
               "${timezone}": "UTC",
               "${bootstrap_env_b64}": base64.b64encode(b"TS_AUTH_KEY='placeholder'\n").decode(),
-              "${docker_compose_b64}": base64.b64encode((root / "app/docker-compose.yml").read_bytes()).decode(),
-              "${bootstrap_script_b64}": base64.b64encode((root / "app/scripts/ai-lab-bootstrap.sh").read_bytes()).decode(),
-              "${maintain_script_b64}": base64.b64encode((root / "app/scripts/ai-lab-maintain.sh").read_bytes()).decode(),
-              "${render_config_script_b64}": base64.b64encode((root / "app/scripts/render-config.sh").read_bytes()).decode(),
+              "${indent(6, docker_compose_raw)}": indent6((root / "app/docker-compose.yml").read_text(encoding="utf-8")),
+              "${indent(6, bootstrap_script_raw)}": indent6((root / "app/scripts/ai-lab-bootstrap.sh").read_text(encoding="utf-8")),
+              "${indent(6, maintain_script_raw)}": indent6((root / "app/scripts/ai-lab-maintain.sh").read_text(encoding="utf-8")),
+              "${indent(6, render_config_raw)}": indent6((root / "app/scripts/render-config.sh").read_text(encoding="utf-8")),
           }
           for k, v in replacements.items():
               rendered = rendered.replace(k, v)

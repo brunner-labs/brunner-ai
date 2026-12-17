@@ -35,8 +35,16 @@
       text-align: center;
       margin-bottom: 2.25rem;
     }
+    .badge-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+    }
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       padding: 0.3rem 0.85rem;
       border-radius: 999px;
       font-size: 0.82rem;
@@ -46,7 +54,40 @@
       background: rgba(52, 211, 153, 0.14);
       border: 1px solid rgba(52, 211, 153, 0.35);
       color: var(--green);
-      margin-bottom: 0.85rem;
+    }
+    .badge.checking {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+    }
+    .badge.offline {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--red);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+    .dot.offline { background: var(--red); }
+    .refresh-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .refresh-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
     }
     h1 {
       margin: 0 0 0.6rem;
@@ -82,12 +123,23 @@
       background: var(--card-hover);
       border-color: var(--blue);
     }
-    .card h2 {
-      margin: 0 0 0.45rem;
-      font-size: 1.2rem;
+    .card-head {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--muted);
     }
     .card p {
       margin: 0 0 1rem;
@@ -113,16 +165,101 @@
       margin-bottom: 1.25rem;
     }
     .panel h3 {
-      margin: 0 0 0.75rem;
+      margin: 0 0 0.85rem;
       font-size: 1.08rem;
       color: var(--gold);
     }
-    ul {
+    .prompt-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .prompt-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .prompt-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      background: rgba(96, 165, 250, 0.15);
+      color: var(--blue);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(96, 165, 250, 0.28); }
+    .copy-btn.copied {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--gold);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    .quest-progress {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+    .quest-list {
+      list-style: none;
+      margin: 0.9rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .quest-item label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .quest-item input[type="checkbox"] {
+      margin-top: 0.25rem;
+      accent-color: var(--green);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .quest-item.done label {
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+    .quest-item strong { color: var(--text); }
+    ul.simple {
       margin: 0;
       padding-left: 1.2rem;
       color: var(--muted);
     }
-    li { margin-bottom: 0.5rem; }
+    ul.simple li { margin-bottom: 0.5rem; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.88em;
@@ -136,7 +273,7 @@
       color: var(--muted);
       border-left: 3px solid var(--green);
       padding-left: 0.85rem;
-      margin-top: 0.9rem;
+      margin-top: 0.95rem;
     }
     footer {
       text-align: center;
@@ -149,7 +286,13 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="badge">Private Cloud AI Lab &bull; Connected</div>
+      <div class="badge-row">
+        <div id="overall-badge" class="badge checking">
+          <span id="overall-dot" class="dot"></span>
+          <span id="overall-text">Checking Cloud Lab...</span>
+        </div>
+        <button id="refresh-btn" class="refresh-btn" type="button">Refresh Status</button>
+      </div>
       <h1>__GIFT_HEADING__</h1>
       <p class="subtitle">
         __GIFT_MESSAGE__
@@ -159,7 +302,10 @@
     <section class="grid">
       <a class="card" href="http://localhost:__HERMES_WEB_PORT__" target="_blank" rel="noopener">
         <div>
-          <h2>Hermes Agent Web UI</h2>
+          <div class="card-head">
+            <h2>Hermes Agent Web UI</h2>
+            <span class="status-chip"><span id="hermes-dot" class="dot"></span><span id="hermes-status">Checking</span></span>
+          </div>
           <p>Chat with your private AI agent, explore built-in skills, inspect memories, and schedule tasks.</p>
         </div>
         <span class="url-pill">http://localhost:__HERMES_WEB_PORT__</span>
@@ -167,7 +313,10 @@
 
       <a class="card" href="http://localhost:__N8N_PORT__" target="_blank" rel="noopener">
         <div>
-          <h2>n8n Automations</h2>
+          <div class="card-head">
+            <h2>n8n Automations</h2>
+            <span class="status-chip"><span id="n8n-dot" class="dot"></span><span id="n8n-status">Checking</span></span>
+          </div>
           <p>Build visual workflows connecting Hermes Agent and OpenRouter models to schedules, news feeds, forms, and APIs.</p>
         </div>
         <span class="url-pill">http://localhost:__N8N_PORT__</span>
@@ -175,7 +324,10 @@
 
       <div class="card" style="cursor: default;">
         <div>
-          <h2>Hermes Local API Bridge</h2>
+          <div class="card-head">
+            <h2>Hermes Local API Bridge</h2>
+            <span class="status-chip"><span id="api-dot" class="dot"></span><span id="api-status">Ready</span></span>
+          </div>
           <p>Point any local script, CLI, or OpenAI-compatible client on this computer straight at your cloud Hermes Agent.</p>
         </div>
         <span class="url-pill">http://localhost:__HERMES_API_PORT__/v1</span>
@@ -183,11 +335,20 @@
     </section>
 
     <section class="panel">
-      <h3>Fun First Prompts to Try in Hermes</h3>
-      <ul>
-        <li><code>Use your ai-lab-tutor skill to give me a 2-minute tour of what you can do.</code></li>
-        <li><code>Help me brainstorm a morning briefing workflow using the daily-briefing skill.</code></li>
-        <li><code>Use n8n-workflow-helper to design a simple automation I can import into n8n.</code></li>
+      <h3>Fun First Prompts to Try in Hermes (1-Click Copy)</h3>
+      <ul class="prompt-list">
+        <li class="prompt-item">
+          <span class="prompt-text">Use your ai-lab-tutor skill to give me a 2-minute tour of what you can do.</span>
+          <button class="copy-btn" type="button" data-copy="Use your ai-lab-tutor skill to give me a 2-minute tour of what you can do.">Copy</button>
+        </li>
+        <li class="prompt-item">
+          <span class="prompt-text">Remember that I love tinkering with home projects—suggest 3 fun experiments we can try this week.</span>
+          <button class="copy-btn" type="button" data-copy="Remember that I love tinkering with home projects—suggest 3 fun experiments we can try this week.">Copy</button>
+        </li>
+        <li class="prompt-item">
+          <span class="prompt-text">Use n8n-workflow-helper to design a simple automation I can import into n8n.</span>
+          <button class="copy-btn" type="button" data-copy="Use n8n-workflow-helper to design a simple automation I can import into n8n.">Copy</button>
+        </li>
       </ul>
       <div class="note">
         <strong>Tip for n8n Form Workflows:</strong> If an n8n Form Trigger displays a <code>https://...ts.net:8443/form/...</code> link, simply replace the host with <code>http://localhost:__N8N_PORT__/form/...</code> in your browser.
@@ -195,9 +356,25 @@
     </section>
 
     <section class="panel">
+      <details open>
+        <summary>
+          <span>5-Level AI Lab Quest List</span>
+          <span id="quest-progress" class="quest-progress">0 / 5 completed</span>
+        </summary>
+        <ul class="quest-list" id="quest-list">
+          <li class="quest-item"><label><input type="checkbox" data-quest="q1" /><span><strong>Level 1 — Teach Hermes About You:</strong> Introduce yourself in Hermes Web UI and test tomorrow whether it remembers your hobbies.</span></label></li>
+          <li class="quest-item"><label><input type="checkbox" data-quest="q2" /><span><strong>Level 2 — Run the Model Arena:</strong> Import <code>model-arena.json</code> (from <code>~/ai-lab/starter-workflows/</code>) into n8n and pit two OpenRouter models against each other.</span></label></li>
+          <li class="quest-item"><label><input type="checkbox" data-quest="q3" /><span><strong>Level 3 — Try a Fun Form Workflow:</strong> Import <code>photo-identifier.json</code> or <code>three-persona-roundtable.json</code> and test it in your browser.</span></label></li>
+          <li class="quest-item"><label><input type="checkbox" data-quest="q4" /><span><strong>Level 4 — Create a Custom Skill:</strong> Ask Hermes to write and save a brand-new skill tailored to one of your favorite hobbies.</span></label></li>
+          <li class="quest-item"><label><input type="checkbox" data-quest="q5" /><span><strong>Level 5 — Automate While You Sleep:</strong> Activate <code>morning-briefing.json</code> in n8n or connect Telegram to text your AI lab from your phone.</span></label></li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="panel">
       <h3>Managing Your Local Bridge</h3>
-      <ul>
-        <li>Your bridge lives in <code>~/ai-lab</code> and restarts automatically whenever Docker starts—you can safely eject the USB drive.</li>
+      <ul class="simple">
+        <li>Your bridge, guides (<code>~/ai-lab/docs/</code>), and starter workflows (<code>~/ai-lab/starter-workflows/</code>) stay on this computer—you can safely eject the USB drive.</li>
         <li>Check status: <code>cd ~/ai-lab &amp;&amp; docker compose ps</code></li>
         <li>Stop bridge: <code>cd ~/ai-lab &amp;&amp; docker compose down</code></li>
         <li>Start bridge: <code>cd ~/ai-lab &amp;&amp; docker compose up -d</code></li>
@@ -208,5 +385,118 @@
       Private WireGuard tunnel running inside Docker &bull; Bound strictly to <code>127.0.0.1</code>
     </footer>
   </div>
+
+  <script>
+    (function () {
+      async function probe(url) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+          return res.status > 0 && res.status < 500;
+        } catch (_) {
+          return false;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function setStatus(dotId, textId, online) {
+        const dot = document.getElementById(dotId);
+        const txt = document.getElementById(textId);
+        dot.className = "dot " + (online ? "online" : "offline");
+        txt.textContent = online ? "Online" : "Offline";
+      }
+
+      async function checkAll() {
+        const badge = document.getElementById("overall-badge");
+        const oDot = document.getElementById("overall-dot");
+        const oTxt = document.getElementById("overall-text");
+        badge.className = "badge checking";
+        oDot.className = "dot";
+        oTxt.textContent = "Checking Cloud Lab...";
+
+        const [hermesOk, n8nOk] = await Promise.all([
+          probe("/health/hermes"),
+          probe("/health/n8n")
+        ]);
+
+        setStatus("hermes-dot", "hermes-status", hermesOk);
+        setStatus("n8n-dot", "n8n-status", n8nOk);
+        setStatus("api-dot", "api-status", hermesOk);
+
+        if (hermesOk && n8nOk) {
+          badge.className = "badge";
+          oDot.className = "dot online";
+          oTxt.textContent = "Private Cloud AI Lab • Online";
+        } else if (hermesOk || n8nOk) {
+          badge.className = "badge checking";
+          oDot.className = "dot";
+          oTxt.textContent = "Partially Online • Starting Up";
+        } else {
+          badge.className = "badge offline";
+          oDot.className = "dot offline";
+          oTxt.textContent = "Cloud Lab Unreachable";
+        }
+      }
+
+      document.getElementById("refresh-btn").addEventListener("click", checkAll);
+      checkAll();
+
+      // 1-click Copy Prompt buttons
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const text = btn.getAttribute("data-copy") || "";
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (_) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = "Copy";
+            btn.classList.remove("copied");
+          }, 1600);
+        });
+      });
+
+      // Persistent 5-Level Quest checklist (localStorage)
+      const STORAGE_KEY = "ai_lab_quests_v1";
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) {}
+
+      function updateProgress() {
+        const boxes = document.querySelectorAll('input[data-quest]');
+        let done = 0;
+        boxes.forEach((box) => {
+          const li = box.closest(".quest-item");
+          if (box.checked) {
+            done++;
+            li.classList.add("done");
+          } else {
+            li.classList.remove("done");
+          }
+        });
+        document.getElementById("quest-progress").textContent = done + " / " + boxes.length + " completed";
+      }
+
+      document.querySelectorAll('input[data-quest]').forEach((box) => {
+        const id = box.getAttribute("data-quest");
+        box.checked = Boolean(saved[id]);
+        box.addEventListener("change", () => {
+          saved[id] = box.checked;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+          updateProgress();
+        });
+      });
+      updateProgress();
+    })();
+  </script>
 </body>
 </html>

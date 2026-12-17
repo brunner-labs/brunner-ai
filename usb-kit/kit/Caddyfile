@@ -4,9 +4,32 @@
 }
 
 # Local Launchpad (http://localhost or http://localhost:<LAUNCHPAD_PORT>)
+# Includes same-origin /health/* probes so Launchpad status dots work with zero CORS issues.
 :80 {
-	root * /srv/launchpad
-	file_server
+	handle /health/hermes {
+		rewrite * /
+		reverse_proxy https://{$TS_FQDN} {
+			header_up Host {$TS_FQDN}
+			transport http {
+				resolvers 100.100.100.100
+			}
+		}
+	}
+
+	handle /health/n8n {
+		rewrite * /healthz
+		reverse_proxy https://{$TS_FQDN}:8443 {
+			header_up Host {$TS_FQDN}:8443
+			transport http {
+				resolvers 100.100.100.100
+			}
+		}
+	}
+
+	handle {
+		root * /srv/launchpad
+		file_server
+	}
 }
 
 # Hermes Agent Web UI -> https://<TS_FQDN> (port 443 on cloud lab)

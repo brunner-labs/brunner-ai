@@ -218,6 +218,16 @@ main() {
   cp "${KIT_SRC}/Caddyfile" "${INSTALL_DIR}/Caddyfile"
   cp "${KIT_SRC}/launchpad/index.html" "${INSTALL_DIR}/launchpad/index.html"
 
+  # Also preserve bundled offline docs and starter workflows after ejecting the USB drive.
+  if [[ -d "${SCRIPT_DIR}/docs" ]]; then
+    mkdir -p "${INSTALL_DIR}/docs"
+    cp -rf "${SCRIPT_DIR}/docs/." "${INSTALL_DIR}/docs/"
+  fi
+  if [[ -d "${SCRIPT_DIR}/starter-workflows" ]]; then
+    mkdir -p "${INSTALL_DIR}/starter-workflows"
+    cp -rf "${SCRIPT_DIR}/starter-workflows/." "${INSTALL_DIR}/starter-workflows/"
+  fi
+
   # Preserve an existing enrolled state if re-running, otherwise copy fresh .env from USB.
   if [[ -f "${INSTALL_DIR}/.env" && -f "${INSTALL_DIR}/state/tailscale/tailscaled.state" ]]; then
     info "Existing enrolled bridge detected in ${INSTALL_DIR}; keeping existing .env and Tailscale state."
@@ -319,17 +329,21 @@ main() {
   if command -v curl >/dev/null 2>&1; then
     info "Verifying end-to-end connection to your cloud AI Lab..."
     local reached=false
+    local http_code=""
     for _ in $(seq 1 15); do
-      if curl -fsS -o /dev/null --max-time 4 "http://127.0.0.1:${HERMES_WEB_PORT}/" 2>/dev/null; then
-        reached=true
-        break
-      fi
+      http_code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 4 "http://127.0.0.1:${HERMES_WEB_PORT}/" 2>/dev/null || echo "000")"
+      case "${http_code}" in
+        200|301|302|401|403)
+          reached=true
+          break
+          ;;
+      esac
       sleep 2
     done
     if [[ "${reached}" == "true" ]]; then
-      ok "Cloud Hermes Agent Web UI is reachable at http://localhost:${HERMES_WEB_PORT}!"
+      ok "Cloud Hermes Agent Web UI is reachable at http://localhost:${HERMES_WEB_PORT} (HTTP ${http_code})!"
     else
-      warn "Tunnel is up, but Hermes UI did not respond yet. Give it a few seconds and refresh ${launchpad_url}."
+      warn "Tunnel is up, but Hermes UI did not respond yet (last HTTP ${http_code}). Give it a few seconds and refresh ${launchpad_url}."
     fi
   fi
 

@@ -33,6 +33,7 @@ flowchart LR
 ## Documentation
 
 - **[Printable 1-Page Welcome Card](docs/WELCOME-CARD.md)** — Gift-ready 1-page quick-start card with fill-in-the-blank URLs and 5 first-day experiments.
+- **[Lab Experiments & Prompt Playbook](docs/EXPERIMENTS.md)** — Non-technical menu of fun prompts, home/DIY experiments, and the 5-level AI Lab quest list.
 - **[Linux Dev Environment Guide](docs/DEV-ENVIRONMENT.md)** — Set up Google Antigravity and GitHub CLI (`gh`) over HTTPS on Linux to clone, branch, and open Pull Requests (MRs).
 - **[Setup Guide (OCI Cloud)](docs/SETUP.md)** — Initial OCI, S3 state bucket, Tailscale (GitHub org), OpenRouter, and GitHub Actions Secrets/Variables setup.
 - **[Local All-in-Docker Guide](local/README.md)** — Run the full Hermes + n8n + OpenRouter stack locally in Docker (with an optional Tailscale sidecar profile).
