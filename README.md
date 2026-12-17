@@ -32,6 +32,7 @@ flowchart LR
 
 ## Documentation
 
+- **[Linux Dev Environment Guide](docs/DEV-ENVIRONMENT.md)** — Set up Google Antigravity and GitHub CLI (`gh`) over HTTPS on Linux to clone, branch, and open Pull Requests (MRs).
 - **[Setup Guide (OCI Cloud)](docs/SETUP.md)** — Initial OCI, S3 state bucket, Tailscale (GitHub org), OpenRouter, and GitHub Actions Secrets/Variables setup.
 - **[Local All-in-Docker Guide](local/README.md)** — Run the full Hermes + n8n + OpenRouter stack locally in Docker (with an optional Tailscale sidecar profile).
 - **[Operator Guide](docs/OPERATOR-GUIDE.md)** — Day-to-day plain-English guide for opening Hermes & n8n, connecting workflows, changing models, and running upgrades.
