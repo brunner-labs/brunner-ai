@@ -1,0 +1,87 @@
+name: ai-lab
+
+services:
+  hermes-agent:
+    image: nousresearch/hermes-agent:${HERMES_IMAGE_TAG:-latest}
+    container_name: hermes-agent
+    restart: unless-stopped
+    mem_limit: 2g
+    command: ["gateway", "run"]
+    ports:
+      # Loopback-only on host; n8n reaches Hermes over the private ai-lab-net bridge
+      # at http://hermes-agent:8642/v1 and Tailscale Serve proxies HTTPS :8642 if needed.
+      - "127.0.0.1:8642:8642"
+    volumes:
+      - /mnt/data/hermes:/opt/data
+    environment:
+      TZ: ${TZ:-UTC}
+      HERMES_UID: "1000"
+      HERMES_GID: "1000"
+      HERMES_HOME: /opt/data
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      API_SERVER_ENABLED: "true"
+      API_SERVER_HOST: "0.0.0.0"
+      API_SERVER_PORT: "8642"
+      API_SERVER_KEY: ${HERMES_API_KEY}
+    networks:
+      - ai-lab-net
+
+  hermes-dashboard:
+    image: nousresearch/hermes-agent:${HERMES_IMAGE_TAG:-latest}
+    container_name: hermes-dashboard
+    restart: unless-stopped
+    mem_limit: 1g
+    # Safe to bind 0.0.0.0 inside container because host port mapping is strictly
+    # 127.0.0.1:9119 and Tailscale Serve terminates TLS & tailnet auth on port 443.
+    command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open", "--insecure"]
+    ports:
+      - "127.0.0.1:9119:9119"
+    volumes:
+      - /mnt/data/hermes:/opt/data
+    environment:
+      TZ: ${TZ:-UTC}
+      HERMES_UID: "1000"
+      HERMES_GID: "1000"
+      HERMES_HOME: /opt/data
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      HERMES_DASHBOARD: "true"
+      HERMES_DASHBOARD_SESSION_TOKEN: ${HERMES_DASHBOARD_SESSION_TOKEN}
+      HERMES_DASHBOARD_PUBLIC_URL: https://${TS_FQDN}
+    depends_on:
+      - hermes-agent
+    networks:
+      - ai-lab-net
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_IMAGE_TAG:-latest}
+    container_name: n8n
+    restart: unless-stopped
+    mem_limit: 2g
+    ports:
+      # Loopback-only on host; Tailscale Serve proxies HTTPS :8443 -> 127.0.0.1:5678.
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - /mnt/data/n8n:/home/node/.n8n
+      - /mnt/data/n8n-templates:/templates:ro
+    environment:
+      TZ: ${TZ:-UTC}
+      GENERIC_TIMEZONE: ${TZ:-UTC}
+      N8N_HOST: ${TS_FQDN}
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: https
+      N8N_WEBHOOK_URL: https://${TS_FQDN}:8443/
+      WEBHOOK_URL: https://${TS_FQDN}:8443/
+      N8N_PROXY_HOPS: "1"
+      N8N_SECURE_COOKIE: "true"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      NODE_OPTIONS: --max-old-space-size=1536
+    depends_on:
+      - hermes-agent
+    networks:
+      - ai-lab-net
+
+networks:
+  ai-lab-net:
+    driver: bridge

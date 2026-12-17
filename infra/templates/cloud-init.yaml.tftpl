@@ -1,0 +1,101 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+timezone: "${timezone}"
+
+packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - jq
+  - git
+  - unattended-upgrades
+  - apt-transport-https
+
+write_files:
+  - path: /etc/ai-lab/bootstrap.env
+    owner: root:root
+    permissions: "0600"
+    encoding: b64
+    content: ${bootstrap_env_b64}
+
+  - path: /opt/ai-lab/docker-compose.yml
+    owner: root:root
+    permissions: "0644"
+    encoding: b64
+    content: ${docker_compose_b64}
+
+  - path: /opt/ai-lab/templates/hermes-agent-starter.json
+    owner: root:root
+    permissions: "0644"
+    encoding: b64
+    content: ${starter_workflow_b64}
+
+  - path: /usr/local/bin/render-config.sh
+    owner: root:root
+    permissions: "0755"
+    encoding: b64
+    content: ${render_config_script_b64}
+
+  - path: /usr/local/bin/ai-lab-bootstrap.sh
+    owner: root:root
+    permissions: "0755"
+    encoding: b64
+    content: ${bootstrap_script_b64}
+
+  - path: /usr/local/bin/ai-lab-maintain.sh
+    owner: root:root
+    permissions: "0755"
+    encoding: b64
+    content: ${maintain_script_b64}
+
+  - path: /etc/systemd/system/ai-lab.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=AI Lab Persistent Storage, Tailscale Serve & Container Stack
+      After=network-online.target docker.service tailscaled.service
+      Wants=network-online.target docker.service tailscaled.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/usr/local/bin/ai-lab-bootstrap.sh
+      TimeoutStartSec=900
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  # 1. Create 2 GB swap cushion on boot disk (never on persistent data volume)
+  - |
+    if [ ! -f /swapfile ]; then
+      fallocate -l 2G /swapfile
+      chmod 600 /swapfile
+      mkswap /swapfile
+      swapon /swapfile
+      echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    fi
+
+  # 2. Enable unattended security updates
+  - dpkg-reconfigure -f noninteractive unattended-upgrades
+
+  # 3. Install Docker Engine + Compose plugin (ARM64 official repo)
+  - |
+    if ! command -v docker >/dev/null 2>&1; then
+      curl -fsSL https://get.docker.com | sh
+    fi
+    usermod -aG docker ubuntu || true
+    systemctl enable --now docker
+
+  # 4. Install Tailscale (official repo)
+  - |
+    if ! command -v tailscale >/dev/null 2>&1; then
+      curl -fsSL https://tailscale.com/install.sh | sh
+    fi
+    systemctl enable --now tailscaled
+
+  # 5. Enable and start AI Lab bootstrap service (mounts 75 GB disk, joins Tailscale, starts stack)
+  - systemctl daemon-reload
+  - systemctl enable --now ai-lab.service

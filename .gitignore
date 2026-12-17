@@ -1,0 +1,38 @@
+# OpenTofu / Terraform local files and state (never commit)
+**/.terraform/
+**/.tofu/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+backend.hcl
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.lock.hcl
+
+# Secrets, keys, and local env files
+.env
+**/.env
+.env.*
+**/.env.*
+!local/.env.example
+*.pem
+*.key
+*.pub
+*.p12
+*.kdbx
+
+# Local All-in-Docker persistent runtime data (never commit)
+local/data/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
