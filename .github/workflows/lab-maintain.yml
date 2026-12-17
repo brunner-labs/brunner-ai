@@ -66,6 +66,8 @@ jobs:
           NEW_N8N_ENCRYPTION_KEY: ${{ secrets.N8N_ENCRYPTION_KEY }}
           NEW_HERMES_API_KEY: ${{ secrets.HERMES_API_KEY }}
           NEW_HERMES_DASHBOARD_SESSION_TOKEN: ${{ secrets.HERMES_DASHBOARD_SESSION_TOKEN }}
+          NEW_TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          NEW_TELEGRAM_ALLOWED_USERS: ${{ secrets.TELEGRAM_ALLOWED_USERS }}
           NEW_HERMES_IMAGE_TAG: ${{ vars.HERMES_IMAGE_TAG || 'latest' }}
           NEW_N8N_IMAGE_TAG: ${{ vars.N8N_IMAGE_TAG || 'latest' }}
           NEW_TZ: ${{ vars.LAB_TIMEZONE || 'UTC' }}
@@ -83,6 +85,8 @@ jobs:
               "NEW_N8N_ENCRYPTION_KEY",
               "NEW_HERMES_API_KEY",
               "NEW_HERMES_DASHBOARD_SESSION_TOKEN",
+              "NEW_TELEGRAM_BOT_TOKEN",
+              "NEW_TELEGRAM_ALLOWED_USERS",
               "NEW_HERMES_IMAGE_TAG",
               "NEW_N8N_IMAGE_TAG",
               "NEW_TZ",

@@ -71,6 +71,8 @@ jobs:
           TF_VAR_n8n_encryption_key: ${{ secrets.N8N_ENCRYPTION_KEY }}
           TF_VAR_hermes_api_key: ${{ secrets.HERMES_API_KEY }}
           TF_VAR_hermes_dashboard_session_token: ${{ secrets.HERMES_DASHBOARD_SESSION_TOKEN }}
+          TF_VAR_telegram_bot_token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TF_VAR_telegram_allowed_users: ${{ secrets.TELEGRAM_ALLOWED_USERS }}
           TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
           TF_VAR_project_name: ${{ vars.PROJECT_NAME || 'ai-lab' }}
           TF_VAR_availability_domain_index: ${{ vars.AVAILABILITY_DOMAIN_INDEX || '0' }}

@@ -78,6 +78,8 @@ OPENROUTER_MODEL="$(read_env_val OPENROUTER_MODEL "openrouter/free")"
 HERMES_API_KEY="$(read_env_val HERMES_API_KEY "")"
 HERMES_DASHBOARD_SESSION_TOKEN="$(read_env_val HERMES_DASHBOARD_SESSION_TOKEN "")"
 HERMES_DASHBOARD_PUBLIC_URL="$(read_env_val HERMES_DASHBOARD_PUBLIC_URL "http://localhost:9119")"
+TELEGRAM_BOT_TOKEN="$(read_env_val TELEGRAM_BOT_TOKEN "")"
+TELEGRAM_ALLOWED_USERS="$(read_env_val TELEGRAM_ALLOWED_USERS "")"
 
 # Write local/data/hermes/.env
 cat > "${HERMES_DIR}/.env" <<EOF
@@ -90,6 +92,12 @@ HERMES_DASHBOARD=true
 HERMES_DASHBOARD_SESSION_TOKEN=${HERMES_DASHBOARD_SESSION_TOKEN}
 HERMES_DASHBOARD_PUBLIC_URL=${HERMES_DASHBOARD_PUBLIC_URL}
 EOF
+if [[ -n "${TELEGRAM_BOT_TOKEN}" ]]; then
+  echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}" >> "${HERMES_DIR}/.env"
+fi
+if [[ -n "${TELEGRAM_ALLOWED_USERS}" ]]; then
+  echo "TELEGRAM_ALLOWED_USERS=${TELEGRAM_ALLOWED_USERS}" >> "${HERMES_DIR}/.env"
+fi
 chmod 600 "${HERMES_DIR}/.env"
 
 # Create or update local/data/hermes/config.yaml while preserving custom user sections.

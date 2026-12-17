@@ -10,6 +10,8 @@ locals {
     "N8N_ENCRYPTION_KEY='${replace(var.n8n_encryption_key, "'", "'\\''")}'",
     "HERMES_API_KEY='${replace(var.hermes_api_key, "'", "'\\''")}'",
     "HERMES_DASHBOARD_SESSION_TOKEN='${replace(var.hermes_dashboard_session_token, "'", "'\\''")}'",
+    "TELEGRAM_BOT_TOKEN='${replace(var.telegram_bot_token, "'", "'\\''")}'",
+    "TELEGRAM_ALLOWED_USERS='${replace(var.telegram_allowed_users, "'", "'\\''")}'",
     "HERMES_IMAGE_TAG='${replace(var.hermes_image_tag, "'", "'\\''")}'",
     "N8N_IMAGE_TAG='${replace(var.n8n_image_tag, "'", "'\\''")}'",
     "TZ='${replace(var.timezone, "'", "'\\''")}'",

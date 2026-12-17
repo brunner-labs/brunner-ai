@@ -88,7 +88,18 @@ Whenever you want to pull the newest versions of Hermes Agent and n8n (while aut
 
 ---
 
-## 6. Getting Help / Troubleshooting
+## 6. Optional: Message Your AI Lab from Your Phone (Telegram)
+
+Because Hermes connects outbound to Telegram (no public ports needed), you can text your private AI lab from your phone anytime:
+
+1. In Telegram, open a chat with **`@BotFather`**, send `/newbot`, give your bot a name, and copy the bot token.
+2. In Telegram, open a chat with **`@userinfobot`** to get your numeric Telegram User ID (this locks the bot so *only* you can message it).
+3. Add **`TELEGRAM_BOT_TOKEN`** and **`TELEGRAM_ALLOWED_USERS`** in GitHub **Settings → Secrets and variables → Actions → Secrets**.
+4. Run **Actions → Lab Maintain & Upgrade → `sync-config`** — within 30 seconds you can text your bot in Telegram and Hermes will reply using your persistent memories and skills!
+
+---
+
+## 7. Getting Help / Troubleshooting
 
 - **Can't reach the URLs?** Check that **Tailscale** is turned on and signed in on your computer.
 - **Hermes says API key missing or out of credits?** Let your OpenRouter sponsor know so they can top up credits or rotate `OPENROUTER_API_KEY` in GitHub Secrets and run `sync-config`.
