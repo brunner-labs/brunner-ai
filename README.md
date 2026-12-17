@@ -32,6 +32,8 @@ flowchart LR
 
 ## Documentation
 
+- **[User Guide (What You Can Do)](docs/USER-GUIDE.md)** — Plain-English guide to everything you can do with Hermes Agent, OpenRouter, n8n, `/workspace`, and Telegram.
+- **[Architecture & Design Guide](docs/ARCHITECTURE.md)** — Deep-dive learning guide explaining what every component does and why it was built this way.
 - **[Printable 1-Page Welcome Card](docs/WELCOME-CARD.md)** — Gift-ready 1-page quick-start card with fill-in-the-blank URLs and 5 first-day experiments.
 - **[Lab Experiments & Prompt Playbook](docs/EXPERIMENTS.md)** — Non-technical menu of fun prompts, home/DIY experiments, and the 5-level AI Lab quest list.
 - **[Linux Dev Environment Guide](docs/DEV-ENVIRONMENT.md)** — Set up Google Antigravity and GitHub CLI (`gh`) over HTTPS on Linux to clone, branch, and open Pull Requests (MRs).

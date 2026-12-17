@@ -66,7 +66,7 @@ Plug in a FAT32/exFAT USB thumbdrive and run the builder helper from the repo ro
 ./usb-kit/prepare-usb.sh /run/media/$USER/YOUR_USB_NAME
 ```
 
-The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, and an optional custom holiday greeting (saved only to the USB drive, never committed to git), and also copies `docs/WELCOME-CARD.md`, `docs/OPERATOR-GUIDE.md`, `docs/EXPERIMENTS.md`, and the starter workflows from `app/n8n-workflows/` onto the USB drive (which `unwrap.sh` copies into `~/ai-lab/` so they stay available after ejecting the thumbdrive).
+The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, and an optional custom holiday greeting (saved only to the USB drive, never committed to git), and also copies `docs/WELCOME-CARD.md`, `docs/USER-GUIDE.md`, `docs/OPERATOR-GUIDE.md`, `docs/EXPERIMENTS.md`, and the starter workflows from `app/n8n-workflows/` onto the USB drive (which `unwrap.sh` copies into `~/ai-lab/` so they stay available after ejecting the thumbdrive).
 
 ### 1.5 Pre-Delivery QA in a Clean openSUSE VM (macOS via Lima)
 If you have [Lima](https://lima-vm.io/) (`limactl`, e.g. from Colima) installed on macOS, you can validate the entire `zypper` → Docker → Tailscale → Caddy → Launchpad flow in a disposable openSUSE Leap or Tumbleweed VM with a simulated read-only USB mount:
