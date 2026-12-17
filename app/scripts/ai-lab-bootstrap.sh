@@ -62,12 +62,15 @@ mkdir -p \
   "${MOUNT_POINT}/hermes" \
   "${MOUNT_POINT}/n8n" \
   "${MOUNT_POINT}/n8n-templates" \
+  "${MOUNT_POINT}/workspace/inbox" \
+  "${MOUNT_POINT}/workspace/notes" \
   "${MOUNT_POINT}/backups"
 
 chown -R 1000:1000 \
   "${MOUNT_POINT}/hermes" \
   "${MOUNT_POINT}/n8n" \
-  "${MOUNT_POINT}/n8n-templates"
+  "${MOUNT_POINT}/n8n-templates" \
+  "${MOUNT_POINT}/workspace"
 
 # Copy latest compose & starter workflows from image into persistent volume.
 cp /opt/ai-lab/docker-compose.yml "${MOUNT_POINT}/config/docker-compose.yml"

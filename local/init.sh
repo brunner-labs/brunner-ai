@@ -14,6 +14,7 @@ DATA_DIR="${SCRIPT_DIR}/data"
 HERMES_DIR="${DATA_DIR}/hermes"
 N8N_DIR="${DATA_DIR}/n8n"
 TS_DIR="${DATA_DIR}/tailscale"
+WORKSPACE_DIR="${DATA_DIR}/workspace"
 
 gen_hex() {
   if command -v openssl >/dev/null 2>&1; then
@@ -31,7 +32,7 @@ gen_token() {
   fi
 }
 
-mkdir -p "${HERMES_DIR}" "${N8N_DIR}" "${TS_DIR}"
+mkdir -p "${HERMES_DIR}" "${N8N_DIR}" "${TS_DIR}" "${WORKSPACE_DIR}/inbox" "${WORKSPACE_DIR}/notes"
 
 if [[ ! -f "${ENV_FILE}" ]]; then
   cp "${EXAMPLE_FILE}" "${ENV_FILE}"

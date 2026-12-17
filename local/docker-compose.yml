@@ -10,6 +10,7 @@ services:
       - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_API_PORT:-8642}:8642"
     volumes:
       - ./data/hermes:/opt/data
+      - ./data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: ${LOCAL_UID:-1000}
@@ -34,6 +35,7 @@ services:
       - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_WEB_PORT:-9119}:9119"
     volumes:
       - ./data/hermes:/opt/data
+      - ./data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: ${LOCAL_UID:-1000}
@@ -57,6 +59,7 @@ services:
     volumes:
       - ./data/n8n:/home/node/.n8n
       - ../app/n8n-workflows:/templates:ro
+      - ./data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       GENERIC_TIMEZONE: ${TZ:-UTC}

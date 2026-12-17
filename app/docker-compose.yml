@@ -13,6 +13,7 @@ services:
       - "127.0.0.1:8642:8642"
     volumes:
       - /mnt/data/hermes:/opt/data
+      - /mnt/data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: "1000"
@@ -40,6 +41,7 @@ services:
       - "127.0.0.1:9119:9119"
     volumes:
       - /mnt/data/hermes:/opt/data
+      - /mnt/data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: "1000"
@@ -65,6 +67,7 @@ services:
     volumes:
       - /mnt/data/n8n:/home/node/.n8n
       - /mnt/data/n8n-templates:/templates:ro
+      - /mnt/data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       GENERIC_TIMEZONE: ${TZ:-UTC}

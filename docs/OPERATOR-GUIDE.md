@@ -24,6 +24,8 @@ Replace `<lab-address>` below with the private `.ts.net` address listed for the 
 | **n8n Automations** | `https://<lab-address>:8443` | Build visual workflows and connect Hermes to schedules, emails, APIs, and tools |
 
 > **Tip:** Bookmark both URLs in your browser! They only work while Tailscale is turned on.
+>
+> **Shared Workspace (`/workspace`):** Both Hermes Agent and n8n share a persistent `/workspace` folder (`/mnt/data/workspace` on the cloud VM, with `/workspace/inbox` and `/workspace/notes` subfolders) so workflows and chats can easily share files, notes, and saved briefings.
 
 ---
 
