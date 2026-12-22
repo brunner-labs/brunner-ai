@@ -39,12 +39,13 @@ EXISTING_FS="$(blkid -o value -s TYPE "${REAL_DEV}" || true)"
 if [[ -z "${EXISTING_FS}" ]]; then
   log "No existing filesystem detected on ${REAL_DEV}; formatting as ext4 (ai-lab-data)..."
   mkfs.ext4 -F -L ai-lab-data "${REAL_DEV}"
+  udevadm settle || true
 else
   log "Detected existing ${EXISTING_FS} filesystem on ${REAL_DEV}; preserving data."
 fi
 
 mkdir -p "${MOUNT_POINT}"
-DEV_UUID="$(blkid -o value -s UUID "${REAL_DEV}")"
+DEV_UUID="$(blkid -p -o value -s UUID "${REAL_DEV}" || blkid -o value -s UUID "${REAL_DEV}")"
 
 if ! grep -q "${DEV_UUID}" /etc/fstab; then
   echo "UUID=${DEV_UUID} ${MOUNT_POINT} ext4 defaults,nofail,discard 0 2" >> /etc/fstab
@@ -95,24 +96,41 @@ if [[ -f "${BOOTSTRAP_ENV}" ]]; then
 fi
 
 # 5. Join Tailscale if not already running/authenticated.
+TS_AUTH_KEY="$(printf '%s' "${TS_AUTH_KEY:-}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+TS_HOSTNAME="$(printf '%s' "${TS_HOSTNAME:-ai-lab}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+TS_TAGS="$(printf '%s' "${TS_TAGS:-tag:ai-lab}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+
 TS_STATE="$(tailscale status --json 2>/dev/null | jq -r '.BackendState // "NoState"' || echo "NoState")"
+log "Current Tailscale BackendState: ${TS_STATE}"
 if [[ "${TS_STATE}" != "Running" ]]; then
-  if [[ -z "${TS_AUTH_KEY:-}" ]]; then
-    log "ERROR: Tailscale is not running and TS_AUTH_KEY is empty."
+  if [[ -z "${TS_AUTH_KEY}" ]]; then
+    log "ERROR: Tailscale is not running and TS_AUTH_KEY is empty. Check GitHub Secret TS_OAUTH_SECRET."
     exit 1
+  fi
+
+  # Log safe key-type prefix only (never the secret itself) for Console History diagnostics.
+  if [[ "${TS_AUTH_KEY}" == tskey-client-* ]]; then
+    log "Detected Tailscale OAuth client secret (tskey-client-*); tags=${TS_TAGS}"
+  elif [[ "${TS_AUTH_KEY}" == tskey-auth-* ]]; then
+    log "Detected Tailscale auth key (tskey-auth-*); tags=${TS_TAGS}"
+  else
+    log "WARNING: TS_AUTH_KEY does not start with tskey-client- or tskey-auth- (did you paste the OAuth Client ID instead of Client Secret?)."
   fi
 
   TS_UP_ARGS=(
     "--ssh"
+    "--timeout=60s"
     "--hostname=${TS_HOSTNAME:-ai-lab}"
   )
 
   if [[ "${TS_AUTH_KEY}" == tskey-client-* ]]; then
     # Tailscale OAuth client secret: non-expiring, requires tag advertisement.
-    TS_UP_ARGS+=(
-      "--auth-key=${TS_AUTH_KEY}?ephemeral=false&preauthorized=true"
-      "--advertise-tags=${TS_TAGS:-tag:ai-lab}"
-    )
+    if [[ "${TS_AUTH_KEY}" == *"?"* ]]; then
+      TS_UP_ARGS+=("--auth-key=${TS_AUTH_KEY}")
+    else
+      TS_UP_ARGS+=("--auth-key=${TS_AUTH_KEY}?ephemeral=false&preauthorized=true")
+    fi
+    TS_UP_ARGS+=("--advertise-tags=${TS_TAGS:-tag:ai-lab}")
   else
     TS_UP_ARGS+=("--auth-key=${TS_AUTH_KEY}")
     if [[ -n "${TS_TAGS:-}" ]]; then
