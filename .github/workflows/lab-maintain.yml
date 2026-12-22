@@ -52,9 +52,10 @@ jobs:
             app/scripts/ai-lab-bootstrap.sh \
             app/scripts/ai-lab-maintain.sh \
             app/scripts/render-config.sh \
-            app/n8n-workflows/hermes-agent-starter.json \
+            app/n8n-workflows \
+            app/hermes-skills \
           | ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@${TS_HOST}" \
-            'sudo bash -c "set -euo pipefail; rm -rf /tmp/ai-lab-sync; mkdir -p /tmp/ai-lab-sync; trap '\''rm -rf /tmp/ai-lab-sync'\'' EXIT; tar -xzf - -C /tmp/ai-lab-sync; install -m 0644 /tmp/ai-lab-sync/app/docker-compose.yml /opt/ai-lab/docker-compose.yml; install -m 0644 /tmp/ai-lab-sync/app/docker-compose.yml /mnt/data/config/docker-compose.yml; install -m 0755 /tmp/ai-lab-sync/app/scripts/ai-lab-bootstrap.sh /usr/local/bin/ai-lab-bootstrap.sh; install -m 0755 /tmp/ai-lab-sync/app/scripts/ai-lab-maintain.sh /usr/local/bin/ai-lab-maintain.sh; install -m 0755 /tmp/ai-lab-sync/app/scripts/render-config.sh /usr/local/bin/render-config.sh; install -m 0644 -o 1000 -g 1000 /tmp/ai-lab-sync/app/n8n-workflows/hermes-agent-starter.json /mnt/data/n8n-templates/hermes-agent-starter.json; echo Synced compose, scripts, and starter workflow cleanly."'
+            'sudo bash -c "set -euo pipefail; rm -rf /tmp/ai-lab-sync; mkdir -p /tmp/ai-lab-sync; trap '\''rm -rf /tmp/ai-lab-sync'\'' EXIT; tar -xzf - -C /tmp/ai-lab-sync; install -m 0644 /tmp/ai-lab-sync/app/docker-compose.yml /opt/ai-lab/docker-compose.yml; install -m 0644 /tmp/ai-lab-sync/app/docker-compose.yml /mnt/data/config/docker-compose.yml; install -m 0755 /tmp/ai-lab-sync/app/scripts/ai-lab-bootstrap.sh /usr/local/bin/ai-lab-bootstrap.sh; install -m 0755 /tmp/ai-lab-sync/app/scripts/ai-lab-maintain.sh /usr/local/bin/ai-lab-maintain.sh; install -m 0755 /tmp/ai-lab-sync/app/scripts/render-config.sh /usr/local/bin/render-config.sh; mkdir -p /opt/ai-lab/templates /mnt/data/n8n-templates /opt/ai-lab/hermes-skills /mnt/data/hermes/skills; cp -f /tmp/ai-lab-sync/app/n8n-workflows/*.json /opt/ai-lab/templates/; cp -f /tmp/ai-lab-sync/app/n8n-workflows/*.json /mnt/data/n8n-templates/; chown -R 1000:1000 /mnt/data/n8n-templates; cp -rf /tmp/ai-lab-sync/app/hermes-skills/. /opt/ai-lab/hermes-skills/; cp -rn /tmp/ai-lab-sync/app/hermes-skills/. /mnt/data/hermes/skills/ || true; chown -R 1000:1000 /mnt/data/hermes/skills; echo Synced compose, scripts, starter workflows, and Hermes skills cleanly."'
 
       - name: Sync secrets & model variables to VM
         if: inputs.action == 'sync-config-and-upgrade' || inputs.action == 'sync-config'
@@ -65,6 +66,8 @@ jobs:
           NEW_N8N_ENCRYPTION_KEY: ${{ secrets.N8N_ENCRYPTION_KEY }}
           NEW_HERMES_API_KEY: ${{ secrets.HERMES_API_KEY }}
           NEW_HERMES_DASHBOARD_SESSION_TOKEN: ${{ secrets.HERMES_DASHBOARD_SESSION_TOKEN }}
+          NEW_TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          NEW_TELEGRAM_ALLOWED_USERS: ${{ secrets.TELEGRAM_ALLOWED_USERS }}
           NEW_HERMES_IMAGE_TAG: ${{ vars.HERMES_IMAGE_TAG || 'latest' }}
           NEW_N8N_IMAGE_TAG: ${{ vars.N8N_IMAGE_TAG || 'latest' }}
           NEW_TZ: ${{ vars.LAB_TIMEZONE || 'UTC' }}
@@ -82,6 +85,8 @@ jobs:
               "NEW_N8N_ENCRYPTION_KEY",
               "NEW_HERMES_API_KEY",
               "NEW_HERMES_DASHBOARD_SESSION_TOKEN",
+              "NEW_TELEGRAM_BOT_TOKEN",
+              "NEW_TELEGRAM_ALLOWED_USERS",
               "NEW_HERMES_IMAGE_TAG",
               "NEW_N8N_IMAGE_TAG",
               "NEW_TZ",

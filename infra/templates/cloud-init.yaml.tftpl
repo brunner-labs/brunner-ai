@@ -22,32 +22,41 @@ write_files:
   - path: /opt/ai-lab/docker-compose.yml
     owner: root:root
     permissions: "0644"
-    encoding: b64
-    content: ${docker_compose_b64}
+    content: |
+      ${indent(6, docker_compose_raw)}
 
-  - path: /opt/ai-lab/templates/hermes-agent-starter.json
+%{ for name, raw in n8n_workflows ~}
+  - path: /opt/ai-lab/templates/${name}
     owner: root:root
     permissions: "0644"
-    encoding: b64
-    content: ${starter_workflow_b64}
+    content: |
+      ${indent(6, raw)}
+%{ endfor ~}
+%{ for relpath, raw in hermes_skills ~}
+  - path: /opt/ai-lab/hermes-skills/${relpath}
+    owner: root:root
+    permissions: "0644"
+    content: |
+      ${indent(6, raw)}
+%{ endfor ~}
 
   - path: /usr/local/bin/render-config.sh
     owner: root:root
     permissions: "0755"
-    encoding: b64
-    content: ${render_config_script_b64}
+    content: |
+      ${indent(6, render_config_raw)}
 
   - path: /usr/local/bin/ai-lab-bootstrap.sh
     owner: root:root
     permissions: "0755"
-    encoding: b64
-    content: ${bootstrap_script_b64}
+    content: |
+      ${indent(6, bootstrap_script_raw)}
 
   - path: /usr/local/bin/ai-lab-maintain.sh
     owner: root:root
     permissions: "0755"
-    encoding: b64
-    content: ${maintain_script_b64}
+    content: |
+      ${indent(6, maintain_script_raw)}
 
   - path: /etc/systemd/system/ai-lab.service
     owner: root:root

@@ -1,0 +1,128 @@
+{
+  "name": "AI Model Arena (Compare Two OpenRouter Models)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Model Arena",
+        "formDescription": "Enter one prompt to compare two OpenRouter models side by side.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Prompt",
+              "fieldType": "textarea",
+              "placeholder": "Explain how solar panels work in 3 simple analogies.",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Model A",
+              "placeholder": "openrouter/free",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Model B",
+              "placeholder": "google/gemini-2.5-flash",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "arena-form-1",
+      "name": "Prompt Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": {{ JSON.stringify($json['Model A'] || 'openrouter/free') }},\n  \"messages\": [\n    { \"role\": \"user\", \"content\": {{ JSON.stringify($json.Prompt) }} }\n  ]\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "arena-model-a",
+      "name": "Ask Model A",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": {{ JSON.stringify($json['Model B'] || 'google/gemini-2.5-flash') }},\n  \"messages\": [\n    { \"role\": \"user\", \"content\": {{ JSON.stringify($json.Prompt) }} }\n  ]\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "arena-model-b",
+      "name": "Ask Model B",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 420]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "arena-merge",
+      "name": "Combine Replies",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [720, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $('Ask Model A').first().json;\nconst b = $('Ask Model B').first().json;\nconst prompt = $('Prompt Form').first().json.Prompt;\nreturn [{\n  json: {\n    prompt,\n    model_a: a.model || 'Model A',\n    reply_a: a.choices?.[0]?.message?.content || 'No response',\n    model_b: b.model || 'Model B',\n    reply_b: b.choices?.[0]?.message?.content || 'No response'\n  }\n}];"
+      },
+      "id": "arena-format",
+      "name": "Format Comparison",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 320]
+    },
+    {
+      "parameters": {
+        "content": "## AI Model Arena Setup\n\n1. Open **Ask Model A** and **Ask Model B**.\n2. Attach a **Header Auth** credential named `OpenRouter`:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_OPENROUTER_API_KEY`\n3. Click **Test workflow** (or activate it and open the Form URL) to compare any two OpenRouter models side by side!",
+        "height": 220,
+        "width": 420
+      },
+      "id": "arena-note",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 20]
+    }
+  ],
+  "connections": {
+    "Prompt Form": {
+      "main": [
+        [
+          { "node": "Ask Model A", "type": "main", "index": 0 },
+          { "node": "Ask Model B", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Ask Model A": {
+      "main": [[{ "node": "Combine Replies", "type": "main", "index": 0 }]]
+    },
+    "Ask Model B": {
+      "main": [[{ "node": "Combine Replies", "type": "main", "index": 1 }]]
+    },
+    "Combine Replies": {
+      "main": [[{ "node": "Format Comparison", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "1"
+}

@@ -45,17 +45,18 @@ OCI Always Free includes 20 GB of Object Storage.
 2. In the **Tailscale Admin Console → DNS**:
    - Enable **MagicDNS**
    - Enable **HTTPS Certificates** (required for `tailscale serve` automatic TLS)
-3. In **Access Controls**, configure `tagOwners` and `ssh` so the VM (`tag:ai-lab`), GitHub Actions (`tag:ci`), and your tailnet members can access the lab:
+3. In **Access Controls**, configure `tagOwners`, `grants`, and `ssh` so the cloud VM (`tag:ai-lab`), GitHub Actions (`tag:ci`), your tailnet members, and the optional USB gift bridge (`tag:operator`, see [usb-kit/README.md](../usb-kit/README.md)) can reach the lab cleanly:
 
 ```jsonc
 {
   "tagOwners": {
     "tag:ai-lab": ["autogroup:admin"],
-    "tag:ci": ["autogroup:admin"]
+    "tag:ci": ["autogroup:admin"],
+    "tag:operator": ["autogroup:admin"]
   },
   "grants": [
     {
-      "src": ["autogroup:member"],
+      "src": ["autogroup:member", "tag:operator"],
       "dst": ["tag:ai-lab"],
       "ip": ["*"]
     },
@@ -138,6 +139,8 @@ Store all of the following as **Secrets** (not Variables) so GitHub automaticall
 | `HERMES_API_KEY` | Yes | 32-char Bearer token for Hermes OpenAI-compatible API |
 | `OPENROUTER_API_KEY` | Optional* | OpenRouter API key (`sk-or-...`) — add anytime and run `sync-config` |
 | `HERMES_DASHBOARD_SESSION_TOKEN` | Optional | Pinned Hermes Web UI session token (auto-generated on `/mnt/data` if blank) |
+| `TELEGRAM_BOT_TOKEN` | Optional | Bot token from `@BotFather` to message Hermes from Telegram (outbound polling; no public ports) |
+| `TELEGRAM_ALLOWED_USERS` | Optional | Comma-separated numeric Telegram user IDs (from `@userinfobot`) allowed to message the bot |
 | `SSH_PUBLIC_KEY` | Optional | Break-glass SSH public key (Tailscale SSH works without this) |
 
 ### GitHub Variables (`Settings → Secrets and variables → Actions → Variables`)

@@ -91,7 +91,7 @@ sudo ls -lh /mnt/data/backups/
 
 # 3. Restore chosen archive (example)
 sudo tar -xzf /mnt/data/backups/ai-lab-backup-YYYYMMDDTHHMMSSZ.tar.gz -C /mnt/data
-sudo chown -R 1000:1000 /mnt/data/hermes /mnt/data/n8n
+sudo chown -R 1000:1000 /mnt/data/hermes /mnt/data/n8n /mnt/data/workspace
 
 # 4. Start containers back up
 sudo docker compose -f /mnt/data/config/docker-compose.yml --env-file /mnt/data/config/.env up -d

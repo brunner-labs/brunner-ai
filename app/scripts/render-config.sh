@@ -29,6 +29,8 @@ OPENROUTER_MODEL="${NEW_OPENROUTER_MODEL:-${OPENROUTER_MODEL:-openrouter/free}}"
 N8N_ENCRYPTION_KEY="${NEW_N8N_ENCRYPTION_KEY:-${N8N_ENCRYPTION_KEY:-}}"
 HERMES_API_KEY="${NEW_HERMES_API_KEY:-${HERMES_API_KEY:-}}"
 HERMES_DASHBOARD_SESSION_TOKEN="${NEW_HERMES_DASHBOARD_SESSION_TOKEN:-${HERMES_DASHBOARD_SESSION_TOKEN:-}}"
+TELEGRAM_BOT_TOKEN="${NEW_TELEGRAM_BOT_TOKEN:-${TELEGRAM_BOT_TOKEN:-}}"
+TELEGRAM_ALLOWED_USERS="${NEW_TELEGRAM_ALLOWED_USERS:-${TELEGRAM_ALLOWED_USERS:-}}"
 HERMES_IMAGE_TAG="${NEW_HERMES_IMAGE_TAG:-${HERMES_IMAGE_TAG:-latest}}"
 N8N_IMAGE_TAG="${NEW_N8N_IMAGE_TAG:-${N8N_IMAGE_TAG:-latest}}"
 
@@ -44,7 +46,8 @@ if [[ -z "${N8N_ENCRYPTION_KEY}" ]]; then
 fi
 
 export TS_FQDN TZ OPENROUTER_API_KEY OPENROUTER_MODEL N8N_ENCRYPTION_KEY
-export HERMES_API_KEY HERMES_DASHBOARD_SESSION_TOKEN HERMES_IMAGE_TAG N8N_IMAGE_TAG
+export HERMES_API_KEY HERMES_DASHBOARD_SESSION_TOKEN TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_USERS
+export HERMES_IMAGE_TAG N8N_IMAGE_TAG
 export CONFIG_ENV HERMES_ENV HERMES_CONFIG
 
 python3 - <<'PY'
@@ -77,24 +80,29 @@ write_env_file(
         ("N8N_ENCRYPTION_KEY", os.environ["N8N_ENCRYPTION_KEY"]),
         ("HERMES_API_KEY", os.environ["HERMES_API_KEY"]),
         ("HERMES_DASHBOARD_SESSION_TOKEN", os.environ["HERMES_DASHBOARD_SESSION_TOKEN"]),
+        ("TELEGRAM_BOT_TOKEN", os.environ["TELEGRAM_BOT_TOKEN"]),
+        ("TELEGRAM_ALLOWED_USERS", os.environ["TELEGRAM_ALLOWED_USERS"]),
         ("HERMES_IMAGE_TAG", os.environ["HERMES_IMAGE_TAG"]),
         ("N8N_IMAGE_TAG", os.environ["N8N_IMAGE_TAG"]),
     ],
 )
 
-write_env_file(
-    hermes_env,
-    [
-        ("OPENROUTER_API_KEY", os.environ["OPENROUTER_API_KEY"]),
-        ("API_SERVER_ENABLED", "true"),
-        ("API_SERVER_HOST", "0.0.0.0"),
-        ("API_SERVER_PORT", "8642"),
-        ("API_SERVER_KEY", os.environ["HERMES_API_KEY"]),
-        ("HERMES_DASHBOARD", "true"),
-        ("HERMES_DASHBOARD_SESSION_TOKEN", os.environ["HERMES_DASHBOARD_SESSION_TOKEN"]),
-        ("HERMES_DASHBOARD_PUBLIC_URL", f"https://{os.environ['TS_FQDN']}"),
-    ],
-)
+hermes_pairs = [
+    ("OPENROUTER_API_KEY", os.environ["OPENROUTER_API_KEY"]),
+    ("API_SERVER_ENABLED", "true"),
+    ("API_SERVER_HOST", "0.0.0.0"),
+    ("API_SERVER_PORT", "8642"),
+    ("API_SERVER_KEY", os.environ["HERMES_API_KEY"]),
+    ("HERMES_DASHBOARD", "true"),
+    ("HERMES_DASHBOARD_SESSION_TOKEN", os.environ["HERMES_DASHBOARD_SESSION_TOKEN"]),
+    ("HERMES_DASHBOARD_PUBLIC_URL", f"https://{os.environ['TS_FQDN']}"),
+]
+if os.environ.get("TELEGRAM_BOT_TOKEN"):
+    hermes_pairs.append(("TELEGRAM_BOT_TOKEN", os.environ["TELEGRAM_BOT_TOKEN"]))
+if os.environ.get("TELEGRAM_ALLOWED_USERS"):
+    hermes_pairs.append(("TELEGRAM_ALLOWED_USERS", os.environ["TELEGRAM_ALLOWED_USERS"]))
+
+write_env_file(hermes_env, hermes_pairs)
 
 # Update model.provider & model.default in config.yaml while preserving any
 # custom user sections (tools, memory, skills, gateways, etc.).

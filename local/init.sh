@@ -14,6 +14,7 @@ DATA_DIR="${SCRIPT_DIR}/data"
 HERMES_DIR="${DATA_DIR}/hermes"
 N8N_DIR="${DATA_DIR}/n8n"
 TS_DIR="${DATA_DIR}/tailscale"
+WORKSPACE_DIR="${DATA_DIR}/workspace"
 
 gen_hex() {
   if command -v openssl >/dev/null 2>&1; then
@@ -31,7 +32,7 @@ gen_token() {
   fi
 }
 
-mkdir -p "${HERMES_DIR}" "${N8N_DIR}" "${TS_DIR}"
+mkdir -p "${HERMES_DIR}" "${N8N_DIR}" "${TS_DIR}" "${WORKSPACE_DIR}/inbox" "${WORKSPACE_DIR}/notes"
 
 if [[ ! -f "${ENV_FILE}" ]]; then
   cp "${EXAMPLE_FILE}" "${ENV_FILE}"
@@ -78,6 +79,8 @@ OPENROUTER_MODEL="$(read_env_val OPENROUTER_MODEL "openrouter/free")"
 HERMES_API_KEY="$(read_env_val HERMES_API_KEY "")"
 HERMES_DASHBOARD_SESSION_TOKEN="$(read_env_val HERMES_DASHBOARD_SESSION_TOKEN "")"
 HERMES_DASHBOARD_PUBLIC_URL="$(read_env_val HERMES_DASHBOARD_PUBLIC_URL "http://localhost:9119")"
+TELEGRAM_BOT_TOKEN="$(read_env_val TELEGRAM_BOT_TOKEN "")"
+TELEGRAM_ALLOWED_USERS="$(read_env_val TELEGRAM_ALLOWED_USERS "")"
 
 # Write local/data/hermes/.env
 cat > "${HERMES_DIR}/.env" <<EOF
@@ -90,6 +93,12 @@ HERMES_DASHBOARD=true
 HERMES_DASHBOARD_SESSION_TOKEN=${HERMES_DASHBOARD_SESSION_TOKEN}
 HERMES_DASHBOARD_PUBLIC_URL=${HERMES_DASHBOARD_PUBLIC_URL}
 EOF
+if [[ -n "${TELEGRAM_BOT_TOKEN}" ]]; then
+  echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}" >> "${HERMES_DIR}/.env"
+fi
+if [[ -n "${TELEGRAM_ALLOWED_USERS}" ]]; then
+  echo "TELEGRAM_ALLOWED_USERS=${TELEGRAM_ALLOWED_USERS}" >> "${HERMES_DIR}/.env"
+fi
 chmod 600 "${HERMES_DIR}/.env"
 
 # Create or update local/data/hermes/config.yaml while preserving custom user sections.
@@ -114,6 +123,13 @@ else
   mv "${tmp_cfg}" "${HERMES_CFG}"
   chmod 600 "${HERMES_CFG}"
   echo "[init] Updated model.default -> ${OPENROUTER_MODEL} in ${HERMES_CFG}"
+fi
+
+# Seed starter Hermes skills non-destructively (preserves user edits).
+STARTER_SKILLS="${SCRIPT_DIR}/../app/hermes-skills"
+if [[ -d "${STARTER_SKILLS}" ]]; then
+  mkdir -p "${HERMES_DIR}/skills"
+  cp -rn "${STARTER_SKILLS}/." "${HERMES_DIR}/skills/" 2>/dev/null || true
 fi
 
 echo ""

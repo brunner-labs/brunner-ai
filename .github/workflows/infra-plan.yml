@@ -6,6 +6,7 @@ on:
       - "infra/**"
       - "app/**"
       - "local/**"
+      - "usb-kit/**"
       - ".github/workflows/infra-*.yml"
   workflow_dispatch:
 
@@ -47,11 +48,67 @@ jobs:
           bash -n app/scripts/ai-lab-maintain.sh
           bash -n app/scripts/render-config.sh
           bash -n local/init.sh
+          bash -n usb-kit/unwrap.sh
+          bash -n usb-kit/prepare-usb.sh
+          bash -n usb-kit/qa-suse-vm.sh
 
       - name: Validate JSON files
         run: |
-          jq empty app/n8n-workflows/hermes-agent-starter.json
+          for f in app/n8n-workflows/*.json; do
+            jq empty "$f"
+          done
           jq empty local/tailscale/serve.json
+
+      - name: Verify cloud-init user_data stays under OCI 32 KB limit
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib, re
+
+          root = pathlib.Path(".")
+          tpl = (root / "infra/templates/cloud-init.yaml.tftpl").read_text(encoding="utf-8")
+
+          def indent6(text: str) -> str:
+              lines = text.rstrip("\n").splitlines()
+              return "\n".join(lines[:1] + [("      " + l if l else "") for l in lines[1:]])
+
+          wf_files = sorted((root / "app/n8n-workflows").glob("*.json"))
+          wf_block = "\n".join(
+              f"  - path: /opt/ai-lab/templates/{f.name}\n"
+              f"    owner: root:root\n"
+              f"    permissions: \"0644\"\n"
+              f"    content: |\n"
+              f"      {indent6(f.read_text(encoding='utf-8'))}"
+              for f in wf_files
+          )
+
+          skill_files = sorted((root / "app/hermes-skills").rglob("*.md"))
+          skill_block = "\n".join(
+              f"  - path: /opt/ai-lab/hermes-skills/{f.relative_to(root / 'app/hermes-skills').as_posix()}\n"
+              f"    owner: root:root\n"
+              f"    permissions: \"0644\"\n"
+              f"    content: |\n"
+              f"      {indent6(f.read_text(encoding='utf-8'))}"
+              for f in skill_files
+          )
+
+          rendered = re.sub(r"%\{ for name, raw in n8n_workflows ~\}.*?%\{ endfor ~\}", lambda _: wf_block, tpl, flags=re.S)
+          rendered = re.sub(r"%\{ for relpath, raw in hermes_skills ~\}.*?%\{ endfor ~\}", lambda _: skill_block, rendered, flags=re.S)
+          replacements = {
+              "${timezone}": "UTC",
+              "${bootstrap_env_b64}": base64.b64encode(b"TS_AUTH_KEY='placeholder'\n").decode(),
+              "${indent(6, docker_compose_raw)}": indent6((root / "app/docker-compose.yml").read_text(encoding="utf-8")),
+              "${indent(6, bootstrap_script_raw)}": indent6((root / "app/scripts/ai-lab-bootstrap.sh").read_text(encoding="utf-8")),
+              "${indent(6, maintain_script_raw)}": indent6((root / "app/scripts/ai-lab-maintain.sh").read_text(encoding="utf-8")),
+              "${indent(6, render_config_raw)}": indent6((root / "app/scripts/render-config.sh").read_text(encoding="utf-8")),
+          }
+          for k, v in replacements.items():
+              rendered = rendered.replace(k, v)
+
+          compressed_b64 = base64.b64encode(gzip.compress(rendered.encode("utf-8"), compresslevel=6))
+          size = len(compressed_b64)
+          print(f"Rendered cloud-init base64gzip size: {size} / 32768 bytes")
+          assert size < 32768, f"cloud-init user_data ({size} bytes) exceeds OCI 32768-byte limit!"
+          PY
 
   plan:
     name: OpenTofu Plan
@@ -106,6 +163,8 @@ jobs:
           TF_VAR_n8n_encryption_key: ${{ secrets.N8N_ENCRYPTION_KEY }}
           TF_VAR_hermes_api_key: ${{ secrets.HERMES_API_KEY }}
           TF_VAR_hermes_dashboard_session_token: ${{ secrets.HERMES_DASHBOARD_SESSION_TOKEN }}
+          TF_VAR_telegram_bot_token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TF_VAR_telegram_allowed_users: ${{ secrets.TELEGRAM_ALLOWED_USERS }}
           TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
           TF_VAR_project_name: ${{ vars.PROJECT_NAME || 'ai-lab' }}
           TF_VAR_availability_domain_index: ${{ vars.AVAILABILITY_DOMAIN_INDEX || '0' }}

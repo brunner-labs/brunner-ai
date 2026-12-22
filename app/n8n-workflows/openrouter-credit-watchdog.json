@@ -1,0 +1,100 @@
+{
+  "name": "OpenRouter Credit Watchdog",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "credit-manual-1",
+      "name": "Check Now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 240]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 9 * * *" }]
+        }
+      },
+      "id": "credit-cron-1",
+      "name": "Daily at 9:00 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 420]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/auth/key",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": { "timeout": 30000 }
+      },
+      "id": "credit-fetch-1",
+      "name": "Query OpenRouter Key Info",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $json.data || {};\nconst usage = Number(d.usage ?? 0);\nconst limit = d.limit === null || d.limit === undefined ? null : Number(d.limit);\nconst remaining = limit === null ? null : Math.max(0, limit - usage);\nconst lowThreshold = 2.0;\nconst isLow = remaining !== null && remaining < lowThreshold;\nreturn [{\n  json: {\n    label: d.label || 'OpenRouter Key',\n    is_free_tier: Boolean(d.is_free_tier),\n    usage_usd: Number(usage.toFixed(4)),\n    limit_usd: limit,\n    remaining_usd: remaining === null ? 'No per-key limit set' : Number(remaining.toFixed(4)),\n    low_credit_alert: isLow,\n    summary: remaining === null\n      ? `Used $${usage.toFixed(4)} so far (no per-key cap set).`\n      : `Used $${usage.toFixed(4)} of $${limit.toFixed(2)} ($${remaining.toFixed(2)} remaining).`\n  }\n}];"
+      },
+      "id": "credit-parse-1",
+      "name": "Calculate Remaining Balance",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-low",
+              "leftValue": "={{ $json.low_credit_alert }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "credit-if-1",
+      "name": "Remaining < $2.00?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [940, 320]
+    },
+    {
+      "parameters": {
+        "content": "## OpenRouter Credit Watchdog\n\n1. Attach your `OpenRouter` Header Auth credential (`Authorization: Bearer YOUR_OPENROUTER_API_KEY`) on **Query OpenRouter Key Info**.\n2. Click **Test workflow** anytime to see spend and remaining budget.\n3. Connect a **Telegram** or **Send Email** node to the `true` output of **Remaining < $2.00?** to get an automatic low-balance heads-up.",
+        "height": 200,
+        "width": 460
+      },
+      "id": "credit-note-1",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 20]
+    }
+  ],
+  "connections": {
+    "Check Now": {
+      "main": [[{ "node": "Query OpenRouter Key Info", "type": "main", "index": 0 }]]
+    },
+    "Daily at 9:00 AM": {
+      "main": [[{ "node": "Query OpenRouter Key Info", "type": "main", "index": 0 }]]
+    },
+    "Query OpenRouter Key Info": {
+      "main": [[{ "node": "Calculate Remaining Balance", "type": "main", "index": 0 }]]
+    },
+    "Calculate Remaining Balance": {
+      "main": [[{ "node": "Remaining < $2.00?", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "1"
+}

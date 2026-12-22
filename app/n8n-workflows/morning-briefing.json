@@ -1,0 +1,111 @@
+{
+  "name": "Daily Morning Briefing (RSS + Hermes)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "30 7 * * *" }]
+        }
+      },
+      "id": "brief-cron-1",
+      "name": "Every Morning at 7:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+      },
+      "id": "brief-rss-1",
+      "name": "Fetch World News RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [440, 240]
+    },
+    {
+      "parameters": {
+        "url": "https://hnrss.org/frontpage?count=10"
+      },
+      "id": "brief-rss-2",
+      "name": "Fetch Tech News RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "brief-merge-1",
+      "name": "Merge Headlines",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().slice(0, 15).map((item, i) => {\n  const j = item.json;\n  return `${i + 1}. ${j.title || 'Untitled'} (${j.link || ''})`;\n});\nreturn [{ json: { headlines: items.join('\\n') } }];"
+      },
+      "id": "brief-prep-1",
+      "name": "Prepare Headlines",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://hermes-agent:8642/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"hermes-agent\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify('Using your daily-briefing skill, turn these headlines into a calm, friendly 5-bullet morning briefing with 1 interesting tech highlight:\\n\\n' + $json.headlines) }}\n    }\n  ]\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "brief-hermes-1",
+      "name": "Write Briefing with Hermes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Morning Briefing Setup\n\n1. Swap the RSS URLs for your favorite news, sports, or hobby feeds.\n2. Attach your `Hermes` Header Auth credential on **Write Briefing with Hermes**.\n3. Optionally add a **Telegram** or **Send Email** node after Hermes to deliver your briefing automatically each morning.",
+        "height": 190,
+        "width": 480
+      },
+      "id": "brief-note-1",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 30]
+    }
+  ],
+  "connections": {
+    "Every Morning at 7:30": {
+      "main": [
+        [
+          { "node": "Fetch World News RSS", "type": "main", "index": 0 },
+          { "node": "Fetch Tech News RSS", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Fetch World News RSS": {
+      "main": [[{ "node": "Merge Headlines", "type": "main", "index": 0 }]]
+    },
+    "Fetch Tech News RSS": {
+      "main": [[{ "node": "Merge Headlines", "type": "main", "index": 1 }]]
+    },
+    "Merge Headlines": {
+      "main": [[{ "node": "Prepare Headlines", "type": "main", "index": 0 }]]
+    },
+    "Prepare Headlines": {
+      "main": [[{ "node": "Write Briefing with Hermes", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "1"
+}

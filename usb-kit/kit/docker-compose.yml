@@ -1,0 +1,47 @@
+name: ai-lab-bridge
+
+services:
+  # Isolated Tailscale sidecar: joins the tailnet strictly inside this container's
+  # network namespace (zero VPN/DNS/firewall changes on the host OS).
+  tailscale:
+    image: tailscale/tailscale:${TAILSCALE_IMAGE_TAG:-latest}
+    container_name: ai-lab-bridge-tailscale
+    restart: unless-stopped
+    hostname: ${TS_BRIDGE_HOSTNAME:-ai-lab-bridge}
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_ACCEPT_DNS: "true"
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:---accept-dns=true}
+    volumes:
+      - ./state/tailscale:/var/lib/tailscale
+    ports:
+      # Bound strictly to 127.0.0.1 so only this machine can reach the bridge.
+      - "127.0.0.1:${LAUNCHPAD_PORT:-80}:80"
+      - "127.0.0.1:${HERMES_WEB_PORT:-9119}:9119"
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+      - "127.0.0.1:${HERMES_API_PORT:-8642}:8642"
+
+  # Lightweight reverse proxy sharing the Tailscale container's network namespace.
+  # Serves the local launchpad on http://localhost and proxies Hermes & n8n over
+  # WireGuard using Tailscale MagicDNS (100.100.100.100).
+  caddy:
+    image: caddy:${CADDY_IMAGE_TAG:-2-alpine}
+    container_name: ai-lab-bridge-caddy
+    restart: unless-stopped
+    network_mode: service:tailscale
+    depends_on:
+      - tailscale
+    environment:
+      TS_FQDN: ${TS_FQDN:?Set TS_FQDN in .env before starting}
+      HERMES_WEB_PORT: ${HERMES_WEB_PORT:-9119}
+      N8N_PORT: ${N8N_PORT:-5678}
+      HERMES_API_PORT: ${HERMES_API_PORT:-8642}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./launchpad:/srv/launchpad:ro

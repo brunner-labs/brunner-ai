@@ -70,7 +70,7 @@ cmd_backup() {
     -C "${MOUNT_POINT}" \
     --exclude="n8n/binaryData/tmp" \
     --exclude="hermes/logs/*.log.*" \
-    hermes n8n
+    hermes n8n workspace
   chmod 0600 "${archive}"
   echo "[backup] Snapshot created ($(du -h "${archive}" | awk '{print $1}'))."
 

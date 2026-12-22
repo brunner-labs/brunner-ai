@@ -1,0 +1,102 @@
+{
+  "name": "Photo Identifier (What Is This?)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Photo Identifier",
+        "formDescription": "Upload a photo (part, plant, recipe, label, or error screen) and ask AI to identify it.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Photo",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png,.webp",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Question (optional)",
+              "placeholder": "What is this and how do I use or fix it?",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Vision Model",
+              "placeholder": "google/gemini-2.5-flash",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "photo-form-1",
+      "name": "Upload Photo Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst binKeys = Object.keys(item.binary || {});\nif (!binKeys.length) throw new Error('No image file received.');\nconst key = binKeys[0];\nconst bin = item.binary[key];\nconst buf = await this.helpers.getBinaryDataBuffer(0, key);\nconst mime = bin.mimeType || 'image/jpeg';\nconst dataUrl = `data:${mime};base64,${buf.toString('base64')}`;\nconst question = item.json['Question (optional)'] || 'Identify what is in this photo, explain what it is used for, and give 3 practical tips or next steps.';\nconst model = item.json['Vision Model'] || 'google/gemini-2.5-flash';\nreturn [{\n  json: {\n    model,\n    payload: {\n      model,\n      messages: [{\n        role: 'user',\n        content: [\n          { type: 'text', text: question },\n          { type: 'image_url', image_url: { url: dataUrl } }\n        ]\n      }]\n    }\n  }\n}];"
+      },
+      "id": "photo-prep-1",
+      "name": "Encode Image for Vision API",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "photo-ask-1",
+      "name": "Analyze Photo via OpenRouter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nreturn [{\n  json: {\n    model_used: res.model || 'vision-model',\n    identification: res.choices?.[0]?.message?.content || 'No response returned.'\n  }\n}];"
+      },
+      "id": "photo-format-1",
+      "name": "Format Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Photo Identifier Setup\n\n1. Attach your `OpenRouter` Header Auth credential (`Authorization: Bearer YOUR_OPENROUTER_API_KEY`) on **Analyze Photo via OpenRouter**.\n2. Uses `google/gemini-2.5-flash` by default (fast, inexpensive vision model—or try `openrouter/free` / any vision slug on OpenRouter).\n3. Click **Test workflow** (or activate it) and drop in a photo!",
+        "height": 200,
+        "width": 460
+      },
+      "id": "photo-note-1",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 40]
+    }
+  ],
+  "connections": {
+    "Upload Photo Form": {
+      "main": [[{ "node": "Encode Image for Vision API", "type": "main", "index": 0 }]]
+    },
+    "Encode Image for Vision API": {
+      "main": [[{ "node": "Analyze Photo via OpenRouter", "type": "main", "index": 0 }]]
+    },
+    "Analyze Photo via OpenRouter": {
+      "main": [[{ "node": "Format Answer", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "1"
+}

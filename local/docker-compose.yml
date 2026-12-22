@@ -10,6 +10,7 @@ services:
       - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_API_PORT:-8642}:8642"
     volumes:
       - ./data/hermes:/opt/data
+      - ./data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: ${LOCAL_UID:-1000}
@@ -20,6 +21,8 @@ services:
       API_SERVER_HOST: "0.0.0.0"
       API_SERVER_PORT: "8642"
       API_SERVER_KEY: ${HERMES_API_KEY:?Run ./init.sh first or set HERMES_API_KEY in local/.env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:-}
     networks:
       - ai-lab-net
 
@@ -32,6 +35,7 @@ services:
       - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_WEB_PORT:-9119}:9119"
     volumes:
       - ./data/hermes:/opt/data
+      - ./data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: ${LOCAL_UID:-1000}
@@ -55,6 +59,7 @@ services:
     volumes:
       - ./data/n8n:/home/node/.n8n
       - ../app/n8n-workflows:/templates:ro
+      - ./data/workspace:/workspace
     environment:
       TZ: ${TZ:-UTC}
       GENERIC_TIMEZONE: ${TZ:-UTC}

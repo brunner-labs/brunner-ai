@@ -219,6 +219,20 @@ variable "hermes_dashboard_session_token" {
   description = "Optional pinned session token for the Hermes Web UI dashboard (auto-generated and persisted if left blank)."
 }
 
+variable "telegram_bot_token" {
+  type        = string
+  default     = ""
+  sensitive   = true
+  description = "Optional Telegram bot token from @BotFather to message Hermes from your phone (leave empty to disable)."
+}
+
+variable "telegram_allowed_users" {
+  type        = string
+  default     = ""
+  sensitive   = true
+  description = "Optional comma-separated numeric Telegram user IDs (from @userinfobot) authorized to chat with Hermes."
+}
+
 variable "hermes_image_tag" {
   type        = string
   default     = "latest"
