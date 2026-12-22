@@ -9,7 +9,7 @@ This runbook covers day-2 operations, key rotation, safe OS/boot-volume upgrades
 | Disk | Size | Mount | Purpose | Survives OS Rebuild? |
 | --- | --- | --- | --- | --- |
 | Boot Volume | 50 GB | `/` | Ubuntu 24.04 ARM64, Docker Engine, Tailscale, 2 GB swapfile | Replaced on OS rebuild |
-| Persistent Volume (`oci_core_volume.data`) | 75 GB | `/mnt/data` | Hermes memories/skills/sessions/config, n8n DB/workflows/credentials, backups | **Yes (`prevent_destroy = true`)** |
+| Persistent Volume (`oci_core_volume.data`) | 75 GB | `/mnt/data` | Hermes memories/skills/sessions/config, n8n DB/workflows/credentials, Tailscale node state, backups | **Yes (`prevent_destroy = true`)** |
 
 On every boot, `/usr/local/bin/ai-lab-bootstrap.sh` checks `blkid` on `/dev/oracleoci/oraclevdb`. If an `ext4` filesystem already exists, it **never formats the volume**—it simply mounts it at `/mnt/data` and starts Docker Compose against the existing data.
 
@@ -42,8 +42,8 @@ When you want a fresh Ubuntu boot image (e.g., clean OS upgrade or recovery from
    - Detaches the 75 GB volume cleanly from the old VM.
    - Replaces the 50 GB boot volume + VM with the latest Canonical Ubuntu 24.04 ARM64 image.
    - Re-attaches the exact same 75 GB `oci_core_volume.data` (`prevent_destroy = true`).
-   - Boots, detects the existing `ext4` filesystem, mounts `/mnt/data`, rejoins Tailscale via the non-expiring OAuth secret, restores Tailscale Serve HTTPS routes, and starts Hermes + n8n with all prior workflows and memories intact.
-4. *(Tip)* After replacing the instance, check **Tailscale Admin Console → Machines** and delete the old offline duplicate node entry if one remains (or rename the new one cleanly).
+   - Boots, detects the existing `ext4` filesystem, mounts `/mnt/data`, restores the saved Tailscale node identity from `/mnt/data/tailscale` (same machine ID, Tailscale IP, and hostname—no `-1` duplicate node!), restores Tailscale Serve HTTPS routes, and starts Hermes + n8n with all prior workflows and memories intact.
+4. *(Note)* You only need to manually remove the old machine in **Tailscale Admin Console → Machines** if you **also** terminate/wipe the 75 GB persistent volume (which clears `/mnt/data/tailscale`).
 
 ---
 

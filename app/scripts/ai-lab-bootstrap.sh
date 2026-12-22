@@ -63,9 +63,12 @@ mkdir -p \
   "${MOUNT_POINT}/hermes" \
   "${MOUNT_POINT}/n8n" \
   "${MOUNT_POINT}/n8n-templates" \
+  "${MOUNT_POINT}/tailscale" \
   "${MOUNT_POINT}/workspace/inbox" \
   "${MOUNT_POINT}/workspace/notes" \
   "${MOUNT_POINT}/backups"
+
+chmod 0700 "${MOUNT_POINT}/tailscale"
 
 chown -R 1000:1000 \
   "${MOUNT_POINT}/hermes" \
@@ -95,12 +98,60 @@ if [[ -f "${BOOTSTRAP_ENV}" ]]; then
   set +a
 fi
 
+# 4b. Persist Tailscale node state on /mnt/data/tailscale so OS-only boot-disk
+# rebuilds keep the exact same Tailscale machine ID, IP, hostname, and TLS certs.
+TS_STATE_DIR="${MOUNT_POINT}/tailscale"
+TS_DROPIN_DIR="/etc/systemd/system/tailscaled.service.d"
+TS_DROPIN="${TS_DROPIN_DIR}/ai-lab-state.conf"
+TAILSCALED_BIN="$(command -v tailscaled || echo /usr/sbin/tailscaled)"
+
+DESIRED_DROPIN="[Unit]
+After=mnt-data.mount
+Wants=mnt-data.mount
+
+[Service]
+ExecStart=
+ExecStart=${TAILSCALED_BIN} --state=${TS_STATE_DIR}/tailscaled.state --statedir=${TS_STATE_DIR} --socket=/run/tailscale/tailscaled.sock --port=\${PORT} \$FLAGS"
+
+if [[ ! -f "${TS_DROPIN}" ]] || [[ "$(cat "${TS_DROPIN}")" != "${DESIRED_DROPIN}" ]]; then
+  log "Configuring tailscaled to store persistent state in ${TS_STATE_DIR}..."
+  systemctl stop tailscaled || true
+
+  # If /mnt/data/tailscale has no saved state yet, migrate any existing state
+  # from /var/lib/tailscale (handles migrating an existing live VM on reboot;
+  # on OS rebuilds where /mnt/data/tailscale/tailscaled.state already exists,
+  # preserve it untouched so the existing Tailscale machine identity is reused).
+  if [[ ! -s "${TS_STATE_DIR}/tailscaled.state" && -s /var/lib/tailscale/tailscaled.state ]]; then
+    log "Migrating existing Tailscale state from /var/lib/tailscale to ${TS_STATE_DIR}..."
+    cp -a /var/lib/tailscale/. "${TS_STATE_DIR}/"
+    chmod 0700 "${TS_STATE_DIR}"
+  fi
+
+  mkdir -p "${TS_DROPIN_DIR}"
+  printf '%s\n' "${DESIRED_DROPIN}" > "${TS_DROPIN}"
+  chmod 0644 "${TS_DROPIN}"
+  systemctl daemon-reload
+  systemctl start tailscaled
+elif ! systemctl is-active --quiet tailscaled; then
+  log "Restarting tailscaled now that ${MOUNT_POINT} is mounted..."
+  systemctl restart tailscaled
+fi
+
 # 5. Join Tailscale if not already running/authenticated.
 TS_AUTH_KEY="$(printf '%s' "${TS_AUTH_KEY:-}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
 TS_HOSTNAME="$(printf '%s' "${TS_HOSTNAME:-ai-lab}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
 TS_TAGS="$(printf '%s' "${TS_TAGS:-tag:ai-lab}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
 
-TS_STATE="$(tailscale status --json 2>/dev/null | jq -r '.BackendState // "NoState"' || echo "NoState")"
+# Wait briefly for tailscaled to finish loading persisted state before deciding
+# whether enrollment via `tailscale up` is needed.
+TS_STATE="NoState"
+for _ in $(seq 1 30); do
+  TS_STATE="$(tailscale status --json 2>/dev/null | jq -r '.BackendState // "NoState"' || echo "NoState")"
+  if [[ "${TS_STATE}" != "NoState" && "${TS_STATE}" != "Starting" ]]; then
+    break
+  fi
+  sleep 1
+done
 log "Current Tailscale BackendState: ${TS_STATE}"
 if [[ "${TS_STATE}" != "Running" ]]; then
   if [[ -z "${TS_AUTH_KEY}" ]]; then

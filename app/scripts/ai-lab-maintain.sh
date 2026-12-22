@@ -35,6 +35,14 @@ cmd_status() {
   echo "=== Recent Backups ==="
   ls -lh "${BACKUP_DIR}" 2>/dev/null | tail -n 8 || echo "(none yet)"
 
+  echo ""
+  echo "=== Tailscale State ==="
+  if [[ -s "${MOUNT_POINT}/tailscale/tailscaled.state" ]]; then
+    echo "Tailscale node state (/mnt/data/tailscale): PERSISTED"
+  else
+    echo "Tailscale node state (/mnt/data/tailscale): NOT MIGRATED YET (run reboot action to migrate)"
+  fi
+
   if [[ "${redact}" != "--redact" ]]; then
     echo ""
     echo "=== Tailscale Serve Routes ==="
