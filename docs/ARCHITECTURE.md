@@ -21,13 +21,12 @@ flowchart TB
   end
 
   subgraph Cloud["OCI Always Free ARM VM (Ubuntu 24.04, 1 OCPU, 6 GB RAM)"]
-    Serve["Tailscale Serve (Host TLS Proxy)<br/>:443 -> 127.0.0.1:9119<br/>:8443 -> 127.0.0.1:5678<br/>:8642 -> 127.0.0.1:8642"]
+    Serve["Tailscale Serve (Host TLS Proxy)<br/>:443 -> 127.0.0.1:9120<br/>:8443 -> 127.0.0.1:5678<br/>:8642 -> 127.0.0.1:8642"]
     subgraph Docker["Private Docker Bridge (ai-lab-net)"]
-      Dash["hermes-dashboard (:9119)"]
-      Agent["hermes-agent (:8642 API + Gateway)"]
+      Agent["hermes-agent (:9120 Webapp + :8642 API + Gateway)"]
       N8N["n8n (:5678 Workflows)"]
     end
-    Disk["75 GB Persistent Block Volume (/mnt/data)<br/>hermes/ • n8n/ • workspace/ • config/ • backups/"]
+    Disk["75 GB Persistent Block Volume (/mnt/data)<br/>hermes/ • n8n/ • tailscale/ • workspace/ • config/ • backups/"]
   end
 
   OR["OpenRouter API (HTTPS)<br/>Routes to openrouter/free or any paid model"]
@@ -36,14 +35,12 @@ flowchart TB
   Browser --> Bridge --> WG
   Browser --> HostTS --> WG
   WG --> Serve
-  Serve --> Dash
-  Serve --> N8N
   Serve --> Agent
+  Serve --> N8N
   N8N -->|"http://hermes-agent:8642/v1"| Agent
   Agent --> OR
   N8N --> OR
   Agent -.-> TG
-  Dash --> Disk
   Agent --> Disk
   N8N --> Disk
 ```
@@ -51,11 +48,11 @@ flowchart TB
 ### Why Each Tool Is Here
 | Component | What It Does | Why We Chose It |
 | --- | --- | --- |
-| **OCI Always Free ARM** | Hosts the cloud Linux VM + 75 GB persistent disk + S3 state storage | Generous free tier (4 Ampere A1 OCPUs, 24 GB RAM, 200 GB block storage, 20 GB Object Storage total across a tenancy)—\$0/month hosting. |
+| **OCI Always Free ARM** | Hosts the cloud Linux VM + 75 GB persistent disk + S3 state storage | Generous free tier (2 Ampere A1 OCPUs, 12 GB RAM, 200 GB block storage, 20 GB Object Storage total across a tenancy)—\$0/month hosting. |
 | **OpenTofu** | Provisions OCI networking, VM, and persistent volume declaratively | Open-source Terraform fork with **native client-side state encryption** (critical for encrypted state in OCI Object Storage). |
 | **GitHub Actions** | Runs OpenTofu and day-2 maintenance remotely | Zero local CLI setup required; provides audit history, serialized locking (`concurrency`), and 1-click upgrades/key rotations from a browser. |
 | **Tailscale** | Private WireGuard VPN + MagicDNS + automatic HTTPS (`tailscale serve`) + SSH | Eliminates public firewall openings, manual TLS certs, and SSH key management—access is tied directly to GitHub org identity and ACL tags. |
-| **Docker Compose** | Runs Hermes Agent, Hermes Dashboard, and n8n cleanly on one VM | Isolates runtimes (Python + Node.js), pins memory limits, simplifies upgrades (`docker compose pull && up -d`), and makes OCI vs. `local/` nearly identical. |
+| **Docker Compose** | Runs Hermes Agent (with built-in Gateway Webapp) and n8n cleanly on one VM | Isolates runtimes (Python + Node.js), pins memory limits, simplifies upgrades (`docker compose pull && up -d`), and makes OCI vs. `local/` nearly identical. |
 | **Hermes Agent** | Persistent autonomous AI agent with memory, skills, API server, Web UI, and gateway | Unlike stateless chat wrappers, Hermes keeps long-term memory and reusable `SKILL.md` skills on `/mnt/data/hermes`. |
 | **OpenRouter** | Single OpenAI-compatible API gateway to dozens of AI models | Avoids vendor lock-in; provides `openrouter/free` (zero-cost tool-calling router) out of the box plus easy spend caps when adding credits later. |
 | **n8n** | Visual workflow & automation builder | Gives non-programmers and tinkerers a drag-and-drop canvas for forms, schedules, RSS digests, vision prompts, and chaining Hermes with external APIs. |
@@ -65,23 +62,23 @@ flowchart TB
 ## 2. Cloud Infrastructure (`infra/`) — What & Why
 
 ### 2.1 Resource Sizing & OCI Always Free Quota Math
-OCI Always Free provides **4 OCPUs, 24 GB RAM, and 200 GB of total block storage** across your tenancy. This repo was sized specifically to coexist alongside an existing 1 OCPU / 6 GB RAM / 75 GB instance:
+OCI Always Free provides **2 OCPUs, 12 GB RAM, and 200 GB of total block storage** across your tenancy. This repo was sized specifically to coexist alongside an existing 1 OCPU / 6 GB RAM / 75 GB instance:
 - **Existing VM:** 1 OCPU, 6 GB RAM, 75 GB disk
 - **This AI Lab (`infra/variables.tf`):** 1 OCPU, 6 GB RAM, **50 GB** boot disk + **75 GB** persistent data disk
-- **Total:** 2 OCPU / 12 GB RAM (half the free compute cap) and `75 + 50 + 75 = 200 GB` (right at the 200 GB free storage cap)
+- **Total:** 2 OCPU / 12 GB RAM and `75 + 50 + 75 = 200 GB` (right at the Always Free limits)
 
 ### 2.2 Why a Public Subnet with Zero Open TCP Ports (`infra/network.tf`)
 At first glance, putting the VM in a "public subnet" with `assign_public_ip = true` might look less secure than a private subnet. Here is why it is done this way on OCI Always Free:
 - The VM needs **outbound** internet access (Ubuntu security updates, Docker Hub pulls, OpenRouter API calls, Tailscale control plane).
 - On OCI, a **NAT Gateway** (needed for outbound internet from a private subnet) is **not** included in Always Free and incurs hourly charges. An **Internet Gateway** + ephemeral public IP *is* free.
-- To make that completely private, `oci_core_security_list.lab` allows **zero inbound TCP ports** (no port 22, 80, 443, 5678, or 9119). Only Path MTU ICMP and optional UDP `41641` (WireGuard encrypted peering, which silently drops all unauthenticated packets) are permitted inbound.
+- To make that completely private, `oci_core_security_list.lab` allows **zero inbound TCP ports** (no port 22, 80, 443, 5678, 8642, or 9120). Only Path MTU ICMP and optional UDP `41641` (WireGuard encrypted peering, which silently drops all unauthenticated packets) are permitted inbound.
 - **Result:** \$0 outbound internet, completely invisible to public port scanners.
 
 ### 2.3 Why Two Separate Disks & `prevent_destroy` (`infra/storage.tf`)
 Separating the **50 GB boot disk** (`/`) from the **75 GB persistent block volume** (`/mnt/data`) is one of the most important cloud architecture patterns:
 - **Disposable OS (`/`):** Ubuntu packages, Docker binaries, and a 2 GB swapfile live on the boot disk. If Ubuntu ever needs a fresh major upgrade or breaks, you can replace the entire VM in one click (`infra-apply.yml` with `replace_instance: true`).
-- **Protected Data (`/mnt/data`):** `oci_core_volume.data` has `lifecycle { prevent_destroy = true }`. OpenTofu refuses to delete it even if you rebuild or destroy the VM.
-- **Paravirtualized Attachment (`/dev/oracleoci/oraclevdb`):** OCI supports both `iscsi` and `paravirtualized` volume attachments. Paravirtualized volumes appear automatically inside Linux at a predictable path without configuring `iscsiadm` login scripts, and `is_pv_encryption_in_transit_enabled = true` encrypts disk traffic on the wire.
+- **Protected Data (`/mnt/data`):** `oci_core_volume.data` has `lifecycle { prevent_destroy = true }`. OpenTofu refuses to delete it even if you rebuild or destroy the VM. It also persists Tailscale's daemon state (`/mnt/data/tailscale` via a systemd drop-in for `tailscaled`), so OS-only boot-disk rebuilds automatically keep the exact same Tailscale machine ID, IP, and MagicDNS hostname with zero duplicate `-1` nodes.
+- **Paravirtualized Attachment (`/dev/oracleoci/oraclevdb`):** OCI supports both `iscsi` and `paravirtualized` volume attachments. Paravirtualized volumes appear automatically inside Linux at a predictable path without configuring `iscsiadm` login scripts (all OCI block volumes are encrypted at rest by default; `is_pv_encryption_in_transit_enabled` is set to `false` to match standard instance defaults without requiring instance-level PV in-transit encryption).
 - **Format-Only-If-Empty Safety (`app/scripts/ai-lab-bootstrap.sh`):** On boot, `ai-lab-bootstrap.sh` waits up to 300 seconds for `/dev/oracleoci/oraclevdb` (because OCI attaches block volumes *after* the instance begins booting!), checks `blkid`, and runs `mkfs.ext4` **only** if no filesystem exists. On a rebuilt VM, it sees the existing `ext4` filesystem, mounts it by UUID in `/etc/fstab` (with `nofail` so a missing disk never hangs boot), and brings all prior workflows and memories right back online.
 
 ### 2.4 Why `lifecycle { ignore_changes }` Exists on the VM (`infra/compute.tf`)
@@ -114,7 +111,7 @@ Building a personal cloud server inside a **public** GitHub repository requires 
 1. **Secrets vs. Variables split:** Anything that identifies your account or grants access (OCIDs, region, Object Storage namespace/bucket, API keys, and even `TS_HOSTNAME`) is stored as a **GitHub Secret** so GitHub automatically masks it (`***`) in public Actions logs. Only generic knobs (`OPENROUTER_MODEL`, `LAB_TIMEZONE`, image tags, `AVAILABILITY_DOMAIN_INDEX`) live in **GitHub Variables**.
 2. **Fork-PR secret isolation:** In `infra-plan.yml`, the `validate` job runs with **zero secrets** on all PRs (formatting, HCL validation, shell syntax, JSON checks, cloud-init 32 KB check). The `plan` job only runs when `github.event.pull_request.head.repo.full_name == github.repository` or on manual `workflow_dispatch`, so untrusted external forks can never touch production secrets.
 3. **Sensitive OpenTofu outputs:** Every output in `infra/outputs.tf` containing an OCID or IP is marked `sensitive = true`, and `ai-lab-maintain.sh status --redact` omits Tailscale FQDNs when run in public CI logs.
-4. **Loopback-only container ports (`127.0.0.1`):** All three containers in `app/docker-compose.yml` bind exclusively to `127.0.0.1` on the host. Nothing listens on the VM's public interface. `tailscale serve` terminates private WireGuard + Let's Encrypt TLS on the host (`:443`, `:8443`, `:8642`) and proxies to `127.0.0.1` with **Tailscale Funnel explicitly disabled**.
+4. **Loopback-only container ports (`127.0.0.1`):** Both containers in `app/docker-compose.yml` bind exclusively to `127.0.0.1` on the host. Nothing listens on the VM's public interface. `tailscale serve` terminates private WireGuard + Let's Encrypt TLS on the host (`:443`, `:8443`, `:8642`) and proxies to `127.0.0.1` with **Tailscale Funnel explicitly disabled**.
 5. **Non-expiring OAuth + Secret Scrubbing:**
    - Standard Tailscale auth keys expire after at most 90 days. Using a Tailscale **OAuth Client Secret** (`tskey-client-...`) tagged `tag:ai-lab` and `tag:ci` never expires, so rebuilding the VM years later still works automatically, and the same OAuth client lets `lab-maintain.yml` spin up ephemeral CI nodes to connect via Tailscale SSH (zero raw SSH private keys in GitHub Secrets).
    - Both `ai-lab-bootstrap.sh` (on the cloud VM) and `usb-kit/unwrap.sh` (on the recipient's computer) **scrub enrollment keys from disk immediately** once Tailscale saves its persisted node state.
@@ -130,17 +127,16 @@ With 6 GB of RAM on the OCI VM, unconstrained Node.js or Python processes can tr
 | Component | Memory Budget | Port (Host Loopback) | Tailscale HTTPS Port | Persistent Mount |
 | --- | --- | --- | --- | --- |
 | Ubuntu + systemd + Docker + Tailscale | ~450 MB | — | Tailscale SSH | Boot disk (`/`) |
-| `hermes-agent` (`gateway run`) | `mem_limit: 2g` | `127.0.0.1:8642` | `:8642` | `/mnt/data/hermes:/opt/data` + `/mnt/data/workspace:/workspace` |
-| `hermes-dashboard` (`dashboard`) | `mem_limit: 1g` | `127.0.0.1:9119` | `:443` (default HTTPS) | `/mnt/data/hermes:/opt/data` + `/mnt/data/workspace:/workspace` |
+| `hermes-agent` (`gateway run`) | `mem_limit: 2560m` | `127.0.0.1:9120` (Webapp) + `127.0.0.1:8642` (API) | `:443` (Webapp) + `:8642` (API) | `/mnt/data/hermes:/opt/data` + `/mnt/data/workspace:/workspace` |
 | `n8n` (with `NODE_OPTIONS=--max-old-space-size=1536`) | `mem_limit: 2g` | `127.0.0.1:5678` | `:8443` | `/mnt/data/n8n:/home/node/.n8n` + `/mnt/data/workspace:/workspace` + templates (ro) |
 
 - **UID 1000 alignment:** Both n8n's `node` user and Hermes (`HERMES_UID=1000`, `HERMES_GID=1000`) run as UID/GID `1000`, matching Ubuntu's `ubuntu` user so host backups, scripts, and containers share `/mnt/data` without permission conflicts.
-- **Why two Hermes containers?** Running `gateway run` (API server + Telegram/messaging daemon) and `dashboard` (Web UI) as sibling containers sharing `/mnt/data/hermes` lets Docker restart or monitor them independently while sharing the exact same memories, sessions, and skills.
-- **Why `hermes-dashboard` runs `--host 0.0.0.0 --insecure`:** Inside a container, binding to `127.0.0.1` makes it unreachable from the host's Docker port forward. Because Docker publishes strictly to host `127.0.0.1:9119` and `HERMES_DASHBOARD_PUBLIC_URL` + `HERMES_DASHBOARD_SESSION_TOKEN` are configured, Tailscale Serve handles authentication and TLS safely in front of it.
+- **Why one unified `hermes-agent` container?** Hermes deprecated its standalone legacy `dashboard` (`:9119`) in favor of the built-in **Gateway Webapp** (`webapp.enabled: true` on `:9120`). Serving the Webapp, OpenAI-compatible API (`:8642`), and optional Telegram polling from a single `gateway run` process saves ~500 MB of duplicate Python runtime RAM on our 6 GB ARM VM and avoids SQLite contention between sibling containers.
+- **Why `hermes-agent` uses `env_file` + Basic Auth instead of `HERMES_DASHBOARD_SESSION_TOKEN`:** In Hermes Agent's security model, setting `HERMES_DASHBOARD_SESSION_TOKEN` enables desktop-client token-only mode and disables browser sign-in. Instead, `render-config.sh` hashes `HERMES_DASHBOARD_PASSWORD` via Hermes's built-in `plugins.dashboard_auth.basic.hash_password` into `/mnt/data/hermes/.env` and injects it via Docker Compose `env_file` (preventing `$` characters in the scrypt hash from being mangled by Compose interpolation).
 
 ### 4.2 Non-Destructive Config Management (`app/scripts/render-config.sh`)
 Hermes stores secrets in `/mnt/data/hermes/.env` and model/behavior settings in `/mnt/data/hermes/config.yaml`. If a user adds custom Hermes settings (new tools, gateways, or preferences) to `config.yaml`, overwriting the file on upgrade would lose their work.
-- `render-config.sh` loads existing `/mnt/data/config/.env` values as defaults (so auto-generated tokens persist across reboots) and uses Python's `yaml.safe_load` / `safe_dump` to update **only** `model.provider` and `model.default` while leaving every other section of `config.yaml` untouched.
+- `render-config.sh` loads existing `/mnt/data/config/.env` values as defaults (so auto-generated tokens persist across reboots) and uses Python's `yaml.safe_load` / `safe_dump` to update **only** `model` (`provider`, `default`) and `webapp` (`enabled`, `host`, `port`, `public_url`) while leaving every other section of `config.yaml` untouched.
 - Starter skills in `app/hermes-skills/ai-lab/` are copied with `cp -rn` (no-clobber) so user edits to starter skills are never overwritten on upgrade.
 
 ### 4.3 Why n8n Talks to `http://hermes-agent:8642/v1`
@@ -180,7 +176,7 @@ Installing a system-wide VPN onto someone else's Linux desktop (especially openS
 - **Disposable openSUSE QA (`usb-kit/qa-suse-vm.sh`):** Uses Lima on macOS to test `zypper` → Docker → Tailscale → Caddy → Launchpad on a fresh openSUSE Leap or Tumbleweed VM before handing off the thumbdrive.
 
 ### 6.3 Local All-in-Docker (`local/`)
-Runs Hermes Agent, Hermes Dashboard, and n8n directly on any laptop, mini-PC, NAS, or Proxmox LXC:
+Runs Hermes Agent (with built-in Gateway Webapp) and n8n directly on any laptop, mini-PC, NAS, or Proxmox LXC:
 - Defaults to plain `http://localhost` (`N8N_SECURE_COOKIE=false`, `N8N_PROXY_HOPS=0`) so it works in 2 minutes with zero Tailscale account.
 - Includes an optional **`--profile tailscale`** sidecar (`local/tailscale/serve.json`) configured with **`TS_USERSPACE=true`** so it works on macOS Docker Desktop, Windows WSL2, Linux, and unprivileged Proxmox LXCs without needing `/dev/net/tun` or kernel capabilities.
 - Uses the exact same ports (`9119`, `5678`, `8642`) as the USB bridge, making Day 2 cloud-to-local migration seamless.
@@ -194,13 +190,14 @@ Runs Hermes Agent, Hermes Dashboard, and n8n directly on any laptop, mini-PC, NA
 - `infra/variables.tf` — All typed & validated inputs (sensitive OCI/Tailscale/app secrets + tunable defaults like `openrouter/free`).
 - `infra/data.tf` — Dynamic lookup of region Availability Domains and the latest full Canonical Ubuntu 24.04 ARM64 image.
 - `infra/network.tf` — Isolated VCN, Internet Gateway, route table, zero-TCP-ingress security list, and public subnet.
-- `infra/storage.tf` — 75 GB persistent block volume (`prevent_destroy = true`) and encrypted paravirtualized attachment (`/dev/oracleoci/oraclevdb`).
+- `infra/storage.tf` — 75 GB persistent block volume (`prevent_destroy = true`) and paravirtualized attachment (`/dev/oracleoci/oraclevdb`).
+- `infra/guardrails.tf` — Tenancy-level OCI Always Free quota caps (2 Ampere A1 OCPUs, 12 GB RAM, 200 GB block storage) and \$1/month actual + forecast spend budget email alerts.
 - `infra/compute.tf` — `VM.Standard.A1.Flex` instance, `fileset` packaging of workflows/skills, `base64gzip` cloud-init rendering, and `ignore_changes` guardrails.
 - `infra/outputs.tf` — Sensitive OCID/IP outputs + non-identifying sizing summary.
 - `infra/templates/cloud-init.yaml.tftpl` — First-boot OS setup (2 GB swapfile, unattended-upgrades, Docker Engine, Tailscale, `ai-lab.service`).
 
 ### Application Stack (`app/`)
-- `app/docker-compose.yml` — Production ARM64 Compose stack (`hermes-agent`, `hermes-dashboard`, `n8n`) on `ai-lab-net`.
+- `app/docker-compose.yml` — Production ARM64 Compose stack (`hermes-agent` + `n8n`) on `ai-lab-net`.
 - `app/scripts/ai-lab-bootstrap.sh` — Idempotent `systemd` boot script: waits for `/dev/oracleoci/oraclevdb`, formats only if empty, mounts `/mnt/data`, joins Tailscale + scrubs auth key, discovers MagicDNS FQDN, configures `tailscale serve`, and starts containers.
 - `app/scripts/render-config.sh` — Non-destructive renderer for `/mnt/data/config/.env`, `/mnt/data/hermes/.env`, and `/mnt/data/hermes/config.yaml`.
 - `app/scripts/ai-lab-maintain.sh` — Day-2 CLI (`status [--redact]`, `backup`, `sync-config`, `upgrade`, `repair-serve`, `show-urls`).

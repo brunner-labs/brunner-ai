@@ -28,8 +28,8 @@ In **Tailscale Admin Console → Access Controls**, add a least-privilege `tag:o
 ```jsonc
 {
   "tagOwners": {
-    "tag:ai-lab": ["autogroup:admin"],
-    "tag:ci": ["autogroup:admin"],
+    "tag:ai-lab": ["autogroup:admin", "tag:ai-lab", "tag:ci"],
+    "tag:ci": ["autogroup:admin", "tag:ci"],
     "tag:operator": ["autogroup:admin"]
   },
   "grants": [

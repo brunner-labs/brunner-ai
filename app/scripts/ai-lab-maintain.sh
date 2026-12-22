@@ -35,6 +35,14 @@ cmd_status() {
   echo "=== Recent Backups ==="
   ls -lh "${BACKUP_DIR}" 2>/dev/null | tail -n 8 || echo "(none yet)"
 
+  echo ""
+  echo "=== Tailscale State ==="
+  if [[ -s "${MOUNT_POINT}/tailscale/tailscaled.state" ]]; then
+    echo "Tailscale node state (/mnt/data/tailscale): PERSISTED"
+  else
+    echo "Tailscale node state (/mnt/data/tailscale): NOT MIGRATED YET (run reboot action to migrate)"
+  fi
+
   if [[ "${redact}" != "--redact" ]]; then
     echo ""
     echo "=== Tailscale Serve Routes ==="
@@ -42,10 +50,10 @@ cmd_status() {
   else
     echo ""
     echo "=== Tailscale Serve Health ==="
-    if tailscale serve status 2>/dev/null | grep -q "127.0.0.1:9119"; then
-      echo "Hermes Web UI route (:443 -> 127.0.0.1:9119): OK"
+    if tailscale serve status 2>/dev/null | grep -q "127.0.0.1:9120"; then
+      echo "Hermes Webapp route (:443 -> 127.0.0.1:9120): OK"
     else
-      echo "Hermes Web UI route: MISSING"
+      echo "Hermes Webapp route: MISSING"
     fi
     if tailscale serve status 2>/dev/null | grep -q "127.0.0.1:5678"; then
       echo "n8n route (:8443 -> 127.0.0.1:5678): OK"
@@ -90,6 +98,7 @@ cmd_sync_config() {
     export NEW_TS_FQDN="${fqdn}"
   fi
   /usr/local/bin/render-config.sh
+  cmd_repair_serve
   echo "[sync-config] Recreating containers with updated configuration..."
   dc up -d --remove-orphans
   echo "[sync-config] Configuration synced."
@@ -109,7 +118,7 @@ cmd_upgrade() {
 
 cmd_repair_serve() {
   echo "[repair-serve] Re-applying private Tailscale Serve routes..."
-  tailscale serve --bg --https=443 http://127.0.0.1:9119
+  tailscale serve --bg --https=443 http://127.0.0.1:9120
   tailscale serve --bg --https=8443 http://127.0.0.1:5678
   tailscale serve --bg --https=8642 http://127.0.0.1:8642
   echo "[repair-serve] Done."

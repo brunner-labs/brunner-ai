@@ -11,20 +11,19 @@ flowchart LR
   GHA -->|Ephemeral Tailscale SSH| TS
 
   subgraph OCI["OCI VM.Standard.A1.Flex (1 OCPU, 6 GB RAM, Ubuntu 24.04 ARM64)"]
-    TS -->|":443 -> 127.0.0.1:9119"| Dash["Hermes Web UI"]
+    TS -->|":443 -> 127.0.0.1:9120"| Hermes["Hermes Agent (Webapp + API + Gateway)"]
     TS -->|":8443 -> 127.0.0.1:5678"| N8N["n8n Workflows"]
-    TS -->|":8642 -> 127.0.0.1:8642"| Hermes["Hermes Agent Gateway & API"]
+    TS -->|":8642 -> 127.0.0.1:8642"| Hermes
     N8N -->|"http://hermes-agent:8642/v1"| Hermes
     Hermes -->|HTTPS| OR["OpenRouter API"]
-    Dash --> Vol["75 GB Persistent Volume (/mnt/data)"]
-    Hermes --> Vol
+    Hermes --> Vol["75 GB Persistent Volume (/mnt/data)"]
     N8N --> Vol
   end
 ```
 
 ## Highlights
 
-- **OCI Always Free budget friendly**: 1 Ampere A1 OCPU, 6 GB RAM, 50 GB boot volume, and 75 GB persistent block volume (leaves headroom for an existing 1 OCPU / 6 GB / 75 GB Always Free instance within the 4 OCPU / 24 GB / 200 GB free limits).
+- **OCI Always Free budget friendly**: 1 Ampere A1 OCPU, 6 GB RAM, 50 GB boot volume, and 75 GB persistent block volume (coexists alongside an existing 1 OCPU / 6 GB / 75 GB Always Free instance right within the 2 OCPU / 12 GB / 200 GB free limits).
 - **Zero public application exposure**: New isolated VCN with zero open TCP ports; all access (Hermes Web UI, n8n, API, and SSH) runs exclusively over your private **Tailscale** tailnet with automatic TLS via `tailscale serve` (no Funnel).
 - **Persistent 75 GB data disk (`prevent_destroy = true`)**: All Hermes memories, skills, sessions, config, n8n workflows/credentials, and local backups live on `/mnt/data`. Rebuilding or upgrading the 50 GB OS boot disk preserves all data automatically.
 - **Public-repo safe**: All OCIDs, regions, namespaces, keys, and tailnet hostnames live exclusively in GitHub Actions Secrets; OpenTofu uses native client-side AES-GCM state encryption in OCI Object Storage (S3-compatible API).
@@ -48,7 +47,7 @@ flowchart LR
 | Path | Purpose |
 | --- | --- |
 | `infra/` | OpenTofu OCI VCN, Always Free ARM VM, 75 GB persistent volume, encrypted S3 backend, and cloud-init template |
-| `app/docker-compose.yml` | ARM64 Docker Compose stack for `hermes-agent`, `hermes-dashboard`, and `n8n` |
+| `app/docker-compose.yml` | ARM64 Docker Compose stack for `hermes-agent` (Gateway Webapp + API) and `n8n` |
 | `app/scripts/` | Idempotent boot mount/Tailscale bootstrap, config renderer, and maintenance CLI |
 | `app/n8n-workflows/` | Starter n8n workflow pre-wired to Hermes Agent's local OpenAI-compatible API |
 | `local/` | All-in-Docker local variant (`docker-compose.yml`, `init.sh`, `.env.example`, optional Tailscale sidecar) |

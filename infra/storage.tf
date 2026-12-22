@@ -25,5 +25,5 @@ resource "oci_core_volume_attachment" "data" {
   volume_id                           = oci_core_volume.data.id
   device                              = "/dev/oracleoci/oraclevdb"
   display_name                        = "${var.project_name}-data-attachment"
-  is_pv_encryption_in_transit_enabled = true
+  is_pv_encryption_in_transit_enabled = false
 }

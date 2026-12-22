@@ -1,6 +1,8 @@
 #cloud-config
 package_update: true
-package_upgrade: true
+# Security patches are applied automatically in the background by unattended-upgrades
+# so first-boot stays fast (~90s) instead of blocking 4+ minutes on a full kernel upgrade.
+package_upgrade: false
 timezone: "${timezone}"
 
 packages:
@@ -72,6 +74,8 @@ write_files:
       RemainAfterExit=yes
       ExecStart=/usr/local/bin/ai-lab-bootstrap.sh
       TimeoutStartSec=900
+      StandardOutput=journal+console
+      StandardError=journal+console
 
       [Install]
       WantedBy=multi-user.target
