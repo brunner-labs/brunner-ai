@@ -11,13 +11,12 @@ flowchart LR
   GHA -->|Ephemeral Tailscale SSH| TS
 
   subgraph OCI["OCI VM.Standard.A1.Flex (1 OCPU, 6 GB RAM, Ubuntu 24.04 ARM64)"]
-    TS -->|":443 -> 127.0.0.1:9119"| Dash["Hermes Web UI"]
+    TS -->|":443 -> 127.0.0.1:9120"| Hermes["Hermes Agent (Webapp + API + Gateway)"]
     TS -->|":8443 -> 127.0.0.1:5678"| N8N["n8n Workflows"]
-    TS -->|":8642 -> 127.0.0.1:8642"| Hermes["Hermes Agent Gateway & API"]
+    TS -->|":8642 -> 127.0.0.1:8642"| Hermes
     N8N -->|"http://hermes-agent:8642/v1"| Hermes
     Hermes -->|HTTPS| OR["OpenRouter API"]
-    Dash --> Vol["75 GB Persistent Volume (/mnt/data)"]
-    Hermes --> Vol
+    Hermes --> Vol["75 GB Persistent Volume (/mnt/data)"]
     N8N --> Vol
   end
 ```
@@ -48,7 +47,7 @@ flowchart LR
 | Path | Purpose |
 | --- | --- |
 | `infra/` | OpenTofu OCI VCN, Always Free ARM VM, 75 GB persistent volume, encrypted S3 backend, and cloud-init template |
-| `app/docker-compose.yml` | ARM64 Docker Compose stack for `hermes-agent`, `hermes-dashboard`, and `n8n` |
+| `app/docker-compose.yml` | ARM64 Docker Compose stack for `hermes-agent` (Gateway Webapp + API) and `n8n` |
 | `app/scripts/` | Idempotent boot mount/Tailscale bootstrap, config renderer, and maintenance CLI |
 | `app/n8n-workflows/` | Starter n8n workflow pre-wired to Hermes Agent's local OpenAI-compatible API |
 | `local/` | All-in-Docker local variant (`docker-compose.yml`, `init.sh`, `.env.example`, optional Tailscale sidecar) |

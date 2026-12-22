@@ -14,7 +14,7 @@
     "${TS_CERT_DOMAIN}:443": {
       "Handlers": {
         "/": {
-          "Proxy": "http://hermes-dashboard:9119"
+          "Proxy": "http://hermes-agent:9120"
         }
       }
     },

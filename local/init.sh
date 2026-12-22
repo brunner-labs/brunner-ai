@@ -147,21 +147,37 @@ if [[ ! -f "${HERMES_CFG}" ]]; then
 model:
   provider: openrouter
   default: ${OPENROUTER_MODEL}
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9120
+  public_url: ${HERMES_DASHBOARD_PUBLIC_URL}
 EOF
   chmod 600 "${HERMES_CFG}"
-  echo "[init] Created ${HERMES_CFG} (model: ${OPENROUTER_MODEL})"
+  echo "[init] Created ${HERMES_CFG} (model: ${OPENROUTER_MODEL}, webapp enabled on :9120)"
 else
-  # Update only the `default:` line under `model:` if present; leave everything else intact.
+  # Update model.default and ensure webapp block exists without clobbering custom sections.
   tmp_cfg="$(mktemp)"
-  awk -v model="${OPENROUTER_MODEL}" '
-    /^model:[[:space:]]*$/ { in_model=1; print; next }
-    in_model && /^[^[:space:]]/ { in_model=0 }
+  awk -v model="${OPENROUTER_MODEL}" -v pub="${HERMES_DASHBOARD_PUBLIC_URL}" '
+    /^model:[[:space:]]*$/ { in_model=1; in_web=0; print; next }
+    /^webapp:[[:space:]]*$/ { has_web=1; in_web=1; in_model=0; print; next }
+    /^[^[:space:]]/ { in_model=0; in_web=0 }
     in_model && /^[[:space:]]+default:/ { print "  default: " model; next }
+    in_web && /^[[:space:]]+public_url:/ { print "  public_url: " pub; next }
     { print }
+    END {
+      if (!has_web) {
+        print "webapp:"
+        print "  enabled: true"
+        print "  host: 0.0.0.0"
+        print "  port: 9120"
+        print "  public_url: " pub
+      }
+    }
   ' "${HERMES_CFG}" > "${tmp_cfg}"
   mv "${tmp_cfg}" "${HERMES_CFG}"
   chmod 600 "${HERMES_CFG}"
-  echo "[init] Updated model.default -> ${OPENROUTER_MODEL} in ${HERMES_CFG}"
+  echo "[init] Updated ${HERMES_CFG} (model: ${OPENROUTER_MODEL}, webapp: :9120)"
 fi
 
 # Seed starter Hermes skills non-destructively (preserves user edits).

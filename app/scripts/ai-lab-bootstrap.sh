@@ -183,7 +183,7 @@ fi
 
 # 7. Configure Tailscale Serve HTTPS routes (private to tailnet only; zero Funnel).
 log "Configuring Tailscale Serve private HTTPS routes..."
-tailscale serve --bg --https=443 http://127.0.0.1:9119
+tailscale serve --bg --https=443 http://127.0.0.1:9120
 tailscale serve --bg --https=8443 http://127.0.0.1:5678
 tailscale serve --bg --https=8642 http://127.0.0.1:8642
 

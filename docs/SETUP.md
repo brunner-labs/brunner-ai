@@ -169,7 +169,7 @@ Non-identifying knobs that the operator can adjust anytime:
    - *If OCI reports `Out of host capacity`*: change `AVAILABILITY_DOMAIN_INDEX` to `1` (or `2`) in GitHub Variables and re-run `Infra Apply`.
 3. Wait **3–5 minutes** after `Infra Apply` succeeds for cloud-init to finish installing Docker, mounting `/mnt/data`, joining Tailscale, and pulling the ARM64 containers.
 4. Verify in **Tailscale Admin Console → Machines** that your new node appears as connected (tagged `tag:ai-lab`).
-5. Run **Actions → Lab Maintain & Upgrade → Run workflow** with `action: status` to confirm `/mnt/data` (75 GB), all three containers (`hermes-agent`, `hermes-dashboard`, `n8n`), and all three Tailscale Serve HTTPS routes are healthy.
+5. Run **Actions → Lab Maintain & Upgrade → Run workflow** with `action: status` to confirm `/mnt/data` (75 GB), both containers (`hermes-agent` and `n8n`), and all three Tailscale Serve HTTPS routes (`:443` Webapp, `:8443` n8n, `:8642` API) are healthy.
 
 ---
 

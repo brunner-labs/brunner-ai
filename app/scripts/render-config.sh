@@ -155,9 +155,10 @@ if os.environ.get("TELEGRAM_ALLOWED_USERS"):
 
 write_env_file(hermes_env, hermes_pairs)
 
-# Update model.provider & model.default in config.yaml while preserving any
+# Update model & gateway webapp settings in config.yaml while preserving any
 # custom user sections (tools, memory, skills, gateways, etc.).
 model_slug = os.environ["OPENROUTER_MODEL"]
+public_url = f"https://{os.environ['TS_FQDN']}"
 try:
     import yaml  # installed with cloud-init on Ubuntu 24.04
 
@@ -173,6 +174,15 @@ try:
     model_section["default"] = model_slug
     data["model"] = model_section
 
+    webapp_section = data.get("webapp")
+    if not isinstance(webapp_section, dict):
+        webapp_section = {}
+    webapp_section["enabled"] = True
+    webapp_section["host"] = "0.0.0.0"
+    webapp_section["port"] = 9120
+    webapp_section["public_url"] = public_url
+    data["webapp"] = webapp_section
+
     tmp_cfg = hermes_cfg.with_suffix(".yaml.tmp")
     tmp_cfg.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     os.chmod(tmp_cfg, 0o600)
@@ -180,7 +190,8 @@ try:
 except ImportError:
     if not hermes_cfg.exists():
         hermes_cfg.write_text(
-            f"model:\n  provider: openrouter\n  default: {model_slug}\n",
+            f"model:\n  provider: openrouter\n  default: {model_slug}\n"
+            f"webapp:\n  enabled: true\n  host: 0.0.0.0\n  port: 9120\n  public_url: {public_url}\n",
             encoding="utf-8",
         )
         os.chmod(hermes_cfg, 0o600)

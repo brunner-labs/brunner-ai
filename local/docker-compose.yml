@@ -7,32 +7,10 @@ services:
     restart: unless-stopped
     command: ["gateway", "run"]
     ports:
+      # Maps the built-in Gateway Webapp (:9120) to local :9119 so URLs stay identical
+      # to the USB bridge (http://localhost:9119), plus OpenAI-compatible API (:8642).
+      - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_WEB_PORT:-9119}:9120"
       - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_API_PORT:-8642}:8642"
-    volumes:
-      - ./data/hermes:/opt/data
-      - ./data/workspace:/workspace
-    environment:
-      TZ: ${TZ:-UTC}
-      HERMES_UID: ${LOCAL_UID:-1000}
-      HERMES_GID: ${LOCAL_GID:-1000}
-      HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      API_SERVER_ENABLED: "true"
-      API_SERVER_HOST: "0.0.0.0"
-      API_SERVER_PORT: "8642"
-      API_SERVER_KEY: ${HERMES_API_KEY:?Run ./init.sh first or set HERMES_API_KEY in local/.env}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:-}
-    networks:
-      - ai-lab-net
-
-  hermes-dashboard:
-    image: nousresearch/hermes-agent:${HERMES_IMAGE_TAG:-latest}
-    container_name: ai-lab-hermes-dashboard
-    restart: unless-stopped
-    command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open"]
-    ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_WEB_PORT:-9119}:9119"
     volumes:
       - ./data/hermes:/opt/data
       - ./data/workspace:/workspace
@@ -43,10 +21,6 @@ services:
       HERMES_UID: ${LOCAL_UID:-1000}
       HERMES_GID: ${LOCAL_GID:-1000}
       HERMES_HOME: /opt/data
-      HERMES_DASHBOARD: "true"
-      HERMES_DASHBOARD_PUBLIC_URL: ${HERMES_DASHBOARD_PUBLIC_URL:-http://localhost:9119}
-    depends_on:
-      - hermes-agent
     networks:
       - ai-lab-net
 
@@ -98,7 +72,6 @@ services:
       - ./tailscale/serve.json:/config/serve.json:ro
     depends_on:
       - hermes-agent
-      - hermes-dashboard
       - n8n
     networks:
       - ai-lab-net

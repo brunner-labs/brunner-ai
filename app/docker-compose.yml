@@ -5,43 +5,19 @@ services:
     image: nousresearch/hermes-agent:${HERMES_IMAGE_TAG:-latest}
     container_name: hermes-agent
     restart: unless-stopped
-    mem_limit: 2g
+    mem_limit: 2560m
     command: ["gateway", "run"]
     ports:
-      # Loopback-only on host; n8n reaches Hermes over the private ai-lab-net bridge
-      # at http://hermes-agent:8642/v1 and Tailscale Serve proxies HTTPS :8642 if needed.
+      # Loopback-only on host:
+      # - :9120 serves the built-in Gateway Webapp (Tailscale Serve proxies HTTPS :443 -> 127.0.0.1:9120)
+      # - :8642 serves the OpenAI-compatible API (n8n reaches it via http://hermes-agent:8642/v1)
+      - "127.0.0.1:9120:9120"
       - "127.0.0.1:8642:8642"
     volumes:
       - /mnt/data/hermes:/opt/data
       - /mnt/data/workspace:/workspace
-    environment:
-      TZ: ${TZ:-UTC}
-      HERMES_UID: "1000"
-      HERMES_GID: "1000"
-      HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      API_SERVER_ENABLED: "true"
-      API_SERVER_HOST: "0.0.0.0"
-      API_SERVER_PORT: "8642"
-      API_SERVER_KEY: ${HERMES_API_KEY}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:-}
-    networks:
-      - ai-lab-net
-
-  hermes-dashboard:
-    image: nousresearch/hermes-agent:${HERMES_IMAGE_TAG:-latest}
-    container_name: hermes-dashboard
-    restart: unless-stopped
-    mem_limit: 1g
     # Uses env_file so scrypt password hashes containing '$' are passed literally
     # (without Docker Compose variable interpolation) and enables browser sign-in.
-    command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open"]
-    ports:
-      - "127.0.0.1:9119:9119"
-    volumes:
-      - /mnt/data/hermes:/opt/data
-      - /mnt/data/workspace:/workspace
     env_file:
       - /mnt/data/hermes/.env
     environment:
@@ -49,10 +25,6 @@ services:
       HERMES_UID: "1000"
       HERMES_GID: "1000"
       HERMES_HOME: /opt/data
-      HERMES_DASHBOARD: "true"
-      HERMES_DASHBOARD_PUBLIC_URL: https://${TS_FQDN}
-    depends_on:
-      - hermes-agent
     networks:
       - ai-lab-net
 
