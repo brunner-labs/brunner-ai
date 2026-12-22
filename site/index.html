@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Welcome to your personal, private AI Lab in the cloud — featuring Hermes Agent, OpenRouter, and n8n visual automations." />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Your Private AI Lab — Gift Guide</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-elevated: #111b2e;
+      --card: #131f36;
+      --card-hover: #192946;
+      --border: #243656;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5ff;
+      --muted: #a3b4d4;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.14);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
+      --radius: 16px;
+      --shadow: 0 18px 40px rgba(3, 7, 18, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(900px 460px at 50% -8%, rgba(96, 165, 250, 0.18), transparent 65%),
+        radial-gradient(640px 420px at 85% 18%, rgba(251, 191, 36, 0.10), transparent 65%),
+        radial-gradient(640px 420px at 12% 35%, rgba(52, 211, 153, 0.08), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); }
+
+    /* Sticky navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(11, 18, 32, 0.82);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .topbar-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0.7rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.35rem 0.68rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      outline: none;
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 1.15rem 4.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 3.1rem 0 2.5rem;
+    }
+    .gift-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 1.15rem;
+    }
+    .hero h1 {
+      margin: 0 auto 0.9rem;
+      max-width: 760px;
+      font-size: clamp(2rem, 5.4vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(120deg, #fbbf24 0%, #60a5fa 55%, #34d399 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero .lead {
+      margin: 0 auto 1.65rem;
+      max-width: 650px;
+      font-size: clamp(1.02rem, 2.2vw, 1.18rem);
+      color: var(--muted);
+    }
+    .personal-note {
+      display: none;
+      margin: 0 auto 1.65rem;
+      max-width: 620px;
+      padding: 0.95rem 1.2rem;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+    .personal-note.visible { display: block; }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1.35rem;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0b1220;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .btn-secondary {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--blue);
+    }
+
+    /* Sections */
+    section {
+      margin-top: 2.8rem;
+      scroll-margin-top: 4.5rem;
+    }
+    .section-head {
+      margin-bottom: 1.25rem;
+    }
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+    .section-head h2 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 680px;
+      font-size: 0.99rem;
+    }
+
+    /* Visual USB-to-Cloud flow card */
+    .flow-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.15rem;
+    }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      align-items: center;
+    }
+    @media (min-width: 720px) {
+      .flow-grid {
+        grid-template-columns: 1fr auto 1fr auto 1fr;
+      }
+    }
+    .flow-node {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 1rem 1.05rem;
+      text-align: center;
+    }
+    .flow-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 0.55rem;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+    }
+    .flow-icon.gold { background: var(--gold-soft); color: var(--gold); }
+    .flow-icon.green { background: var(--green-soft); color: var(--green); }
+    .flow-icon.blue { background: var(--blue-soft); color: var(--blue); }
+    .flow-node h3 {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+    }
+    .flow-node p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .flow-arrow {
+      text-align: center;
+      color: var(--green);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .flow-arrow .desktop-arrow { display: none; }
+    .flow-arrow .mobile-arrow { display: inline; }
+    @media (min-width: 720px) {
+      .flow-arrow .desktop-arrow { display: inline; }
+      .flow-arrow .mobile-arrow { display: none; }
+    }
+
+    /* Trust / Reassurance chips */
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
+    }
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+    }
+    .mini-card strong {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.98rem;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+    .mini-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Two Superpowers */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+    @media (min-width: 720px) {
+      .two-col { grid-template-columns: 1fr 1fr; }
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.45rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .feature-badge {
+      align-self: flex-start;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .feature-badge.blue { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.3); }
+    .feature-badge.purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+    .feature-card h3 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: -0.015em;
+    }
+    .feature-card > p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .check-list li {
+      position: relative;
+      padding-left: 1.55rem;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    .check-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--green);
+      font-weight: 800;
+    }
+    .check-list strong { color: var(--text); }
+
+    /* Starter Workflows Bento */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+    .wf-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.15rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .wf-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+    }
+    .wf-emoji {
+      font-size: 1.4rem;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .wf-card h3 {
+      margin: 0 0 0.3rem;
+      font-size: 1rem;
+    }
+    .wf-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* First 15 Minutes Prompts */
+    .prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .prompt-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    @media (min-width: 640px) {
+      .prompt-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+    }
+    .prompt-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green);
+      margin-bottom: 0.2rem;
+    }
+    .prompt-quote {
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .copy-btn {
+      align-self: flex-start;
+      flex-shrink: 0;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 9px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .copy-btn { align-self: center; }
+    }
+    .copy-btn:hover { background: rgba(96, 165, 250, 0.25); }
+    .copy-btn.copied {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green);
+    }
+
+    /* 3-Step Quick Start */
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 760px) {
+      .steps { grid-template-columns: repeat(3, 1fr); }
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+    .step-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .cmd-box {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #080e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--green);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .cmd-box code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    details.faq {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+    }
+    details.faq[open] {
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after {
+      content: "+";
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--gold);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    details.faq[open] summary::after {
+      content: "−";
+    }
+    details.faq p {
+      margin: 0.7rem 0 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-soft);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Page sections">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Private AI Lab</span>
+      </a>
+      <div class="nav-links">
+        <a href="#what">What It Is</a>
+        <a href="#apps">Inside</a>
+        <a href="#try">Ideas</a>
+        <a href="#start">Quick Start</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top" class="wrap">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="gift-pill">
+        <span aria-hidden="true">🎁</span>
+        <span id="gift-badge-text">Your Personal AI Workshop</span>
+      </div>
+      <h1 id="hero-heading">Welcome to Your <span class="accent">Private AI Lab</span></h1>
+      <p class="lead">
+        The thumbdrive in your hand is your private key to a dedicated AI server running 24/7 in the cloud —
+        complete with an AI assistant that remembers your projects and a visual automation workshop built just for tinkering.
+      </p>
+      <div id="personal-note" class="personal-note" role="note"></div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#start">How to Start (2 Min)</a>
+        <a class="btn btn-secondary" href="#apps">See What's Inside</a>
+      </div>
+    </header>
+
+    <!-- What is on the thumbdrive -->
+    <section id="what">
+      <div class="section-head">
+        <div class="eyebrow">The Big Picture</div>
+        <h2>Wait — what exactly is on this thumbdrive?</h2>
+        <p>
+          Your AI Lab is already up and running in the cloud. The USB drive simply sets up a tiny, private,
+          encrypted bridge on your computer so you can open your lab in any web browser like a local website.
+        </p>
+      </div>
+
+      <div class="flow-panel" aria-label="How the USB bridge connects to your private cloud AI lab">
+        <div class="flow-grid">
+          <div class="flow-node">
+            <div class="flow-icon gold" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 18v2"/></svg>
+            </div>
+            <h3>Your Browser</h3>
+            <p>Open <code>http://localhost</code> for your personal Launchpad, AI chat, and workflows.</p>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <span class="desktop-arrow">⇄</span>
+            <span class="mobile-arrow">⇅</span>
+          </div>
+
+          <div class="flow-node">
+            <div class="flow-icon green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Private USB Bridge</h3>
+            <p>Encrypted WireGuard tunnel inside Docker — zero changes to your Wi-Fi, VPN, or firewall.</p>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">
+            <span class="desktop-arrow">⇄</span>
+            <span class="mobile-arrow">⇅</span>
+          </div>
+
+          <div class="flow-node">
+            <div class="flow-icon blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            </div>
+            <h3>Your Cloud Server</h3>
+            <p>Dedicated 24/7 Linux VM with a protected 75 GB disk for your memories, skills, and notes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pill-grid">
+        <div class="mini-card">
+          <strong>🔒 100% Private by Design</strong>
+          <p>Zero open ports on the public internet. Only your private encrypted tunnel can reach your lab.</p>
+        </div>
+        <div class="mini-card">
+          <strong>💾 Your Data Stays Yours</strong>
+          <p>All conversations, custom skills, workflows, and files live on your own 75 GB disk — backed up automatically.</p>
+        </div>
+        <div class="mini-card">
+          <strong>🔌 Eject &amp; Forget</strong>
+          <p>After the 1-line setup, the bridge lives cleanly on your computer and reconnects on its own after reboots.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Superpowers -->
+    <section id="apps">
+      <div class="section-head">
+        <div class="eyebrow">What's Included</div>
+        <h2>Meet your two AI superpowers</h2>
+        <p>Everything is pre-installed, pre-wired, and ready to explore right from your web browser.</p>
+      </div>
+
+      <div class="two-col">
+        <article class="feature-card">
+          <span class="feature-badge blue">AI Assistant • :9119</span>
+          <h3>Hermes Agent (Webapp)</h3>
+          <p>
+            Unlike throwaway chat websites that forget everything tomorrow, Hermes is a persistent AI partner that grows alongside your projects.
+          </p>
+          <ul class="check-list">
+            <li><strong>Long-term memory:</strong> Tell it about your hobbies, tools, or ongoing projects and it remembers next week.</li>
+            <li><strong>Reusable Skills:</strong> Comes pre-loaded with an <em>AI Lab Tutor</em>, <em>n8n Workflow Helper</em>, and <em>Daily Briefing</em> skill — and you can teach it new ones.</li>
+            <li><strong>Dozens of AI models via OpenRouter:</strong> Defaults to a free router, with credits ready whenever you want to test frontier models.</li>
+            <li><strong>Shared Drop Folder:</strong> Reads and writes notes to <code>/workspace</code> alongside your automations.</li>
+          </ul>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-badge purple">Automation Studio • :5678</span>
+          <h3>n8n Visual Workflows</h3>
+          <p>
+            A visual drag-and-drop workshop for connecting AI to web forms, schedules, articles, photos, and everyday tasks — no coding required.
+          </p>
+          <ul class="check-list">
+            <li><strong>Pre-wired to Hermes:</strong> Workflows can ask your private Hermes Agent questions directly.</li>
+            <li><strong>Runs 24/7 while you sleep:</strong> Schedule morning news digests, reminders, or research summaries.</li>
+            <li><strong>7 Starter Workflows included:</strong> Ready to import from your folder in seconds (see below!).</li>
+            <li><strong>Safe sandbox:</strong> Tinker freely — nothing can break your cloud server or wipe your saved work.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7 Starter Workflows -->
+    <section id="workflows">
+      <div class="section-head">
+        <div class="eyebrow">Ready Out of the Box</div>
+        <h2>Starter experiments already waiting for you</h2>
+        <p>Your thumbdrive includes 7 plug-and-play n8n workflows you can import and test right away.</p>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="wf-card">
+          <span class="wf-emoji" aria-hidden="true">⚔️</span>
+          <h3>Model Arena</h3>
+          <p>Ask one question and watch two different AI models answer side-by-side so you can judge the winner.</p>
+        </div>
+        <div class="wf-card">
+          <span class="wf-emoji" aria-hidden="true">🎭</span>
+          <h3>3-Persona Roundtable</h3>
+          <p>Pitch a project or decision and get feedback from an Optimist, a Skeptic, and a Practical Engineer at once.</p>
+        </div>
+        <div class="wf-card">
+          <span class="wf-emoji" aria-hidden="true">📷</span>
+          <h3>Photo Identifier</h3>
+          <p>Upload a photo of a mystery tool, plant, part, or label and get an instant identification and tips.</p>
+        </div>
+        <div class="wf-card">
+          <span class="wf-emoji" aria-hidden="true">📰</span>
+          <h3>Article Summarizer</h3>
+          <p>Paste any long web article URL and let Hermes boil it down into 5 crisp, readable bullet points.</p>
+        </div>
+        <div class="wf-card">
+          <span class="wf-emoji" aria-hidden="true">☕</span>
+          <h3>Morning Briefing</h3>
+          <p>Wake up to an automated daily digest tailored to the topics and news feeds you care about.</p>
+        </div>
+        <div class="wf-card">
+          <span class="wf-emoji" aria-hidden="true">💳</span>
+          <h3>Credit Watchdog</h3>
+          <p>Checks your OpenRouter API balance on demand so you always know how much credit is available.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fun First Prompts -->
+    <section id="try">
+      <div class="section-head">
+        <div class="eyebrow">First 15 Minutes</div>
+        <h2>3 fun prompts to try first</h2>
+        <p>Once your Launchpad is open, copy any of these into Hermes to see what it can do.</p>
+      </div>
+
+      <div class="prompt-list">
+        <div class="prompt-row">
+          <div>
+            <div class="prompt-label">1. Guided Tour</div>
+            <div class="prompt-quote">“Use your ai-lab-tutor skill to give me a 2-minute tour of what you can do.”</div>
+          </div>
+          <button class="copy-btn" type="button" data-copy="Use your ai-lab-tutor skill to give me a 2-minute tour of what you can do.">Copy</button>
+        </div>
+
+        <div class="prompt-row">
+          <div>
+            <div class="prompt-label">2. Test Its Memory</div>
+            <div class="prompt-quote">“Remember a few of my favorite hobbies and projects, and suggest 3 fun experiments we can try together this week.”</div>
+          </div>
+          <button class="copy-btn" type="button" data-copy="Remember a few of my favorite hobbies and projects, and suggest 3 fun experiments we can try together this week.">Copy</button>
+        </div>
+
+        <div class="prompt-row">
+          <div>
+            <div class="prompt-label">3. Build an Automation</div>
+            <div class="prompt-quote">“Use n8n-workflow-helper to design a simple automation I can import into n8n.”</div>
+          </div>
+          <button class="copy-btn" type="button" data-copy="Use n8n-workflow-helper to design a simple automation I can import into n8n.">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Quick Start -->
+    <section id="start">
+      <div class="section-head">
+        <div class="eyebrow">Get Up &amp; Running</div>
+        <h2>3 steps — about 2 minutes</h2>
+        <p>When you're at your computer with the thumbdrive, here is all it takes to connect.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Plug in the USB drive</h3>
+          <p>Insert the thumbdrive into your Linux computer and open a terminal inside the USB drive's folder.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Run the unwrap script</h3>
+          <p>This checks Docker (installing it cleanly if needed), starts your private bridge, and removes the one-time setup key automatically.</p>
+          <div class="cmd-box">
+            <code>bash unwrap.sh</code>
+            <button class="copy-btn" type="button" data-copy="bash unwrap.sh">Copy</button>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Explore &amp; eject the USB</h3>
+          <p>Your browser opens the <strong>Private AI Lab Launchpad</strong> at <code>http://localhost</code> with live status dots, 1-click links, and offline guides saved in <code>~/ai-lab/docs/</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="section-head">
+        <div class="eyebrow">Good to Know</div>
+        <h2>Quick questions &amp; peace of mind</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>Will I accidentally run up a surprise bill?</summary>
+          <p>
+            No! The cloud server runs on Oracle Cloud's Always Free tier with hard tenancy quota caps and billing alerts,
+            and Hermes defaults to free OpenRouter models. Paid model credits have built-in spend limits and are already taken care of.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>Can I accidentally break the server while experimenting?</summary>
+          <p>
+            You're completely safe to tinker. Your 75 GB data disk is protected against accidental deletion and backed up
+            automatically before upgrades. Even if an experiment goes sideways, the system can be restored cleanly in minutes.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>Will the thumbdrive mess with my computer's network or VPN?</summary>
+          <p>
+            Not at all. The encrypted Tailscale tunnel runs strictly inside an isolated Docker container bound only to
+            <code>127.0.0.1</code> (localhost). It never installs a system VPN or changes your computer's DNS or firewall.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>Can I use my AI Lab from my phone too?</summary>
+          <p>
+            Yes! Whenever you're ready, you can connect via the Tailscale app on your phone or enable the optional private
+            Telegram bot to text Hermes on the go — all while keeping your data on your private cloud disk.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>What if I ever want to run it 100% locally on my own computer?</summary>
+          <p>
+            Because Day 1 sets up Docker, you can switch to the built-in local Docker mode anytime using the exact same
+            browser links (<code>localhost:9119</code> and <code>localhost:5678</code>) — and even bring your cloud backups with you.
+          </p>
+        </details>
+
+        <details class="faq">
+          <summary>Need a hand getting started or want to try something new?</summary>
+          <p>
+            Lifetime tech support is included with the gift — just call or text anytime!
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      Private AI Lab &bull; Built for curiosity, tinkering, and zero-stress experimenting.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // Optional client-side personalization via URL query parameters so zero personal
+      // names ever need to be committed to git (e.g. ?to=Dad&from=Cameron&note=Merry+Christmas!).
+      const params = new URLSearchParams(window.location.search);
+      const to = (params.get("to") || "").trim().slice(0, 60);
+      const from = (params.get("from") || "").trim().slice(0, 60);
+      const note = (params.get("note") || "").trim().slice(0, 280);
+
+      if (to) {
+        const heading = document.getElementById("hero-heading");
+        heading.textContent = "";
+        heading.appendChild(document.createTextNode("Hey " + to + " — Welcome to Your "));
+        const span = document.createElement("span");
+        span.className = "accent";
+        span.textContent = "Private AI Lab";
+        heading.appendChild(span);
+        document.title = to + "'s Private AI Lab — Gift Guide";
+      }
+
+      if (note || from) {
+        const box = document.getElementById("personal-note");
+        const parts = [];
+        if (note) parts.push(note);
+        if (from) parts.push("— " + from);
+        box.textContent = parts.join(" ");
+        box.classList.add("visible");
+      }
+
+      // 1-click copy buttons
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const text = btn.getAttribute("data-copy") || "";
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (_) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "absolute";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = "Copy";
+            btn.classList.remove("copied");
+          }, 1600);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
