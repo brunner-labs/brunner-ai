@@ -50,8 +50,8 @@ OCI Always Free includes 20 GB of Object Storage.
 ```jsonc
 {
   "tagOwners": {
-    "tag:ai-lab": ["autogroup:admin"],
-    "tag:ci": ["autogroup:admin"],
+    "tag:ai-lab": ["autogroup:admin", "tag:ai-lab", "tag:ci"],
+    "tag:ci": ["autogroup:admin", "tag:ci"],
     "tag:operator": ["autogroup:admin"]
   },
   "grants": [
