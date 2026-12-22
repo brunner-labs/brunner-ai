@@ -68,7 +68,16 @@ Plug in a FAT32/exFAT USB thumbdrive and run the builder helper from the repo ro
 
 The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, and an optional custom holiday greeting (saved only to the USB drive, never committed to git), and also copies `docs/WELCOME-CARD.md`, `docs/USER-GUIDE.md`, `docs/OPERATOR-GUIDE.md`, `docs/EXPERIMENTS.md`, and the starter workflows from `app/n8n-workflows/` onto the USB drive (which `unwrap.sh` copies into `~/ai-lab/` so they stay available after ejecting the thumbdrive).
 
-### 1.5 Pre-Delivery QA in a Clean openSUSE VM (macOS via Lima)
+### 1.5 Optional: Publish the QR-Code Gift Landing Page (GitHub Pages)
+To print a QR code on the greeting card that opens a clean mobile & desktop explanation of the gift (`site/index.html`):
+1. In your GitHub repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+2. Run **Actions → Deploy Gift Landing Page (GitHub Pages)** (or merge to `main`). GitHub will display your live HTTPS URL (`https://<owner>.github.io/<repo>/`).
+3. *(Optional)* Personalize the greeting strictly via URL parameters (so no personal names are ever committed to git), then turn that URL into a QR code:
+   ```text
+   https://<owner>.github.io/<repo>/?to=Dad&note=Happy+Holidays!+Plug+in+the+USB+when+ready.
+   ```
+
+### 1.6 Pre-Delivery QA in a Clean openSUSE VM (macOS via Lima)
 If you have [Lima](https://lima-vm.io/) (`limactl`, e.g. from Colima) installed on macOS, you can validate the entire `zypper` → Docker → Tailscale → Caddy → Launchpad flow in a disposable openSUSE Leap or Tumbleweed VM with a simulated read-only USB mount:
 
 ```bash
