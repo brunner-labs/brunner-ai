@@ -178,16 +178,16 @@ EOF
 limactl start --name="${VM_NAME}" --tty=false "${LIMA_YAML}"
 
 echo "[qa] Step 3: Confirming bare openSUSE environment (no Docker preinstalled)..."
-limactl shell "${VM_NAME}" -- bash -lc 'cat /etc/os-release | grep -E "^(NAME|VERSION)="; ! command -v docker >/dev/null 2>&1 && echo "Confirmed: Docker is not preinstalled."'
+limactl shell --workdir / "${VM_NAME}" -- bash -lc 'cat /etc/os-release | grep -E "^(NAME|VERSION)="; ! command -v docker >/dev/null 2>&1 && echo "Confirmed: Docker is not preinstalled."'
 
 echo "[qa] Step 4: Running bash /mnt/usb/unwrap.sh inside openSUSE VM (${MODE} mode)..."
 if [[ "${MODE}" == "offline" ]]; then
-  limactl shell "${VM_NAME}" -- env AI_LAB_OFFLINE_QA=1 bash /mnt/usb/unwrap.sh
+  limactl shell --workdir / "${VM_NAME}" -- env AI_LAB_OFFLINE_QA=1 bash /mnt/usb/unwrap.sh
 else
-  limactl shell "${VM_NAME}" -- bash /mnt/usb/unwrap.sh
+  limactl shell --workdir / "${VM_NAME}" -- bash /mnt/usb/unwrap.sh
 
   echo "[qa] Step 5: Verifying TS_AUTHKEY was scrubbed from ~/ai-lab/.env..."
-  limactl shell "${VM_NAME}" -- bash -lc '
+  limactl shell --workdir / "${VM_NAME}" -- bash -lc '
     if grep -q "^TS_AUTHKEY=.\+" "$HOME/ai-lab/.env"; then
       echo "ERROR: TS_AUTHKEY was NOT scrubbed!" >&2
       exit 1
@@ -196,7 +196,7 @@ else
   '
 
   echo "[qa] Step 6: Verifying cloud Hermes & n8n respond through local Caddy proxy..."
-  limactl shell "${VM_NAME}" -- bash -lc '
+  limactl shell --workdir / "${VM_NAME}" -- bash -lc '
     curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:9119/ && echo "Hermes UI (:9119) OK"
     curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:5678/ && echo "n8n Studio (:5678) OK"
   '
@@ -204,7 +204,7 @@ else
   echo "[qa] Step 7: Testing VM reboot persistence (simulating ejected USB + host reboot)..."
   limactl stop "${VM_NAME}"
   limactl start "${VM_NAME}"
-  limactl shell "${VM_NAME}" -- bash -lc '
+  limactl shell --workdir / "${VM_NAME}" -- bash -lc '
     for _ in $(seq 1 30); do
       state="$(sudo docker exec ai-lab-bridge-tailscale tailscale status --json 2>/dev/null \
         | sed -n "s/.*\"BackendState\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n1 || true)"

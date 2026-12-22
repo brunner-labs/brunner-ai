@@ -30,14 +30,14 @@ error() { printf "${RED}[x]${RESET} %s\n" "$*" >&2; }
 
 print_banner() {
   printf "\n"
-  printf "${GREEN}            *${RESET}\n"
-  printf "${GREEN}           / \\${RESET}\n"
-  printf "${GREEN}          /${RED}o${GREEN}  \\${RESET}\n"
-  printf "${GREEN}         /   ${YELLOW}*${GREEN} \\${RESET}      ${BOLD}Merry Christmas!${RESET}\n"
-  printf "${GREEN}        / ${BLUE}o${GREEN}     \\${RESET}     Unwrapping your Private Cloud AI Lab...\n"
-  printf "${GREEN}       /    ${RED}o${GREEN}  ${YELLOW}*${GREEN} \\${RESET}    (Hermes Agent + n8n + OpenRouter)\n"
-  printf "${GREEN}      /___________\\${RESET}\n"
-  printf "${YELLOW}           |||${RESET}\n"
+  printf "%b            *%b\n" "${GREEN}" "${RESET}"
+  printf "%b           / \\%b\n" "${GREEN}" "${RESET}"
+  printf "%b          /%bo%b  \\%b\n" "${GREEN}" "${RED}" "${GREEN}" "${RESET}"
+  printf "%b         /   %b*%b \\%b      %bMerry Christmas!%b\n" "${GREEN}" "${YELLOW}" "${GREEN}" "${RESET}" "${BOLD}" "${RESET}"
+  printf "%b        / %bo%b     \\%b     Unwrapping your Private Cloud AI Lab...\n" "${GREEN}" "${BLUE}" "${GREEN}" "${RESET}"
+  printf "%b       /    %bo%b  %b*%b \\%b    (Hermes Agent + n8n + OpenRouter)\n" "${GREEN}" "${RED}" "${GREEN}" "${YELLOW}" "${GREEN}" "${RESET}"
+  printf "%b      /___________\\%b\n" "${GREEN}" "${RESET}"
+  printf "%b           |||%b\n" "${YELLOW}" "${RESET}"
   printf "\n"
 }
 
