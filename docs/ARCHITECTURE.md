@@ -51,7 +51,7 @@ flowchart TB
 ### Why Each Tool Is Here
 | Component | What It Does | Why We Chose It |
 | --- | --- | --- |
-| **OCI Always Free ARM** | Hosts the cloud Linux VM + 75 GB persistent disk + S3 state storage | Generous free tier (4 Ampere A1 OCPUs, 24 GB RAM, 200 GB block storage, 20 GB Object Storage total across a tenancy)—\$0/month hosting. |
+| **OCI Always Free ARM** | Hosts the cloud Linux VM + 75 GB persistent disk + S3 state storage | Generous free tier (2 Ampere A1 OCPUs, 12 GB RAM, 200 GB block storage, 20 GB Object Storage total across a tenancy)—\$0/month hosting. |
 | **OpenTofu** | Provisions OCI networking, VM, and persistent volume declaratively | Open-source Terraform fork with **native client-side state encryption** (critical for encrypted state in OCI Object Storage). |
 | **GitHub Actions** | Runs OpenTofu and day-2 maintenance remotely | Zero local CLI setup required; provides audit history, serialized locking (`concurrency`), and 1-click upgrades/key rotations from a browser. |
 | **Tailscale** | Private WireGuard VPN + MagicDNS + automatic HTTPS (`tailscale serve`) + SSH | Eliminates public firewall openings, manual TLS certs, and SSH key management—access is tied directly to GitHub org identity and ACL tags. |
@@ -65,10 +65,10 @@ flowchart TB
 ## 2. Cloud Infrastructure (`infra/`) — What & Why
 
 ### 2.1 Resource Sizing & OCI Always Free Quota Math
-OCI Always Free provides **4 OCPUs, 24 GB RAM, and 200 GB of total block storage** across your tenancy. This repo was sized specifically to coexist alongside an existing 1 OCPU / 6 GB RAM / 75 GB instance:
+OCI Always Free provides **2 OCPUs, 12 GB RAM, and 200 GB of total block storage** across your tenancy. This repo was sized specifically to coexist alongside an existing 1 OCPU / 6 GB RAM / 75 GB instance:
 - **Existing VM:** 1 OCPU, 6 GB RAM, 75 GB disk
 - **This AI Lab (`infra/variables.tf`):** 1 OCPU, 6 GB RAM, **50 GB** boot disk + **75 GB** persistent data disk
-- **Total:** 2 OCPU / 12 GB RAM (half the free compute cap) and `75 + 50 + 75 = 200 GB` (right at the 200 GB free storage cap)
+- **Total:** 2 OCPU / 12 GB RAM and `75 + 50 + 75 = 200 GB` (right at the Always Free limits)
 
 ### 2.2 Why a Public Subnet with Zero Open TCP Ports (`infra/network.tf`)
 At first glance, putting the VM in a "public subnet" with `assign_public_ip = true` might look less secure than a private subnet. Here is why it is done this way on OCI Always Free:
@@ -195,6 +195,7 @@ Runs Hermes Agent, Hermes Dashboard, and n8n directly on any laptop, mini-PC, NA
 - `infra/data.tf` — Dynamic lookup of region Availability Domains and the latest full Canonical Ubuntu 24.04 ARM64 image.
 - `infra/network.tf` — Isolated VCN, Internet Gateway, route table, zero-TCP-ingress security list, and public subnet.
 - `infra/storage.tf` — 75 GB persistent block volume (`prevent_destroy = true`) and encrypted paravirtualized attachment (`/dev/oracleoci/oraclevdb`).
+- `infra/guardrails.tf` — Tenancy-level OCI Always Free quota caps (2 Ampere A1 OCPUs, 12 GB RAM, 200 GB block storage) and \$1/month actual + forecast spend budget email alerts.
 - `infra/compute.tf` — `VM.Standard.A1.Flex` instance, `fileset` packaging of workflows/skills, `base64gzip` cloud-init rendering, and `ignore_changes` guardrails.
 - `infra/outputs.tf` — Sensitive OCID/IP outputs + non-identifying sizing summary.
 - `infra/templates/cloud-init.yaml.tftpl` — First-boot OS setup (2 GB swapfile, unattended-upgrades, Docker Engine, Tailscale, `ai-lab.service`).

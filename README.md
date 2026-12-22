@@ -24,7 +24,7 @@ flowchart LR
 
 ## Highlights
 
-- **OCI Always Free budget friendly**: 1 Ampere A1 OCPU, 6 GB RAM, 50 GB boot volume, and 75 GB persistent block volume (leaves headroom for an existing 1 OCPU / 6 GB / 75 GB Always Free instance within the 4 OCPU / 24 GB / 200 GB free limits).
+- **OCI Always Free budget friendly**: 1 Ampere A1 OCPU, 6 GB RAM, 50 GB boot volume, and 75 GB persistent block volume (coexists alongside an existing 1 OCPU / 6 GB / 75 GB Always Free instance right within the 2 OCPU / 12 GB / 200 GB free limits).
 - **Zero public application exposure**: New isolated VCN with zero open TCP ports; all access (Hermes Web UI, n8n, API, and SSH) runs exclusively over your private **Tailscale** tailnet with automatic TLS via `tailscale serve` (no Funnel).
 - **Persistent 75 GB data disk (`prevent_destroy = true`)**: All Hermes memories, skills, sessions, config, n8n workflows/credentials, and local backups live on `/mnt/data`. Rebuilding or upgrading the 50 GB OS boot disk preserves all data automatically.
 - **Public-repo safe**: All OCIDs, regions, namespaces, keys, and tailnet hostnames live exclusively in GitHub Actions Secrets; OpenTofu uses native client-side AES-GCM state encryption in OCI Object Storage (S3-compatible API).

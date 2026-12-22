@@ -143,6 +143,7 @@ Store all of the following as **Secrets** (not Variables) so GitHub automaticall
 | `HERMES_DASHBOARD_SESSION_TOKEN` | Optional | Pinned Hermes Web UI session token (auto-generated on `/mnt/data` if blank) |
 | `TELEGRAM_BOT_TOKEN` | Optional | Bot token from `@BotFather` to message Hermes from Telegram (outbound polling; no public ports) |
 | `TELEGRAM_ALLOWED_USERS` | Optional | Comma-separated numeric Telegram user IDs (from `@userinfobot`) allowed to message the bot |
+| `OCI_BUDGET_ALERT_EMAIL` | Recommended | Email address(es) (comma-separated) for OCI \$1 actual & forecast monthly spend alerts |
 | `SSH_PUBLIC_KEY` | Optional | Break-glass SSH public key (Tailscale SSH works without this) |
 
 ### GitHub Variables (`Settings → Secrets and variables → Actions → Variables`)

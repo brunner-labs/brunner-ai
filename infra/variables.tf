@@ -77,22 +77,22 @@ variable "availability_domain_index" {
 variable "instance_ocpus" {
   type        = number
   default     = 1
-  description = "Number of Ampere A1 OCPUs (Always Free total quota across tenancy is 4)."
+  description = "Number of Ampere A1 OCPUs (Always Free total quota across tenancy is 2)."
 
   validation {
-    condition     = var.instance_ocpus >= 1 && var.instance_ocpus <= 4
-    error_message = "instance_ocpus must be between 1 and 4."
+    condition     = var.instance_ocpus >= 1 && var.instance_ocpus <= 2
+    error_message = "instance_ocpus must be between 1 and 2."
   }
 }
 
 variable "instance_memory_gb" {
   type        = number
   default     = 6
-  description = "RAM in GB (Always Free total quota across tenancy is 24 GB)."
+  description = "RAM in GB (Always Free total quota across tenancy is 12 GB)."
 
   validation {
-    condition     = var.instance_memory_gb >= 1 && var.instance_memory_gb <= 24
-    error_message = "instance_memory_gb must be between 1 and 24."
+    condition     = var.instance_memory_gb >= 1 && var.instance_memory_gb <= 12
+    error_message = "instance_memory_gb must be between 1 and 12."
   }
 }
 
@@ -249,4 +249,56 @@ variable "timezone" {
   type        = string
   default     = "UTC"
   description = "IANA timezone for n8n schedules and host logs (override via GitHub Variable LAB_TIMEZONE)."
+}
+
+# -----------------------------------------------------------------------------
+# OCI Always Free Tier Quotas & Spend Alert Guardrails
+# -----------------------------------------------------------------------------
+
+variable "enable_free_tier_quotas" {
+  type        = bool
+  default     = true
+  description = "Create tenancy-level OCI Limits Quotas capping Ampere A1 CPU, RAM, and block storage at Always Free maximums."
+}
+
+variable "free_tier_max_a1_ocpus" {
+  type        = number
+  default     = 2
+  description = "Tenancy-wide Ampere A1 OCPU quota cap (OCI Always Free limit is 2)."
+}
+
+variable "free_tier_max_a1_memory_gb" {
+  type        = number
+  default     = 12
+  description = "Tenancy-wide Ampere A1 memory quota cap in GB (OCI Always Free limit is 12)."
+}
+
+variable "free_tier_max_storage_gb" {
+  type        = number
+  default     = 200
+  description = "Tenancy-wide total block & boot volume storage cap in GB (OCI Always Free limit is 200)."
+}
+
+variable "enable_budget_alerts" {
+  type        = bool
+  default     = true
+  description = "Create a monthly OCI tenancy budget guardrail (default $1 USD)."
+}
+
+variable "budget_amount_usd" {
+  type        = number
+  default     = 1
+  description = "Monthly OCI spend budget and alert threshold in USD."
+
+  validation {
+    condition     = var.budget_amount_usd >= 1
+    error_message = "budget_amount_usd must be at least 1 USD (OCI minimum budget amount)."
+  }
+}
+
+variable "budget_alert_emails" {
+  type        = string
+  default     = ""
+  sensitive   = true
+  description = "Comma-separated email address(es) to notify if OCI actual or forecasted spend reaches budget_amount_usd (supplied via GitHub Secret OCI_BUDGET_ALERT_EMAIL)."
 }
