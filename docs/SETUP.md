@@ -104,7 +104,7 @@ Run these locally (never commit the outputs) or use a password manager to genera
 openssl rand -hex 32   # -> TOFU_STATE_ENCRYPTION_PASSPHRASE (save in your password manager!)
 openssl rand -hex 32   # -> N8N_ENCRYPTION_KEY (save in your password manager!)
 openssl rand -hex 32   # -> HERMES_API_KEY (share with operator to connect n8n -> Hermes)
-openssl rand -base64 32 # -> HERMES_DASHBOARD_SESSION_TOKEN (optional; auto-generated if blank)
+# Also pick a memorable browser login password for -> HERMES_DASHBOARD_PASSWORD
 ```
 
 > **Important:** Back up `TOFU_STATE_ENCRYPTION_PASSPHRASE` and `N8N_ENCRYPTION_KEY` in a password manager. Losing the OpenTofu passphrase locks the encrypted state file; losing the n8n encryption key prevents n8n from decrypting saved workflow credentials.
@@ -115,7 +115,7 @@ openssl rand -base64 32 # -> HERMES_DASHBOARD_SESSION_TOKEN (optional; auto-gene
 
 1. In your GitHub repo, go to **Settings → Environments → New environment** and name it `production`.
    - *(Optional)* Enable **Required reviewers** and add yourself (and/or the operator) so `Infra Apply` and `Infra Destroy` pause for a 1-click approval.
-2. Under **Settings → Collaborators and teams**, grant the operator **Admin** (or **Maintain** + Environment secret access) if you want them to be able to update/trigger workflows and manage shared project secrets. Note that GitHub Secrets are write-only once saved, so share `HERMES_API_KEY` (for wiring n8n) and `HERMES_DASHBOARD_SESSION_TOKEN` (if pinned) via a password manager or secure note.
+2. Under **Settings → Collaborators and teams**, grant the operator **Admin** (or **Maintain** + Environment secret access) if you want them to be able to update/trigger workflows and manage shared project secrets. Note that GitHub Secrets are write-only once saved, so share `HERMES_API_KEY` (for wiring n8n) and `HERMES_DASHBOARD_PASSWORD` (for Hermes Web UI login) via a password manager or secure note.
 
 ### Required GitHub Secrets (`Settings → Secrets and variables → Actions → Secrets`)
 
@@ -140,7 +140,7 @@ Store all of the following as **Secrets** (not Variables) so GitHub automaticall
 | `N8N_ENCRYPTION_KEY` | Yes | 32-char secret for n8n credential encryption |
 | `HERMES_API_KEY` | Yes | 32-char Bearer token for Hermes OpenAI-compatible API |
 | `OPENROUTER_API_KEY` | Optional* | OpenRouter API key (`sk-or-...`) — add anytime and run `sync-config` |
-| `HERMES_DASHBOARD_SESSION_TOKEN` | Optional | Pinned Hermes Web UI session token (auto-generated on `/mnt/data` if blank) |
+| `HERMES_DASHBOARD_PASSWORD` | Recommended | Browser sign-in password for Hermes Web UI (auto-hashed with scrypt on the VM; username defaults to `admin`) |
 | `TELEGRAM_BOT_TOKEN` | Optional | Bot token from `@BotFather` to message Hermes from Telegram (outbound polling; no public ports) |
 | `TELEGRAM_ALLOWED_USERS` | Optional | Comma-separated numeric Telegram user IDs (from `@userinfobot`) allowed to message the bot |
 | `OCI_BUDGET_ALERT_EMAIL` | Recommended | Email address(es) (comma-separated) for OCI \$1 actual & forecast monthly spend alerts |
@@ -153,6 +153,7 @@ Non-identifying knobs that the operator can adjust anytime:
 | Variable Name | Default | Description |
 | --- | --- | --- |
 | `OPENROUTER_MODEL` | `openrouter/free` | Default OpenRouter model slug for Hermes Agent (free tool-calling router; switch to any paid model anytime) |
+| `HERMES_DASHBOARD_USERNAME` | `admin` | Browser sign-in username for the Hermes Web UI |
 | `LAB_TIMEZONE` | `UTC` | IANA timezone for n8n schedules (e.g., `America/Chicago`) |
 | `AVAILABILITY_DOMAIN_INDEX` | `0` | OCI Availability Domain index (`0`, `1`, or `2` if an AD is out of A1 capacity) |
 | `HERMES_IMAGE_TAG` | `latest` | Docker image tag for `nousresearch/hermes-agent` |

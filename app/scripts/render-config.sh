@@ -13,40 +13,87 @@ HERMES_CONFIG="${HERMES_DIR}/config.yaml"
 
 mkdir -p "${DATA_ROOT}/config" "${HERMES_DIR}"
 
-# Load existing persisted config first as defaults so updates are non-destructive.
-if [[ -f "${CONFIG_ENV}" ]]; then
-  set -a
-  # shellcheck disable=SC1090
-  source "${CONFIG_ENV}"
-  set +a
-fi
+# Read an existing KEY=VALUE cleanly without shell-expanding '$' in scrypt hashes.
+read_existing() {
+  local file="$1"
+  local key="$2"
+  if [[ -f "${file}" ]]; then
+    awk -v k="${key}" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "${file}"
+  fi
+}
 
-# Incoming NEW_* env vars override existing values when provided (non-empty).
-TS_FQDN="${NEW_TS_FQDN:-${TS_FQDN:-localhost}}"
-TZ="${NEW_TZ:-${TZ:-UTC}}"
-OPENROUTER_API_KEY="${NEW_OPENROUTER_API_KEY:-${OPENROUTER_API_KEY:-}}"
-OPENROUTER_MODEL="${NEW_OPENROUTER_MODEL:-${OPENROUTER_MODEL:-openrouter/free}}"
-N8N_ENCRYPTION_KEY="${NEW_N8N_ENCRYPTION_KEY:-${N8N_ENCRYPTION_KEY:-}}"
-HERMES_API_KEY="${NEW_HERMES_API_KEY:-${HERMES_API_KEY:-}}"
-HERMES_DASHBOARD_SESSION_TOKEN="${NEW_HERMES_DASHBOARD_SESSION_TOKEN:-${HERMES_DASHBOARD_SESSION_TOKEN:-}}"
-TELEGRAM_BOT_TOKEN="${NEW_TELEGRAM_BOT_TOKEN:-${TELEGRAM_BOT_TOKEN:-}}"
-TELEGRAM_ALLOWED_USERS="${NEW_TELEGRAM_ALLOWED_USERS:-${TELEGRAM_ALLOWED_USERS:-}}"
-HERMES_IMAGE_TAG="${NEW_HERMES_IMAGE_TAG:-${HERMES_IMAGE_TAG:-latest}}"
-N8N_IMAGE_TAG="${NEW_N8N_IMAGE_TAG:-${N8N_IMAGE_TAG:-latest}}"
+TS_FQDN="${NEW_TS_FQDN:-$(read_existing "${CONFIG_ENV}" TS_FQDN)}"
+TS_FQDN="${TS_FQDN:-localhost}"
+TZ="${NEW_TZ:-$(read_existing "${CONFIG_ENV}" TZ)}"
+TZ="${TZ:-UTC}"
+OPENROUTER_API_KEY="${NEW_OPENROUTER_API_KEY:-$(read_existing "${CONFIG_ENV}" OPENROUTER_API_KEY)}"
+OPENROUTER_MODEL="${NEW_OPENROUTER_MODEL:-$(read_existing "${CONFIG_ENV}" OPENROUTER_MODEL)}"
+OPENROUTER_MODEL="${OPENROUTER_MODEL:-openrouter/free}"
+N8N_ENCRYPTION_KEY="${NEW_N8N_ENCRYPTION_KEY:-$(read_existing "${CONFIG_ENV}" N8N_ENCRYPTION_KEY)}"
+HERMES_API_KEY="${NEW_HERMES_API_KEY:-$(read_existing "${CONFIG_ENV}" HERMES_API_KEY)}"
+TELEGRAM_BOT_TOKEN="${NEW_TELEGRAM_BOT_TOKEN:-$(read_existing "${CONFIG_ENV}" TELEGRAM_BOT_TOKEN)}"
+TELEGRAM_ALLOWED_USERS="${NEW_TELEGRAM_ALLOWED_USERS:-$(read_existing "${CONFIG_ENV}" TELEGRAM_ALLOWED_USERS)}"
+HERMES_IMAGE_TAG="${NEW_HERMES_IMAGE_TAG:-$(read_existing "${CONFIG_ENV}" HERMES_IMAGE_TAG)}"
+HERMES_IMAGE_TAG="${HERMES_IMAGE_TAG:-latest}"
+N8N_IMAGE_TAG="${NEW_N8N_IMAGE_TAG:-$(read_existing "${CONFIG_ENV}" N8N_IMAGE_TAG)}"
+N8N_IMAGE_TAG="${N8N_IMAGE_TAG:-latest}"
 
-# Auto-generate persistent tokens if not supplied and not already on disk.
-if [[ -z "${HERMES_DASHBOARD_SESSION_TOKEN}" ]]; then
-  HERMES_DASHBOARD_SESSION_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-fi
+HERMES_DASHBOARD_BASIC_AUTH_USERNAME="${NEW_HERMES_DASHBOARD_USERNAME:-$(read_existing "${CONFIG_ENV}" HERMES_DASHBOARD_BASIC_AUTH_USERNAME)}"
+HERMES_DASHBOARD_BASIC_AUTH_USERNAME="${HERMES_DASHBOARD_BASIC_AUTH_USERNAME:-admin}"
+HERMES_DASHBOARD_BASIC_AUTH_SECRET="$(read_existing "${CONFIG_ENV}" HERMES_DASHBOARD_BASIC_AUTH_SECRET)"
+HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH="$(read_existing "${CONFIG_ENV}" HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH)"
+
+# Auto-generate persistent keys if not supplied and not already on disk.
 if [[ -z "${HERMES_API_KEY}" ]]; then
   HERMES_API_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 fi
 if [[ -z "${N8N_ENCRYPTION_KEY}" ]]; then
   N8N_ENCRYPTION_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 fi
+if [[ -z "${HERMES_DASHBOARD_BASIC_AUTH_SECRET}" ]]; then
+  HERMES_DASHBOARD_BASIC_AUTH_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+fi
+
+# Compute Hermes Basic Auth scrypt password hash when a new password is provided
+# (or fall back to HERMES_API_KEY on first boot if no dashboard password was set yet
+# so the browser login form is always enabled instead of failing closed).
+PASSWORD_TO_HASH="${NEW_HERMES_DASHBOARD_PASSWORD:-}"
+if [[ -z "${PASSWORD_TO_HASH}" && -z "${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH}" ]]; then
+  PASSWORD_TO_HASH="${HERMES_API_KEY}"
+fi
+
+if [[ -n "${PASSWORD_TO_HASH}" ]]; then
+  echo "[render-config] Hashing Hermes Web UI Basic Auth password..."
+  NEW_HASH=""
+  if command -v docker >/dev/null 2>&1; then
+    NEW_HASH="$(docker run --rm --entrypoint "" \
+      -e PW="${PASSWORD_TO_HASH}" \
+      "nousresearch/hermes-agent:${HERMES_IMAGE_TAG}" \
+      sh -c 'for py in python3 python /opt/hermes/.venv/bin/python; do
+        if command -v "$py" >/dev/null 2>&1 || [ -x "$py" ]; then
+          "$py" -c "import os; from plugins.dashboard_auth.basic import hash_password; print(hash_password(os.environ[\"PW\"]))" && exit 0
+        fi
+      done
+      exit 1' 2>/dev/null | tail -n 1 || true)"
+  fi
+
+  if [[ -n "${NEW_HASH}" ]]; then
+    HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH="${NEW_HASH}"
+  else
+    # Fallback matching Hermes's standard scrypt format if container helper is unavailable.
+    HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH="$(PW="${PASSWORD_TO_HASH}" python3 - <<'PYHASH'
+import base64, hashlib, os, secrets
+salt = secrets.token_bytes(16)
+dk = hashlib.scrypt(os.environ["PW"].encode("utf-8"), salt=salt, n=16384, r=8, p=1, dklen=32)
+print(f"scrypt$16384$8$1${base64.b64encode(salt).decode()}${base64.b64encode(dk).decode()}")
+PYHASH
+)"
+  fi
+fi
 
 export TS_FQDN TZ OPENROUTER_API_KEY OPENROUTER_MODEL N8N_ENCRYPTION_KEY
-export HERMES_API_KEY HERMES_DASHBOARD_SESSION_TOKEN TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_USERS
+export HERMES_API_KEY TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_USERS
+export HERMES_DASHBOARD_BASIC_AUTH_USERNAME HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH HERMES_DASHBOARD_BASIC_AUTH_SECRET
 export HERMES_IMAGE_TAG N8N_IMAGE_TAG
 export CONFIG_ENV HERMES_ENV HERMES_CONFIG
 
@@ -57,8 +104,6 @@ from pathlib import Path
 def write_env_file(path: Path, pairs: list[tuple[str, str]], mode: int = 0o600) -> None:
     lines = []
     for k, v in pairs:
-        # Compose .env supports simple KEY=VALUE without quotes unless whitespace exists;
-        # strip newlines to guarantee valid syntax.
         clean = v.replace("\r", "").replace("\n", "")
         lines.append(f"{k}={clean}")
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -79,7 +124,9 @@ write_env_file(
         ("OPENROUTER_MODEL", os.environ["OPENROUTER_MODEL"]),
         ("N8N_ENCRYPTION_KEY", os.environ["N8N_ENCRYPTION_KEY"]),
         ("HERMES_API_KEY", os.environ["HERMES_API_KEY"]),
-        ("HERMES_DASHBOARD_SESSION_TOKEN", os.environ["HERMES_DASHBOARD_SESSION_TOKEN"]),
+        ("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", os.environ["HERMES_DASHBOARD_BASIC_AUTH_USERNAME"]),
+        ("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", os.environ["HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH"]),
+        ("HERMES_DASHBOARD_BASIC_AUTH_SECRET", os.environ["HERMES_DASHBOARD_BASIC_AUTH_SECRET"]),
         ("TELEGRAM_BOT_TOKEN", os.environ["TELEGRAM_BOT_TOKEN"]),
         ("TELEGRAM_ALLOWED_USERS", os.environ["TELEGRAM_ALLOWED_USERS"]),
         ("HERMES_IMAGE_TAG", os.environ["HERMES_IMAGE_TAG"]),
@@ -87,6 +134,8 @@ write_env_file(
     ],
 )
 
+# NOTE: Do NOT set HERMES_DASHBOARD_SESSION_TOKEN here — setting it switches Hermes
+# Dashboard into desktop-only token mode and disables browser sign-in.
 hermes_pairs = [
     ("OPENROUTER_API_KEY", os.environ["OPENROUTER_API_KEY"]),
     ("API_SERVER_ENABLED", "true"),
@@ -94,8 +143,10 @@ hermes_pairs = [
     ("API_SERVER_PORT", "8642"),
     ("API_SERVER_KEY", os.environ["HERMES_API_KEY"]),
     ("HERMES_DASHBOARD", "true"),
-    ("HERMES_DASHBOARD_SESSION_TOKEN", os.environ["HERMES_DASHBOARD_SESSION_TOKEN"]),
     ("HERMES_DASHBOARD_PUBLIC_URL", f"https://{os.environ['TS_FQDN']}"),
+    ("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", os.environ["HERMES_DASHBOARD_BASIC_AUTH_USERNAME"]),
+    ("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", os.environ["HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH"]),
+    ("HERMES_DASHBOARD_BASIC_AUTH_SECRET", os.environ["HERMES_DASHBOARD_BASIC_AUTH_SECRET"]),
 ]
 if os.environ.get("TELEGRAM_BOT_TOKEN"):
     hermes_pairs.append(("TELEGRAM_BOT_TOKEN", os.environ["TELEGRAM_BOT_TOKEN"]))

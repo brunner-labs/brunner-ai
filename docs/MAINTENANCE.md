@@ -110,9 +110,9 @@ OCI Always Free ARM capacity varies by Availability Domain:
 ### Tailscale Serve returns an HTTPS certificate error
 Confirm **MagicDNS** and **HTTPS Certificates** are both enabled in **Tailscale Admin Console → DNS**, then run **Actions → Lab Maintain & Upgrade** with `action: repair-serve`.
 
-### Hermes Dashboard rejects Host header or asks for session token
-- Run `sudo /usr/local/bin/ai-lab-maintain.sh sync-config` (or the `sync-config` workflow) so `HERMES_DASHBOARD_PUBLIC_URL` matches the current Tailscale MagicDNS FQDN.
-- To view the persisted session token over Tailscale SSH: `sudo grep HERMES_DASHBOARD_SESSION_TOKEN /mnt/data/config/.env`.
+### Hermes Dashboard login or Host header issues
+- Run **Actions → Lab Maintain & Upgrade → `sync-config`** so `HERMES_DASHBOARD_PUBLIC_URL` matches the current Tailscale MagicDNS FQDN and `HERMES_DASHBOARD_PASSWORD` is freshly hashed into `/mnt/data/hermes/.env` (without `HERMES_DASHBOARD_SESSION_TOKEN`, which would disable browser sign-in).
+- To verify the configured Basic Auth username over Tailscale SSH: `sudo grep HERMES_DASHBOARD_BASIC_AUTH_USERNAME /mnt/data/hermes/.env`.
 
 ### Tearing Down Compute While Keeping Data
 Running **Actions → Infra Destroy** requires typing `DESTROY-COMPUTE` and destroys only the VM and networking. `oci_core_volume.data` has `prevent_destroy = true` in HCL so your 75 GB persistent disk is never deleted accidentally. To permanently remove the 75 GB volume too, remove `prevent_destroy = true` in `infra/storage.tf` intentionally and delete it via OCI Console or OpenTofu.

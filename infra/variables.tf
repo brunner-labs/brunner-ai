@@ -212,11 +212,17 @@ variable "hermes_api_key" {
   }
 }
 
-variable "hermes_dashboard_session_token" {
+variable "hermes_dashboard_username" {
+  type        = string
+  default     = "admin"
+  description = "Username for Hermes Web UI browser sign-in (Basic Auth)."
+}
+
+variable "hermes_dashboard_password" {
   type        = string
   default     = ""
   sensitive   = true
-  description = "Optional pinned session token for the Hermes Web UI dashboard (auto-generated and persisted if left blank)."
+  description = "Password for Hermes Web UI browser sign-in (hashed with scrypt on the VM; falls back to hermes_api_key if left blank)."
 }
 
 variable "telegram_bot_token" {

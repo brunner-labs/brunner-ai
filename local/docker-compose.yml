@@ -30,20 +30,20 @@ services:
     image: nousresearch/hermes-agent:${HERMES_IMAGE_TAG:-latest}
     container_name: ai-lab-hermes-dashboard
     restart: unless-stopped
-    command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open", "--insecure"]
+    command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open"]
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${HERMES_WEB_PORT:-9119}:9119"
     volumes:
       - ./data/hermes:/opt/data
       - ./data/workspace:/workspace
+    env_file:
+      - ./data/hermes/.env
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: ${LOCAL_UID:-1000}
       HERMES_GID: ${LOCAL_GID:-1000}
       HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       HERMES_DASHBOARD: "true"
-      HERMES_DASHBOARD_SESSION_TOKEN: ${HERMES_DASHBOARD_SESSION_TOKEN:?Run ./init.sh first or set HERMES_DASHBOARD_SESSION_TOKEN in local/.env}
       HERMES_DASHBOARD_PUBLIC_URL: ${HERMES_DASHBOARD_PUBLIC_URL:-http://localhost:9119}
     depends_on:
       - hermes-agent

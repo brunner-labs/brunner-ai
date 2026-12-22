@@ -59,7 +59,7 @@ set_if_empty() {
 
 set_if_empty "N8N_ENCRYPTION_KEY" "$(gen_hex)"
 set_if_empty "HERMES_API_KEY" "$(gen_hex)"
-set_if_empty "HERMES_DASHBOARD_SESSION_TOKEN" "$(gen_token)"
+set_if_empty "HERMES_DASHBOARD_BASIC_AUTH_SECRET" "$(gen_token)"
 
 # Load values from local/.env safely (without executing arbitrary shell syntax).
 read_env_val() {
@@ -77,12 +77,49 @@ read_env_val() {
 OPENROUTER_API_KEY="$(read_env_val OPENROUTER_API_KEY "")"
 OPENROUTER_MODEL="$(read_env_val OPENROUTER_MODEL "openrouter/free")"
 HERMES_API_KEY="$(read_env_val HERMES_API_KEY "")"
-HERMES_DASHBOARD_SESSION_TOKEN="$(read_env_val HERMES_DASHBOARD_SESSION_TOKEN "")"
+HERMES_IMAGE_TAG="$(read_env_val HERMES_IMAGE_TAG "latest")"
+HERMES_DASHBOARD_USERNAME="$(read_env_val HERMES_DASHBOARD_USERNAME "admin")"
+HERMES_DASHBOARD_PASSWORD="$(read_env_val HERMES_DASHBOARD_PASSWORD "")"
+HERMES_DASHBOARD_BASIC_AUTH_SECRET="$(read_env_val HERMES_DASHBOARD_BASIC_AUTH_SECRET "")"
 HERMES_DASHBOARD_PUBLIC_URL="$(read_env_val HERMES_DASHBOARD_PUBLIC_URL "http://localhost:9119")"
 TELEGRAM_BOT_TOKEN="$(read_env_val TELEGRAM_BOT_TOKEN "")"
 TELEGRAM_ALLOWED_USERS="$(read_env_val TELEGRAM_ALLOWED_USERS "")"
 
-# Write local/data/hermes/.env
+EXISTING_HASH=""
+if [[ -f "${HERMES_DIR}/.env" ]]; then
+  EXISTING_HASH="$(awk -v k="HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "${HERMES_DIR}/.env")"
+fi
+
+PASSWORD_TO_HASH="${HERMES_DASHBOARD_PASSWORD}"
+if [[ -z "${PASSWORD_TO_HASH}" && -z "${EXISTING_HASH}" ]]; then
+  PASSWORD_TO_HASH="${HERMES_API_KEY}"
+fi
+
+HERMES_DASHBOARD_PASSWORD_HASH="${EXISTING_HASH}"
+if [[ -n "${PASSWORD_TO_HASH}" ]]; then
+  if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    HERMES_DASHBOARD_PASSWORD_HASH="$(docker run --rm --entrypoint "" \
+      -e PW="${PASSWORD_TO_HASH}" \
+      "nousresearch/hermes-agent:${HERMES_IMAGE_TAG}" \
+      sh -c 'for py in python3 python /opt/hermes/.venv/bin/python; do
+        if command -v "$py" >/dev/null 2>&1 || [ -x "$py" ]; then
+          "$py" -c "import os; from plugins.dashboard_auth.basic import hash_password; print(hash_password(os.environ[\"PW\"]))" && exit 0
+        fi
+      done
+      exit 1' 2>/dev/null | tail -n 1 || true)"
+  fi
+  if [[ -z "${HERMES_DASHBOARD_PASSWORD_HASH}" ]]; then
+    HERMES_DASHBOARD_PASSWORD_HASH="$(PW="${PASSWORD_TO_HASH}" python3 - <<'PYHASH' 2>/dev/null || true
+import base64, hashlib, os, secrets
+salt = secrets.token_bytes(16)
+dk = hashlib.scrypt(os.environ["PW"].encode("utf-8"), salt=salt, n=16384, r=8, p=1, dklen=32)
+print(f"scrypt$16384$8$1${base64.b64encode(salt).decode()}${base64.b64encode(dk).decode()}")
+PYHASH
+)"
+  fi
+fi
+
+# Write local/data/hermes/.env (without HERMES_DASHBOARD_SESSION_TOKEN so browser login works)
 cat > "${HERMES_DIR}/.env" <<EOF
 OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
 API_SERVER_ENABLED=true
@@ -90,8 +127,10 @@ API_SERVER_HOST=0.0.0.0
 API_SERVER_PORT=8642
 API_SERVER_KEY=${HERMES_API_KEY}
 HERMES_DASHBOARD=true
-HERMES_DASHBOARD_SESSION_TOKEN=${HERMES_DASHBOARD_SESSION_TOKEN}
 HERMES_DASHBOARD_PUBLIC_URL=${HERMES_DASHBOARD_PUBLIC_URL}
+HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${HERMES_DASHBOARD_USERNAME}
+HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH=${HERMES_DASHBOARD_PASSWORD_HASH}
+HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_BASIC_AUTH_SECRET}
 EOF
 if [[ -n "${TELEGRAM_BOT_TOKEN}" ]]; then
   echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}" >> "${HERMES_DIR}/.env"

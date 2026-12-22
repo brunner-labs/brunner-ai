@@ -34,22 +34,22 @@ services:
     container_name: hermes-dashboard
     restart: unless-stopped
     mem_limit: 1g
-    # Safe to bind 0.0.0.0 inside container because host port mapping is strictly
-    # 127.0.0.1:9119 and Tailscale Serve terminates TLS & tailnet auth on port 443.
-    command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open", "--insecure"]
+    # Uses env_file so scrypt password hashes containing '$' are passed literally
+    # (without Docker Compose variable interpolation) and enables browser sign-in.
+    command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open"]
     ports:
       - "127.0.0.1:9119:9119"
     volumes:
       - /mnt/data/hermes:/opt/data
       - /mnt/data/workspace:/workspace
+    env_file:
+      - /mnt/data/hermes/.env
     environment:
       TZ: ${TZ:-UTC}
       HERMES_UID: "1000"
       HERMES_GID: "1000"
       HERMES_HOME: /opt/data
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       HERMES_DASHBOARD: "true"
-      HERMES_DASHBOARD_SESSION_TOKEN: ${HERMES_DASHBOARD_SESSION_TOKEN}
       HERMES_DASHBOARD_PUBLIC_URL: https://${TS_FQDN}
     depends_on:
       - hermes-agent

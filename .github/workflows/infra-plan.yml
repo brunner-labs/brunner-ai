@@ -162,7 +162,8 @@ jobs:
           TF_VAR_openrouter_api_key: ${{ secrets.OPENROUTER_API_KEY }}
           TF_VAR_n8n_encryption_key: ${{ secrets.N8N_ENCRYPTION_KEY }}
           TF_VAR_hermes_api_key: ${{ secrets.HERMES_API_KEY }}
-          TF_VAR_hermes_dashboard_session_token: ${{ secrets.HERMES_DASHBOARD_SESSION_TOKEN }}
+          TF_VAR_hermes_dashboard_username: ${{ vars.HERMES_DASHBOARD_USERNAME || 'admin' }}
+          TF_VAR_hermes_dashboard_password: ${{ secrets.HERMES_DASHBOARD_PASSWORD }}
           TF_VAR_telegram_bot_token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TF_VAR_telegram_allowed_users: ${{ secrets.TELEGRAM_ALLOWED_USERS }}
           TF_VAR_budget_alert_emails: ${{ secrets.OCI_BUDGET_ALERT_EMAIL }}
