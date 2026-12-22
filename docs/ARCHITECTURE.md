@@ -81,7 +81,7 @@ At first glance, putting the VM in a "public subnet" with `assign_public_ip = tr
 Separating the **50 GB boot disk** (`/`) from the **75 GB persistent block volume** (`/mnt/data`) is one of the most important cloud architecture patterns:
 - **Disposable OS (`/`):** Ubuntu packages, Docker binaries, and a 2 GB swapfile live on the boot disk. If Ubuntu ever needs a fresh major upgrade or breaks, you can replace the entire VM in one click (`infra-apply.yml` with `replace_instance: true`).
 - **Protected Data (`/mnt/data`):** `oci_core_volume.data` has `lifecycle { prevent_destroy = true }`. OpenTofu refuses to delete it even if you rebuild or destroy the VM.
-- **Paravirtualized Attachment (`/dev/oracleoci/oraclevdb`):** OCI supports both `iscsi` and `paravirtualized` volume attachments. Paravirtualized volumes appear automatically inside Linux at a predictable path without configuring `iscsiadm` login scripts, and `is_pv_encryption_in_transit_enabled = true` encrypts disk traffic on the wire.
+- **Paravirtualized Attachment (`/dev/oracleoci/oraclevdb`):** OCI supports both `iscsi` and `paravirtualized` volume attachments. Paravirtualized volumes appear automatically inside Linux at a predictable path without configuring `iscsiadm` login scripts (all OCI block volumes are encrypted at rest by default; `is_pv_encryption_in_transit_enabled` is set to `false` to match standard instance defaults without requiring instance-level PV in-transit encryption).
 - **Format-Only-If-Empty Safety (`app/scripts/ai-lab-bootstrap.sh`):** On boot, `ai-lab-bootstrap.sh` waits up to 300 seconds for `/dev/oracleoci/oraclevdb` (because OCI attaches block volumes *after* the instance begins booting!), checks `blkid`, and runs `mkfs.ext4` **only** if no filesystem exists. On a rebuilt VM, it sees the existing `ext4` filesystem, mounts it by UUID in `/etc/fstab` (with `nofail` so a missing disk never hangs boot), and brings all prior workflows and memories right back online.
 
 ### 2.4 Why `lifecycle { ignore_changes }` Exists on the VM (`infra/compute.tf`)
@@ -194,7 +194,7 @@ Runs Hermes Agent, Hermes Dashboard, and n8n directly on any laptop, mini-PC, NA
 - `infra/variables.tf` — All typed & validated inputs (sensitive OCI/Tailscale/app secrets + tunable defaults like `openrouter/free`).
 - `infra/data.tf` — Dynamic lookup of region Availability Domains and the latest full Canonical Ubuntu 24.04 ARM64 image.
 - `infra/network.tf` — Isolated VCN, Internet Gateway, route table, zero-TCP-ingress security list, and public subnet.
-- `infra/storage.tf` — 75 GB persistent block volume (`prevent_destroy = true`) and encrypted paravirtualized attachment (`/dev/oracleoci/oraclevdb`).
+- `infra/storage.tf` — 75 GB persistent block volume (`prevent_destroy = true`) and paravirtualized attachment (`/dev/oracleoci/oraclevdb`).
 - `infra/guardrails.tf` — Tenancy-level OCI Always Free quota caps (2 Ampere A1 OCPUs, 12 GB RAM, 200 GB block storage) and \$1/month actual + forecast spend budget email alerts.
 - `infra/compute.tf` — `VM.Standard.A1.Flex` instance, `fileset` packaging of workflows/skills, `base64gzip` cloud-init rendering, and `ignore_changes` guardrails.
 - `infra/outputs.tf` — Sensitive OCID/IP outputs + non-identifying sizing summary.
