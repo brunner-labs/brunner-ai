@@ -6,7 +6,7 @@ set -euo pipefail
 # USB payload read-only at /mnt/usb, and runs the real `bash /mnt/usb/unwrap.sh` flow.
 #
 # Usage:
-#   # Offline smoke test (no Tailscale key needed; tests zypper, Docker, TUN, Caddy, Launchpad):
+#   # Offline smoke test (no Tailscale key needed; tests zypper, Docker, userspace Tailscale, Caddy, Launchpad):
 #   ./usb-kit/qa-suse-vm.sh
 #   ./usb-kit/qa-suse-vm.sh --distro tumbleweed
 #

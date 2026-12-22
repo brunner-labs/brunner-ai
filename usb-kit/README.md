@@ -81,7 +81,7 @@ To print a QR code on the greeting card that opens a clean mobile & desktop expl
 If you have [Lima](https://lima-vm.io/) (`limactl`, e.g. from Colima) installed on macOS, you can validate the entire `zypper` → Docker → Tailscale → Caddy → Launchpad flow in a disposable openSUSE Leap or Tumbleweed VM with a simulated read-only USB mount:
 
 ```bash
-# Offline smoke test (no Tailscale key needed; verifies zypper, Docker, TUN, Caddyfile & Launchpad):
+# Offline smoke test (no Tailscale key needed; verifies zypper, Docker, userspace Tailscale, Caddyfile & Launchpad):
 ./usb-kit/qa-suse-vm.sh
 ./usb-kit/qa-suse-vm.sh --distro tumbleweed
 

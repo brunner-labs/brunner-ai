@@ -264,7 +264,7 @@ main() {
   fi
 
   if [[ "${AI_LAB_OFFLINE_QA:-0}" == "1" ]]; then
-    info "Offline QA mode: verifying Tailscale TUN daemon, Caddyfile validation, and local Launchpad..."
+    info "Offline QA mode: verifying userspace Tailscale daemon, Caddyfile validation, and local Launchpad..."
     local qa_ts_state=""
     for _ in $(seq 1 20); do
       qa_ts_state="$("${DOCKER_PREFIX[@]}" exec ai-lab-bridge-tailscale tailscale status --json 2>/dev/null \
