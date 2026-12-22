@@ -77,11 +77,13 @@ OCI Always Free includes 20 GB of Object Storage.
 }
 ```
 
-4. In **Settings → OAuth clients → Generate OAuth client**:
+4. In **Settings → Trust credentials** (direct link: `https://login.tailscale.com/admin/settings/oauth`), click **Credential → OAuth**:
+   - Enter a description (e.g., `ai-lab-ci-and-vm`) and click **Continue**
    - Scopes: **Auth Keys → Write**
-   - Tags: select both `tag:ai-lab` and `tag:ci`
+   - Tags: select both `tag:ai-lab` and `tag:ci` *(you must save the Access Controls ACL in step 3 first so these tags appear in the dropdown)*
+   - Click **Generate credential**
    - Save the **Client ID** → `TS_OAUTH_CLIENT_ID`
-   - Save the **Client Secret** (`tskey-client-...`) → `TS_OAUTH_SECRET`
+   - Save the **Client Secret** (`tskey-client-...`) → `TS_OAUTH_SECRET` *(shown only once!)*
    - *Why OAuth?* Unlike standard auth keys, OAuth client secrets do not expire after 90 days—both initial VM enrollment and GitHub Actions maintenance SSH use this single credential.
 
 ---
