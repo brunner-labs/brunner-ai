@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000003",
   "name": "Daily Morning Briefing (RSS + Hermes)",
   "nodes": [
     {
@@ -68,11 +69,17 @@
       "name": "Write Briefing with Hermes",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1140, 320]
+      "position": [1140, 320],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredhermes1",
+          "name": "Hermes Agent API"
+        }
+      }
     },
     {
       "parameters": {
-        "content": "## Morning Briefing Setup\n\n1. Swap the RSS URLs for your favorite news, sports, or hobby feeds.\n2. Attach your `Hermes` Header Auth credential on **Write Briefing with Hermes**.\n3. Optionally add a **Telegram** or **Send Email** node after Hermes to deliver your briefing automatically each morning.",
+        "content": "## Morning Briefing Setup\n\n1. **Write Briefing with Hermes** is pre-wired to your `Hermes Agent API` credential.\n2. Swap the RSS URLs for your favorite news, sports, or hobby feeds.\n3. Optionally add a **Telegram** or **Send Email** node after Hermes to deliver your briefing automatically each morning.",
         "height": 190,
         "width": 480
       },

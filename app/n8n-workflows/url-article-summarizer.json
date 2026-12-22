@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000007",
   "name": "Web Article Summarizer (via Hermes Agent)",
   "nodes": [
     {
@@ -68,11 +69,17 @@
       "name": "Summarize with Hermes",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [920, 320]
+      "position": [920, 320],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredhermes1",
+          "name": "Hermes Agent API"
+        }
+      }
     },
     {
       "parameters": {
-        "content": "## Article Summarizer Setup\n\n1. Open **Summarize with Hermes** and select your `Hermes` Header Auth credential (`Authorization: Bearer YOUR_HERMES_API_KEY`).\n2. Click **Test workflow** (or activate it and bookmark the Form URL) to paste any URL and get a clean summary from Hermes.",
+        "content": "## Article Summarizer\n\n1. **Summarize with Hermes** is pre-wired to your `Hermes Agent API` credential.\n2. Click **Test workflow** (or activate it and bookmark the Form URL) to paste any URL and get a clean summary from Hermes.",
         "height": 180,
         "width": 440
       },

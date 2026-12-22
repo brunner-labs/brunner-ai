@@ -71,14 +71,27 @@ if [[ -z "${GIFT_MESSAGE:-}" ]]; then
   GIFT_MESSAGE="${GIFT_MESSAGE:-Your private cloud server is online and connected over an encrypted tunnel inside Docker. Zero changes to your system VPN or firewall—everything is right here on localhost.}"
 fi
 
+# 4. Optional private sign-in card on http://localhost Launchpad (never committed to git)
+if [[ -z "${LAB_LOGIN_USER+x}" ]]; then
+  read -r -p "Hermes & n8n login username [admin@ailab.local]: " LAB_LOGIN_USER
+  LAB_LOGIN_USER="${LAB_LOGIN_USER:-admin@ailab.local}"
+fi
+
+if [[ -z "${LAB_LOGIN_PASS+x}" ]]; then
+  read -r -s -p "Hermes & n8n login password for private Launchpad card (Enter to omit): " LAB_LOGIN_PASS
+  echo
+fi
+
 # Escape HTML special characters for safe embedding in index.html
 escape_html() {
   printf '%s' "$1" \
-    | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'
+    | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e "s/'/\\&#39;/g"
 }
 
 HEADING_ESC="$(escape_html "${GIFT_HEADING}")"
 MESSAGE_ESC="$(escape_html "${GIFT_MESSAGE}")"
+LOGIN_USER_ESC="$(escape_html "${LAB_LOGIN_USER:-admin@ailab.local}")"
+LOGIN_PASS_ESC="$(escape_html "${LAB_LOGIN_PASS:-}")"
 
 # Escape replacement delimiter (|) and ampersand (&) for sed
 escape_sed() {
@@ -102,10 +115,12 @@ if [[ -d "${REPO_ROOT}/app/n8n-workflows" ]]; then
   cp -f "${REPO_ROOT}/app/n8n-workflows/"*.json "${TARGET_DIR}/starter-workflows/" 2>/dev/null || true
 fi
 
-# Stamp the custom heading & message into the USB's launchpad HTML (ports are rendered by unwrap.sh)
+# Stamp the custom heading, message, and optional private login card into the USB's launchpad HTML
 sed \
   -e "s|__GIFT_HEADING__|$(escape_sed "${HEADING_ESC}")|g" \
   -e "s|__GIFT_MESSAGE__|$(escape_sed "${MESSAGE_ESC}")|g" \
+  -e "s|__LAB_LOGIN_USER__|$(escape_sed "${LOGIN_USER_ESC}")|g" \
+  -e "s|__LAB_LOGIN_PASS__|$(escape_sed "${LOGIN_PASS_ESC}")|g" \
   "${SCRIPT_DIR}/kit/launchpad/index.html" > "${TARGET_DIR}/kit/launchpad/index.html"
 
 cat > "${TARGET_DIR}/kit/.env" <<EOF

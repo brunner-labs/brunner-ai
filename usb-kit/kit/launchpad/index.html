@@ -169,6 +169,61 @@
       font-size: 1.08rem;
       color: var(--gold);
     }
+    .cred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+    }
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .cred-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .cred-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .cred-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .cred-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .ghost-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .ghost-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
     .prompt-list {
       list-style: none;
       margin: 0;
@@ -334,6 +389,34 @@
       </div>
     </section>
 
+    <section id="login-panel" class="panel" style="display: none;">
+      <h3>Your Lab Sign-In (Works for Both Hermes &amp; n8n)</h3>
+      <div class="cred-grid">
+        <div class="cred-row">
+          <div class="cred-meta">
+            <span class="cred-label">Username / Email</span>
+            <span id="lab-user-val" class="cred-value">__LAB_LOGIN_USER__</span>
+          </div>
+          <div class="cred-actions">
+            <button id="copy-user-btn" class="copy-btn" type="button" data-copy="__LAB_LOGIN_USER__">Copy</button>
+          </div>
+        </div>
+        <div class="cred-row">
+          <div class="cred-meta">
+            <span class="cred-label">Password</span>
+            <span id="lab-pass-val" class="cred-value" data-secret="__LAB_LOGIN_PASS__">••••••••••••</span>
+          </div>
+          <div class="cred-actions">
+            <button id="toggle-pass-btn" class="ghost-btn" type="button" aria-label="Show password">Show</button>
+            <button id="copy-pass-btn" class="copy-btn" type="button" data-copy="__LAB_LOGIN_PASS__">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        Stored strictly on this computer (<code>127.0.0.1</code> only)—never published online.
+      </div>
+    </section>
+
     <section class="panel">
       <h3>Fun First Prompts to Try in Hermes (1-Click Copy)</h3>
       <ul class="prompt-list">
@@ -442,6 +525,22 @@
 
       document.getElementById("refresh-btn").addEventListener("click", checkAll);
       checkAll();
+
+      // Private local sign-in card (shown only when stamped with a password by prepare-usb.sh)
+      const loginPanel = document.getElementById("login-panel");
+      const passEl = document.getElementById("lab-pass-val");
+      const togglePassBtn = document.getElementById("toggle-pass-btn");
+      const secretVal = (passEl && passEl.getAttribute("data-secret")) || "";
+      if (secretVal && secretVal !== "__LAB_LOGIN_PASS__") {
+        loginPanel.style.display = "block";
+        let revealed = false;
+        togglePassBtn.addEventListener("click", () => {
+          revealed = !revealed;
+          passEl.textContent = revealed ? secretVal : "••••••••••••";
+          togglePassBtn.textContent = revealed ? "Hide" : "Show";
+          togglePassBtn.setAttribute("aria-label", revealed ? "Hide password" : "Show password");
+        });
+      }
 
       // 1-click Copy Prompt buttons
       document.querySelectorAll(".copy-btn").forEach((btn) => {

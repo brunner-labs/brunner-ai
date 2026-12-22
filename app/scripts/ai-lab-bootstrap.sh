@@ -217,7 +217,7 @@ if [[ -f "${BOOTSTRAP_ENV}" ]]; then
   NEW_OPENROUTER_MODEL="${OPENROUTER_MODEL:-}" \
   NEW_N8N_ENCRYPTION_KEY="${N8N_ENCRYPTION_KEY:-}" \
   NEW_HERMES_API_KEY="${HERMES_API_KEY:-}" \
-  NEW_HERMES_DASHBOARD_USERNAME="${HERMES_DASHBOARD_USERNAME:-admin}" \
+  NEW_HERMES_DASHBOARD_USERNAME="${HERMES_DASHBOARD_USERNAME:-admin@ailab.local}" \
   NEW_HERMES_DASHBOARD_PASSWORD="${HERMES_DASHBOARD_PASSWORD:-}" \
   NEW_TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-}" \
   NEW_TELEGRAM_ALLOWED_USERS="${TELEGRAM_ALLOWED_USERS:-}" \
@@ -244,5 +244,13 @@ docker compose \
   -f "${MOUNT_POINT}/config/docker-compose.yml" \
   --env-file "${MOUNT_POINT}/config/.env" \
   up -d --remove-orphans
+
+# 9. Optionally create the n8n owner account and seed Hermes/OpenRouter credentials + starter workflows.
+log "Running n8n auto-seeding check..."
+NEW_N8N_OWNER_EMAIL="${N8N_OWNER_EMAIL:-${HERMES_DASHBOARD_USERNAME:-admin@ailab.local}}" \
+NEW_N8N_OWNER_PASSWORD="${N8N_OWNER_PASSWORD:-${HERMES_DASHBOARD_PASSWORD:-}}" \
+NEW_N8N_OWNER_FIRST_NAME="${N8N_OWNER_FIRST_NAME:-Lab}" \
+NEW_N8N_OWNER_LAST_NAME="${N8N_OWNER_LAST_NAME:-Owner}" \
+/usr/local/bin/ai-lab-maintain.sh seed-n8n || log "Warning: n8n auto-seeding did not complete (non-fatal)."
 
 log "AI Lab bootstrap complete."

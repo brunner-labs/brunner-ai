@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000004",
   "name": "OpenRouter Credit Watchdog",
   "nodes": [
     {
@@ -33,7 +34,13 @@
       "name": "Query OpenRouter Key Info",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 320]
+      "position": [460, 320],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -69,7 +76,7 @@
     },
     {
       "parameters": {
-        "content": "## OpenRouter Credit Watchdog\n\n1. Attach your `OpenRouter` Header Auth credential (`Authorization: Bearer YOUR_OPENROUTER_API_KEY`) on **Query OpenRouter Key Info**.\n2. Click **Test workflow** anytime to see spend and remaining budget.\n3. Connect a **Telegram** or **Send Email** node to the `true` output of **Remaining < $2.00?** to get an automatic low-balance heads-up.",
+        "content": "## OpenRouter Credit Watchdog\n\n1. **Query OpenRouter Key Info** is pre-wired to your `OpenRouter` Header Auth credential.\n2. Click **Test workflow** anytime to see spend and remaining budget.\n3. Connect a **Telegram** or **Send Email** node to the `true` output of **Remaining < $2.00?** to get an automatic low-balance heads-up.",
         "height": 200,
         "width": 460
       },

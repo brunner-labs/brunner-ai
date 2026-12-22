@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000002",
   "name": "AI Model Arena (Compare Two OpenRouter Models)",
   "nodes": [
     {
@@ -49,7 +50,13 @@
       "name": "Ask Model A",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 220]
+      "position": [480, 220],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -66,7 +73,13 @@
       "name": "Ask Model B",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 420]
+      "position": [480, 420],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -92,7 +105,7 @@
     },
     {
       "parameters": {
-        "content": "## AI Model Arena Setup\n\n1. Open **Ask Model A** and **Ask Model B**.\n2. Attach a **Header Auth** credential named `OpenRouter`:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_OPENROUTER_API_KEY`\n3. Click **Test workflow** (or activate it and open the Form URL) to compare any two OpenRouter models side by side!",
+        "content": "## AI Model Arena\n\nBoth **Ask Model A** and **Ask Model B** are pre-wired to your `OpenRouter` Header Auth credential.\n\nClick **Test workflow** (or activate it and open the Form URL) to compare any two OpenRouter models side by side!",
         "height": 220,
         "width": 420
       },

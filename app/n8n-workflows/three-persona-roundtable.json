@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000006",
   "name": "3-Persona Roundtable (Same Question, 3 Perspectives)",
   "nodes": [
     {
@@ -44,7 +45,13 @@
       "name": "Plain-English Teacher",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 180]
+      "position": [480, 180],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -61,7 +68,13 @@
       "name": "Skeptical Engineer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 340]
+      "position": [480, 340],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -78,7 +91,13 @@
       "name": "Creative Brainstormer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 500]
+      "position": [480, 500],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -103,7 +122,7 @@
     },
     {
       "parameters": {
-        "content": "## 3-Persona Roundtable Setup\n\n1. Attach your `OpenRouter` Header Auth credential (`Authorization: Bearer YOUR_OPENROUTER_API_KEY`) to all 3 persona nodes.\n2. Defaults to `openrouter/free` (zero credits needed!).\n3. Click **Test workflow** to see how system prompts completely reshape the same model's answer!",
+        "content": "## 3-Persona Roundtable\n\n1. All 3 persona nodes are pre-wired to your `OpenRouter` Header Auth credential.\n2. Defaults to `openrouter/free` (zero credits needed!).\n3. Click **Test workflow** to see how system prompts completely reshape the same model's answer!",
         "height": 180,
         "width": 460
       },
