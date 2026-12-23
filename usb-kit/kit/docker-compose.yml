@@ -10,6 +10,11 @@ services:
     image: tailscale/tailscale:${TAILSCALE_IMAGE_TAG:-latest}
     container_name: ai-lab-bridge-tailscale
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     hostname: ${TS_BRIDGE_HOSTNAME:-ai-lab-bridge}
     environment:
       TS_AUTHKEY: ${TS_AUTHKEY:-}
@@ -30,6 +35,11 @@ services:
     image: caddy:${CADDY_IMAGE_TAG:-2-alpine}
     container_name: ai-lab-bridge-caddy
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       - tailscale
     environment:
@@ -59,6 +69,11 @@ services:
     image: nginx:${NGINX_IMAGE_TAG:-alpine}
     container_name: ai-lab-bridge-n8n-rewrite
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       - caddy
     environment:

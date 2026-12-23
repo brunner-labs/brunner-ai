@@ -245,7 +245,10 @@ docker compose \
   --env-file "${MOUNT_POINT}/config/.env" \
   up -d --remove-orphans
 
-# 9. Optionally create the n8n owner account and seed Hermes/OpenRouter credentials + starter workflows.
+# 9. Ensure weekly automatic backups (auto-pruned to 7 snapshots) are enabled.
+/usr/local/bin/ai-lab-maintain.sh install-backup-timer || log "Warning: could not install backup timer (non-fatal)."
+
+# 10. Optionally create the n8n owner account and seed Hermes/OpenRouter credentials + starter workflows.
 log "Running n8n auto-seeding check..."
 NEW_N8N_OWNER_EMAIL="${N8N_OWNER_EMAIL:-${HERMES_DASHBOARD_USERNAME:-admin@ailab.local}}" \
 NEW_N8N_OWNER_PASSWORD="${N8N_OWNER_PASSWORD:-${HERMES_DASHBOARD_PASSWORD:-}}" \

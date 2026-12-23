@@ -60,6 +60,15 @@ jobs:
           done
           jq empty local/tailscale/serve.json
 
+      - name: Check for accidental secrets or PII in tracked files
+        run: |
+          set -euo pipefail
+          if git grep -nE 'ocid1\.[a-z0-9._-]+|sk-or-v1-[A-Za-z0-9]{16,}|tskey-(auth|client)-[A-Za-z0-9_-]{16,}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----' -- ':!.github/workflows/infra-plan.yml'; then
+            echo "ERROR: Potential secret, private key, or OCID detected in tracked files!"
+            exit 1
+          fi
+          echo "Public-repo hygiene check passed (zero OCIDs, API keys, or private keys)."
+
       - name: Verify cloud-init user_data stays under OCI 32 KB limit
         run: |
           python3 - <<'PY'

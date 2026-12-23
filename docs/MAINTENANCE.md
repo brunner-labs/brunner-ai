@@ -82,9 +82,14 @@ docker exec -u node n8n n8n user-management:reset && docker restart n8n
 
 ---
 
-## 5. Restoring from a Backup on `/mnt/data/backups`
+## 5. Automated Backups & Restoring from `/mnt/data/backups`
 
-Backups are stored at `/mnt/data/backups/ai-lab-backup-YYYYMMDDTHHMMSSZ.tar.gz` (7 most recent kept automatically):
+Backups are stored at `/mnt/data/backups/ai-lab-backup-YYYYMMDDTHHMMSSZ.tar.gz`:
+- **Automatic schedule:** A local systemd timer (`ai-lab-backup.timer`, enabled automatically by bootstrap and `sync-config`) creates a backup every **Sunday at 03:00 UTC** (with `Persistent=true` so missed runs catch up after a reboot). Backups also run automatically before every `upgrade`.
+- **SQLite-safe live snapshots:** `ai-lab-maintain.sh backup` uses Python's `sqlite3` online backup API to snapshot live `n8n` and `hermes` SQLite databases cleanly without stopping the containers or capturing mid-transaction WAL files.
+- **Automatic cleanup:** Only the **7 most recent** snapshots are retained automatically (`BACKUP_KEEP_COUNT`, default `7`), keeping ~7 weeks of rolling history without risking the 75 GB disk budget.
+
+To restore a backup:
 
 ```bash
 ssh ubuntu@<your-ts-hostname>

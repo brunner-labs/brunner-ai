@@ -5,6 +5,11 @@ services:
     image: nousresearch/hermes-agent:${HERMES_IMAGE_TAG:-latest}
     container_name: ai-lab-hermes-agent
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     command: ["gateway", "run"]
     ports:
       # Maps the built-in Gateway Webapp (:9120) to local :9119 so URLs stay identical
@@ -28,6 +33,11 @@ services:
     image: docker.n8n.io/n8nio/n8n:${N8N_IMAGE_TAG:-latest}
     container_name: ai-lab-n8n
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${N8N_PORT:-5678}:5678"
     volumes:
@@ -60,6 +70,11 @@ services:
     container_name: ai-lab-tailscale
     profiles: ["tailscale"]
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     hostname: ${TS_HOSTNAME:-ai-lab-local}
     environment:
       TS_AUTHKEY: ${TS_AUTHKEY:?Set TS_AUTHKEY in local/.env to use the tailscale profile}

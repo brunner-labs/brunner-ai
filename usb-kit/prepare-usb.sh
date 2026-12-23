@@ -159,11 +159,12 @@ How to unwrap on Linux (openSUSE, Ubuntu, Fedora, Arch):
 
 What it does:
   - Ensures Docker is installed (the only host prerequisite).
-  - Starts a private Tailscale + Caddy bridge strictly inside
-    Docker (no changes to your system VPN, DNS, or firewall).
+  - Starts a private Tailscale + Caddy + nginx bridge strictly
+    inside Docker (no changes to your system VPN, DNS, or firewall).
   - Opens your AI Lab Launchpad at http://localhost!
-  - Copies everything to ~/ai-lab so you can eject this USB
-    drive as soon as it finishes.
+  - Copies everything to ~/ai-lab (including FAQ.md for everyday
+    start/stop commands) so you can eject this USB drive as soon
+    as it finishes.
 EOF
 
 echo

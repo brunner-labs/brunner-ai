@@ -7,6 +7,7 @@ set -euo pipefail
 # Usage:
 #   sudo ai-lab-maintain.sh status [--redact]
 #   sudo ai-lab-maintain.sh backup
+#   sudo ai-lab-maintain.sh install-backup-timer
 #   sudo ai-lab-maintain.sh upgrade
 #   sudo ai-lab-maintain.sh sync-config
 #   sudo ai-lab-maintain.sh seed-n8n [--force-workflows]
@@ -35,6 +36,21 @@ cmd_status() {
   echo ""
   echo "=== Recent Backups ==="
   ls -lh "${BACKUP_DIR}" 2>/dev/null | tail -n 8 || echo "(none yet)"
+  if command -v systemctl >/dev/null 2>&1; then
+    if systemctl is-active --quiet ai-lab-backup.timer 2>/dev/null; then
+      echo "Scheduled weekly backup timer: ENABLED"
+    else
+      echo "Scheduled weekly backup timer: not enabled (run sync-config or install-backup-timer)"
+    fi
+  fi
+
+  echo ""
+  echo "=== OS Updates ==="
+  if [[ -f /var/run/reboot-required ]]; then
+    echo "Reboot required: YES (run 'reboot' action to apply kernel/OS security updates)"
+  else
+    echo "Reboot required: no"
+  fi
 
   echo ""
   echo "=== Tailscale State ==="
@@ -71,25 +87,170 @@ cmd_status() {
 
 cmd_backup() {
   mkdir -p "${BACKUP_DIR}"
-  local ts archive
+  local ts archive keep_count
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
   archive="${BACKUP_DIR}/ai-lab-backup-${ts}.tar.gz"
-  echo "[backup] Creating snapshot ${archive}..."
-  tar -czf "${archive}" \
-    -C "${MOUNT_POINT}" \
-    --exclude="n8n/binaryData/tmp" \
-    --exclude="hermes/logs/*.log.*" \
-    hermes n8n workspace
-  chmod 0600 "${archive}"
+  keep_count="${BACKUP_KEEP_COUNT:-7}"
+
+  echo "[backup] Creating consistent snapshot ${archive}..."
+
+  # Build the tar.gz atomically while capturing transactionally consistent online
+  # snapshots of any live SQLite databases (e.g., n8n/database.sqlite and Hermes
+  # session DBs) via Python's sqlite3 backup API so containers stay online and
+  # backups never capture a torn WAL state.
+  MOUNT_POINT_IN="${MOUNT_POINT}" ARCHIVE_IN="${archive}" python3 - <<'PY'
+import fnmatch, os, sqlite3, tarfile, tempfile
+from pathlib import Path
+
+mount_root = Path(os.environ["MOUNT_POINT_IN"])
+archive_path = Path(os.environ["ARCHIVE_IN"])
+tmp_archive = archive_path.with_suffix(archive_path.suffix + ".tmp")
+
+
+def is_sqlite_file(path: Path) -> bool:
+    if path.suffix.lower() not in (".sqlite", ".sqlite3", ".db"):
+        return False
+    try:
+        with path.open("rb") as fh:
+            return fh.read(16) == b"SQLite format 3\x00"
+    except OSError:
+        return False
+
+
+def is_excluded_rel(rel: str) -> bool:
+    if rel == "n8n/binaryData/tmp" or rel.startswith("n8n/binaryData/tmp/"):
+        return True
+    if fnmatch.fnmatch(rel, "hermes/logs/*.log.*"):
+        return True
+    return False
+
+
+try:
+    with tempfile.TemporaryDirectory(prefix=".sqlite-snap.", dir=str(archive_path.parent)) as snap_dir:
+        snap_root = Path(snap_dir)
+        sqlite_snaps: dict[str, Path] = {}
+        skip_sidecars: set[str] = set()
+
+        for subdir in ("hermes", "n8n"):
+            base = mount_root / subdir
+            if not base.exists():
+                continue
+            for path in base.rglob("*"):
+                if not path.is_file() or path.is_symlink():
+                    continue
+                if not is_sqlite_file(path):
+                    continue
+                rel_str = path.relative_to(mount_root).as_posix()
+                snap_file = snap_root / f"{len(sqlite_snaps)}.sqlite"
+                try:
+                    src_conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30.0)
+                    dst_conn = sqlite3.connect(str(snap_file))
+                    with dst_conn:
+                        src_conn.backup(dst_conn)
+                    dst_conn.close()
+                    src_conn.close()
+                    sqlite_snaps[rel_str] = snap_file
+                    skip_sidecars.add(f"{rel_str}-wal")
+                    skip_sidecars.add(f"{rel_str}-shm")
+                    print(f"[backup] Online SQLite snapshot captured: {rel_str}")
+                except Exception as exc:
+                    print(f"[backup] Warning: online SQLite backup failed for {rel_str}: {exc} (falling back to file copy)")
+                    if snap_file.exists():
+                        snap_file.unlink()
+
+        with tarfile.open(tmp_archive, mode="w:gz", compresslevel=6) as tf:
+            for top in ("hermes", "n8n", "workspace"):
+                top_path = mount_root / top
+                if not top_path.exists():
+                    continue
+                for dirpath, dirnames, filenames in os.walk(top_path, followlinks=False):
+                    dp = Path(dirpath)
+                    rel_dir = dp.relative_to(mount_root).as_posix()
+                    if is_excluded_rel(rel_dir):
+                        dirnames[:] = []
+                        continue
+                    tf.add(dp, arcname=rel_dir, recursive=False)
+                    # Prune excluded subdirectories
+                    dirnames[:] = [
+                        d for d in sorted(dirnames)
+                        if not is_excluded_rel(f"{rel_dir}/{d}")
+                    ]
+                    for fname in sorted(filenames):
+                        fpath = dp / fname
+                        rel_file = f"{rel_dir}/{fname}"
+                        if is_excluded_rel(rel_file) or rel_file in skip_sidecars:
+                            continue
+                        if rel_file in sqlite_snaps:
+                            snap = sqlite_snaps[rel_file]
+                            ti = tf.gettarinfo(str(fpath), arcname=rel_file)
+                            ti.size = snap.stat().st_size
+                            with snap.open("rb") as sf:
+                                tf.addfile(ti, sf)
+                        else:
+                            try:
+                                tf.add(fpath, arcname=rel_file, recursive=False)
+                            except FileNotFoundError:
+                                # Ignore ephemeral temp files removed mid-walk
+                                continue
+
+    os.chmod(tmp_archive, 0o600)
+    tmp_archive.replace(archive_path)
+except Exception:
+    if tmp_archive.exists():
+        tmp_archive.unlink()
+    raise
+PY
+
   echo "[backup] Snapshot created ($(du -h "${archive}" | awk '{print $1}'))."
 
-  # Keep the 7 newest backups to protect the 75 GB disk budget.
+  # Auto-cleanup: keep only the newest N backups (default 7) to protect the 75 GB disk budget.
   local count
   count="$(ls -1t "${BACKUP_DIR}"/ai-lab-backup-*.tar.gz 2>/dev/null | wc -l || echo 0)"
-  if [[ "${count}" -gt 7 ]]; then
-    ls -1t "${BACKUP_DIR}"/ai-lab-backup-*.tar.gz | tail -n +8 | xargs -r rm -f
-    echo "[backup] Pruned old backups (retaining 7 most recent)."
+  if [[ "${count}" -gt "${keep_count}" ]]; then
+    ls -1t "${BACKUP_DIR}"/ai-lab-backup-*.tar.gz | tail -n +"$((keep_count + 1))" | xargs -r rm -f
+    echo "[backup] Pruned old backups (retaining ${keep_count} most recent)."
   fi
+}
+
+cmd_install_backup_timer() {
+  if ! command -v systemctl >/dev/null 2>&1; then
+    echo "[backup-timer] systemd not available; skipping timer setup."
+    return 0
+  fi
+
+  local svc_file="/etc/systemd/system/ai-lab-backup.service"
+  local timer_file="/etc/systemd/system/ai-lab-backup.timer"
+
+  cat > "${svc_file}" <<'EOF'
+[Unit]
+Description=AI Lab Scheduled Persistent Backup (SQLite-safe, auto-pruned)
+After=mnt-data.mount docker.service
+RequiresMountsFor=/mnt/data
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ai-lab-maintain.sh backup
+Nice=10
+IOSchedulingClass=idle
+EOF
+
+  cat > "${timer_file}" <<'EOF'
+[Unit]
+Description=Run AI Lab weekly persistent backup with automatic 7-snapshot retention
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+  chmod 0644 "${svc_file}" "${timer_file}"
+  systemctl daemon-reload
+  systemctl enable --now ai-lab-backup.timer >/dev/null 2>&1 || systemctl enable ai-lab-backup.timer
+  echo "[backup-timer] Enabled weekly backups (Sundays 03:00 UTC; retains 7 newest snapshots)."
 }
 
 cmd_sync_config() {
@@ -99,6 +260,7 @@ cmd_sync_config() {
     export NEW_TS_FQDN="${fqdn}"
   fi
   /usr/local/bin/render-config.sh
+  cmd_install_backup_timer || true
   cmd_repair_serve
   echo "[sync-config] Recreating containers with updated configuration..."
   dc up -d --remove-orphans
@@ -297,6 +459,9 @@ case "${1:-}" in
   backup)
     cmd_backup
     ;;
+  install-backup-timer)
+    cmd_install_backup_timer
+    ;;
   sync-config)
     cmd_sync_config
     ;;
@@ -313,7 +478,7 @@ case "${1:-}" in
     cmd_show_urls
     ;;
   *)
-    echo "Usage: $0 {status [--redact]|backup|sync-config|seed-n8n [--force-workflows]|upgrade|repair-serve|show-urls}" >&2
+    echo "Usage: $0 {status [--redact]|backup|install-backup-timer|sync-config|seed-n8n [--force-workflows]|upgrade|repair-serve|show-urls}" >&2
     exit 1
     ;;
 esac

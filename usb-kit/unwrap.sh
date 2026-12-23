@@ -196,6 +196,7 @@ set_env_var() {
     printf "%s=%s\n" "${key}" "${val}" >> "${tmp_file}"
   fi
   mv "${tmp_file}" "${env_file}"
+  chmod 600 "${env_file}" 2>/dev/null || true
 }
 
 main() {

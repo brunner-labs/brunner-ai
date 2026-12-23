@@ -6,6 +6,21 @@ services:
     container_name: hermes-agent
     restart: unless-stopped
     mem_limit: 2560m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "for py in python3 python /opt/hermes/.venv/bin/python; do [ -x \"$$(command -v \"$$py\" 2>/dev/null || echo \"$$py\")\" ] && exec \"$$py\" -c 'import urllib.request, urllib.error, sys\ntry:\n urllib.request.urlopen(\"http://127.0.0.1:9120/\", timeout=3)\nexcept urllib.error.HTTPError as e:\n sys.exit(0 if e.code < 500 else 1)\nexcept Exception:\n sys.exit(1)'; done; exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
     command: ["gateway", "run"]
     ports:
       # Loopback-only on host:
@@ -33,6 +48,23 @@ services:
     container_name: n8n
     restart: unless-stopped
     mem_limit: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5678/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
     ports:
       # Loopback-only on host; Tailscale Serve proxies HTTPS :8443 -> 127.0.0.1:5678.
       - "127.0.0.1:5678:5678"
