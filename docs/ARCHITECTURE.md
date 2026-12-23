@@ -12,7 +12,7 @@ When you open Hermes Web UI or n8n and send a prompt, your request travels throu
 flowchart TB
   subgraph Client["Your Computer (Two Ways to Connect)"]
     Browser["Web Browser"]
-    Bridge["Optional USB Bridge (Docker: Tailscale + Caddy)<br/>http://localhost -> 127.0.0.1:9119 / :5678"]
+    Bridge["Optional USB Bridge (Docker: Tailscale + Caddy + nginx)<br/>http://localhost -> 127.0.0.1:9119 / :5678"]
     HostTS["Or Direct Tailscale App<br/>https://<node>.ts.net / :8443"]
   end
 
@@ -93,7 +93,7 @@ Instead:
 ### 2.5 Why `cloud-init` Uses Single-Pass YAML + `base64gzip` (`infra/templates/cloud-init.yaml.tftpl`)
 OCI limits instance `user_data` metadata to **32,768 bytes** (32 KB).
 - Encoding each script and workflow with base64 *inside* YAML and then base64-encoding the whole file inflates size twice (`1.33 × 1.33 = 1.78×`) and prevents gzip from compressing repeated text.
-- By placing non-secret UTF-8 files (`docker-compose.yml`, scripts, 7 JSON workflows, 3 Markdown skills) as plain YAML literal blocks (`content: |` via OpenTofu's `indent(6, chomp(...))`)—while keeping `encoding: b64` strictly for `bootstrap.env` secrets so arbitrary punctuation can never break YAML—outer `base64gzip()` compresses the entire payload in one pass down to **~18.7 KB** (~14 KB of headroom).
+- By placing non-secret UTF-8 files (`docker-compose.yml`, scripts, 7 JSON workflows, 3 Markdown skills) as plain YAML literal blocks (`content: |` via OpenTofu's `indent(6, chomp(...))`)—while keeping `encoding: b64` strictly for `bootstrap.env` secrets so arbitrary punctuation can never break YAML—outer `base64gzip()` compresses the entire payload in one pass down to **~25 KB** (~7 KB of headroom under OCI's 32 KB cap).
 - An automated step in `.github/workflows/infra-plan.yml` verifies this size on every PR so future additions can never silently break OCI provisioning.
 
 ### 2.6 Why Encrypted S3 State + `concurrency` Locking (`infra/versions.tf`)
@@ -156,7 +156,8 @@ Hermes's Telegram integration uses **outbound long-polling** to Telegram's API (
 | `infra-plan.yml` | PRs (`infra/**`, `app/**`, `local/**`, `usb-kit/**`) + manual | Splits into secretless `validate` (runs on all PRs including forks) and `plan` (non-fork PRs & manual only) so secrets can never leak to external PRs. |
 | `infra-apply.yml` | Push to `main` (`infra/**`) + manual | Serialized via `concurrency: ai-lab-infra-state`. Includes a `replace_instance` checkbox to rebuild the 50 GB OS boot disk while leaving the 75 GB persistent volume intact. |
 | `infra-destroy.yml` | Manual only (`DESTROY-COMPUTE` guard) | Targets compute and networking explicitly so `oci_core_volume.data` (`prevent_destroy = true`) is preserved even during a full teardown. |
-| `lab-maintain.yml` | Manual only (`production` environment) | Connects via `tailscale/github-action@v4` (`tag:ci`) over Tailscale SSH to run `sync-config-and-upgrade`, `sync-config`, `upgrade`, `backup`, `status` (redacted), `repair-serve`, or `reboot`. |
+| `lab-maintain.yml` | Manual only (`production` environment) | Connects via `tailscale/github-action@v4` (`tag:ci`) over Tailscale SSH to run `sync-config-and-upgrade`, `sync-config`, `refresh-workflows`, `upgrade`, `backup`, `status` (redacted), `repair-serve`, or `reboot`. |
+| `deploy-pages.yml` | Push to `main` (`site/**`) + manual | Publishes the responsive QR-code Gift Landing Page (`site/index.html`) to GitHub Pages. |
 
 ---
 
@@ -200,23 +201,23 @@ Runs Hermes Agent (with built-in Gateway Webapp) and n8n directly on any laptop,
 - `app/docker-compose.yml` — Production ARM64 Compose stack (`hermes-agent` + `n8n`) on `ai-lab-net`.
 - `app/scripts/ai-lab-bootstrap.sh` — Idempotent `systemd` boot script: waits for `/dev/oracleoci/oraclevdb`, formats only if empty, mounts `/mnt/data`, joins Tailscale + scrubs auth key, discovers MagicDNS FQDN, configures `tailscale serve`, and starts containers.
 - `app/scripts/render-config.sh` — Non-destructive renderer for `/mnt/data/config/.env`, `/mnt/data/hermes/.env`, and `/mnt/data/hermes/config.yaml`.
-- `app/scripts/ai-lab-maintain.sh` — Day-2 CLI (`status [--redact]`, `backup`, `sync-config`, `upgrade`, `repair-serve`, `show-urls`).
-- `app/n8n-workflows/*.json` — 7 ready-to-import starter workflows (Hermes starter, Model Arena, 3-Persona Roundtable, Photo Identifier, URL Article Summarizer, Morning Briefing, OpenRouter Credit Watchdog).
+- `app/scripts/ai-lab-maintain.sh` — Day-2 CLI (`status [--redact]`, `backup`, `sync-config`, `seed-n8n [--force-workflows]`, `upgrade`, `repair-serve`, `show-urls`).
+- `app/n8n-workflows/*.json` — 7 pre-wired starter workflows (auto-imported on boot; 4 interactive forms pre-published with `Show Answer` completion screens).
 - `app/hermes-skills/ai-lab/*/SKILL.md` — 3 pre-seeded Hermes procedural skills (`ai-lab-tutor`, `n8n-workflow-helper`, `daily-briefing`).
 
-### Local & USB Delivery (`local/` & `usb-kit/`)
-- `local/docker-compose.yml`, `local/.env.example`, `local/init.sh`, `local/tailscale/serve.json`, `local/README.md` — Self-contained local Docker stack with auto-generated secrets and optional userspace Tailscale sidecar.
-- `usb-kit/prepare-usb.sh` — Builder script that stamps a custom greeting, single-use `tag:operator` key, offline docs, and starter workflows onto a thumbdrive.
+### Local, USB Delivery & Gift Landing Page (`local/`, `usb-kit/`, `site/`)
+- `local/docker-compose.yml`, `local/.env.example`, `local/init.sh`, `local/seed-n8n.sh`, `local/tailscale/serve.json`, `local/README.md` — Self-contained local Docker stack with auto-generated secrets, n8n seeding, and optional userspace Tailscale sidecar.
+- `usb-kit/prepare-usb.sh` — Builder script that stamps a custom greeting, optional private Launchpad sign-in card, single-use `tag:operator` key, start/stop `FAQ.md`, offline docs, and starter workflows onto a thumbdrive.
 - `usb-kit/unwrap.sh` — Recipient one-command installer (`bash unwrap.sh`) for openSUSE and major Linux distros.
-- `usb-kit/kit/` — 2-container Tailscale + Caddy bridge, `Caddyfile`, and interactive Launchpad HTML (`index.html`).
+- `usb-kit/kit/` — 3-container zero-capability userspace `tailscale` + `caddy` + `nginx` (`n8n-rewrite.conf.template`) bridge on `bridge-net`, `Caddyfile`, start/stop `FAQ.md`, and interactive Launchpad HTML (`launchpad/index.html`).
 - `usb-kit/qa-suse-vm.sh` — Automated Lima openSUSE Leap/Tumbleweed QA test harness for macOS.
+- `site/index.html` — Mobile- and desktop-friendly Gift Landing Page deployed via GitHub Pages for printing as a QR code on a gift card.
 
 ### Documentation (`docs/`)
 - `docs/USER-GUIDE.md` — Plain-English guide to everything you can do with Hermes Agent, OpenRouter, n8n, `/workspace`, and Telegram.
 - `docs/ARCHITECTURE.md` — *This document*: deep-dive explanation of what every piece does and why it was built this way.
 - `docs/SETUP.md` — Builder setup checklist (OCI, S3 bucket, Tailscale org/ACLs/OAuth, OpenRouter, GitHub Secrets/Variables).
 - `docs/DEV-ENVIRONMENT.md` — Linux workstation setup with Google Antigravity (`agy` / App / IDE) and GitHub CLI (`gh`) over HTTPS.
-- `docs/WELCOME-CARD.md` — Printable 1-page gift quick-start handout.
 - `docs/OPERATOR-GUIDE.md` — Plain-English day-to-day usage guide for Hermes, n8n, Telegram, model switching, and upgrades.
 - `docs/EXPERIMENTS.md` — Fun copy-paste prompts, home/DIY experiments, and the 5-level AI Lab quest list.
 - `docs/MAINTENANCE.md` — Tech-support runbook (safe boot-disk rebuilds, key rotation, Tailscale SSH commands, backup restores, OCI capacity retries).

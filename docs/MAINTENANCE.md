@@ -26,6 +26,9 @@ All common operations live under **Actions → Lab Maintain & Upgrade**:
 - **Upgrade Hermes Agent & n8n containers**:
   1. Run **Lab Maintain & Upgrade** with `action: upgrade` (or `sync-config-and-upgrade` if you also updated `app/docker-compose.yml` or scripts in git).
   2. Automatically creates a timestamped snapshot in `/mnt/data/backups/` before pulling new ARM64 images and restarting containers.
+- **Refresh / reset the 7 starter n8n workflows & re-publish forms**:
+  1. Run **Lab Maintain & Upgrade** with `action: refresh-workflows` (`ai-lab-maintain.sh seed-n8n --force-workflows`).
+  2. Updates the 7 starter workflows in place by ID, re-publishes the 4 on-demand forms, and restarts n8n without touching any custom workflows you created.
 - **Pin or roll back a broken container version**:
   1. Set `HERMES_IMAGE_TAG` or `N8N_IMAGE_TAG` in GitHub Repository Variables to a known-good version tag.
   2. Run **Lab Maintain & Upgrade** with `action: sync-config-and-upgrade`.
@@ -72,6 +75,9 @@ docker compose -f /mnt/data/config/docker-compose.yml --env-file /mnt/data/confi
 
 # Run Hermes CLI directly against the persistent /mnt/data/hermes state
 docker exec -it hermes-agent hermes model
+
+# Reset n8n owner password if ever forgotten (re-enables browser owner setup / seed-n8n)
+docker exec -u node n8n n8n user-management:reset && docker restart n8n
 ```
 
 ---
@@ -110,9 +116,9 @@ OCI Always Free ARM capacity varies by Availability Domain:
 ### Tailscale Serve returns an HTTPS certificate error
 Confirm **MagicDNS** and **HTTPS Certificates** are both enabled in **Tailscale Admin Console → DNS**, then run **Actions → Lab Maintain & Upgrade** with `action: repair-serve`.
 
-### Hermes Dashboard login or Host header issues
+### Hermes Webapp login or Host header issues
 - Run **Actions → Lab Maintain & Upgrade → `sync-config`** so `HERMES_DASHBOARD_PUBLIC_URL` matches the current Tailscale MagicDNS FQDN and `HERMES_DASHBOARD_PASSWORD` is freshly hashed into `/mnt/data/hermes/.env` (without `HERMES_DASHBOARD_SESSION_TOKEN`, which would disable browser sign-in).
 - To verify the configured Basic Auth username over Tailscale SSH: `sudo grep HERMES_DASHBOARD_BASIC_AUTH_USERNAME /mnt/data/hermes/.env`.
 
 ### Tearing Down Compute While Keeping Data
-Running **Actions → Infra Destroy** requires typing `DESTROY-COMPUTE` and destroys only the VM and networking. `oci_core_volume.data` has `prevent_destroy = true` in HCL so your 75 GB persistent disk is never deleted accidentally. To permanently remove the 75 GB volume too, remove `prevent_destroy = true` in `infra/storage.tf` intentionally and delete it via OCI Console or OpenTofu.
+Running **Actions → Infra Destroy** requires typing `DESTROY-COMPUTE` and destroys only the VM and networking. `oci_core_volume.data` has `prevent_destroy = true` in HCL so your 75 GB persistent disk is never deleted accidentally. To permanently wipe the 75 GB volume too, terminate it in **OCI Console → Storage → Block Volumes** (and remove the stale resource from state / re-apply if starting fresh), or temporarily remove `prevent_destroy = true` in `infra/storage.tf`.

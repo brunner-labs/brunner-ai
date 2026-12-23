@@ -109,7 +109,7 @@ cp "${SCRIPT_DIR}/kit/FAQ.md" "${TARGET_DIR}/FAQ.md"
 
 # Bundle offline operator docs and starter n8n workflows onto the USB drive.
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-for doc in WELCOME-CARD.md USER-GUIDE.md OPERATOR-GUIDE.md EXPERIMENTS.md; do
+for doc in USER-GUIDE.md OPERATOR-GUIDE.md EXPERIMENTS.md; do
   if [[ -f "${REPO_ROOT}/docs/${doc}" ]]; then
     cp "${REPO_ROOT}/docs/${doc}" "${TARGET_DIR}/docs/${doc}"
   fi

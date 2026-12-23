@@ -202,7 +202,7 @@ Useful flags:
 - `--web` — open the PR creation form directly in your browser
 
 ### 6.5 Check CI Status, Review & Merge
-Every PR touching `infra/`, `app/`, or `local/` automatically runs **Infra Plan & Validate** (OpenTofu formatting/validation, shell syntax checks, and JSON validation):
+Every PR touching `infra/`, `app/`, `local/`, or `usb-kit/` automatically runs **Infra Plan & Validate** (OpenTofu formatting/validation, shell syntax checks, JSON validation, and cloud-init size check):
 
 ```bash
 # View PR status and live GitHub Actions check results

@@ -1,6 +1,6 @@
 # AI Lab Experiments & Prompt Playbook
 
-A non-technical menu of fun, practical experiments to try in your private AI Lab—organized by curiosity and everyday home projects. Everything below works right away on `openrouter/free` (zero credits needed), and you can switch to larger paid models anytime to compare!
+A non-technical menu of fun, practical experiments to try in your private AI Lab—organized by curiosity and everyday home projects. Text workflows default to `openrouter/free` (zero credits needed), Photo Identifier defaults to `openrouter/auto` (pennies per photo), and you can switch to other models anytime to compare!
 
 ---
 
@@ -9,10 +9,10 @@ A non-technical menu of fun, practical experiments to try in your private AI Lab
 Track your progress right on the Launchpad (`http://localhost`) or check these off as you explore:
 
 - [ ] **Level 1 — Teach Hermes About You:** Introduce yourself, share 3 hobbies or ongoing projects, and ask Hermes to remember them. Come back tomorrow and ask, *"What do you remember about my projects?"*
-- [ ] **Level 2 — Run the Model Arena:** Import `model-arena.json` in n8n and ask a tricky question or riddle to compare two different AI models side by side.
-- [ ] **Level 3 — Try a Fun Form Workflow:** Import `photo-identifier.json` (upload a photo from your garage, yard, or kitchen) or `three-persona-roundtable.json` (hear 3 contrasting viewpoints on one question).
+- [ ] **Level 2 — Run the Model Arena:** Open **AI Model Arena** right from your Launchpad (`http://localhost:5678/form/model-arena`) and ask a tricky question or riddle to compare two different AI models side by side.
+- [ ] **Level 3 — Try a Fun Form Workflow:** Open **Photo Identifier** (`/form/photo-id`, upload a photo from your garage, yard, or kitchen) or **3-Persona Roundtable** (`/form/roundtable`, hear 3 contrasting viewpoints on one question) and read the answer right on the page.
 - [ ] **Level 4 — Teach Hermes a Custom Skill:** Ask Hermes to create and save a brand-new skill tailored to one of your favorite hobbies—then test it in a brand-new chat!
-- [ ] **Level 5 — Automate While You Sleep:** Enable `morning-briefing.json` in n8n (with your own favorite RSS feeds) or connect Telegram so you can text your AI lab from your phone.
+- [ ] **Level 5 — Automate While You Sleep:** Open **Daily Morning Briefing** in n8n, swap in your favorite RSS feeds, and click **Publish** — or connect Telegram so you can text your AI lab from your phone.
 
 ---
 
@@ -41,7 +41,7 @@ Track your progress right on the Launchpad (`http://localhost`) or check these o
 
 ---
 
-## 3. Fun Experiments to Run in n8n (`starter-workflows/`)
+## 3. Fun Experiments to Run in n8n (Pre-Loaded!)
 
 | Workflow | Experiment to Try |
 | --- | --- |

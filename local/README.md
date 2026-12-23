@@ -37,7 +37,7 @@ Open your apps locally:
 ### Wire n8n to Hermes Agent & OpenRouter (Automated!)
 1. Optionally set `N8N_OWNER_EMAIL` and `N8N_OWNER_PASSWORD` in `local/.env` (or complete n8n's owner setup screen once at `http://localhost:5678`).
 2. Run `./seed-n8n.sh` — it automatically seeds the `Hermes Agent API`, `OpenRouter`, and `OpenRouter Account` credentials and imports all **7 pre-wired starter workflows** from `app/n8n-workflows/`.
-3. Open n8n (`http://localhost:5678`), pick any starter workflow (e.g., **Hermes Agent Starter** or **AI Model Arena**), and click **Test workflow**!
+3. Open n8n (`http://localhost:5678`), pick any starter workflow (e.g., **Hermes Agent Starter**) and click **Execute** — or open any of the 4 pre-published AI forms directly (`http://localhost:5678/form/model-arena`, `/form/roundtable`, `/form/photo-id`, `/form/summarizer`)!
 
 ---
 

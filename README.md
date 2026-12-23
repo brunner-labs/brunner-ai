@@ -34,7 +34,6 @@ flowchart LR
 - **[User Guide (What You Can Do)](docs/USER-GUIDE.md)** — Plain-English guide to everything you can do with Hermes Agent, OpenRouter, n8n, `/workspace`, and Telegram.
 - **[Architecture & Design Guide](docs/ARCHITECTURE.md)** — Deep-dive learning guide explaining what every component does and why it was built this way.
 - **[Gift Landing Page (QR Code Ready)](site/index.html)** — Mobile- and desktop-friendly overview page deployable via GitHub Pages for printing as a QR code on a gift card.
-- **[Printable 1-Page Welcome Card](docs/WELCOME-CARD.md)** — Gift-ready 1-page quick-start card with fill-in-the-blank URLs and 5 first-day experiments.
 - **[Lab Experiments & Prompt Playbook](docs/EXPERIMENTS.md)** — Non-technical menu of fun prompts, home/DIY experiments, and the 5-level AI Lab quest list.
 - **[Linux Dev Environment Guide](docs/DEV-ENVIRONMENT.md)** — Set up Google Antigravity and GitHub CLI (`gh`) over HTTPS on Linux to clone, branch, and open Pull Requests (MRs).
 - **[Setup Guide (OCI Cloud)](docs/SETUP.md)** — Initial OCI, S3 state bucket, Tailscale (GitHub org), OpenRouter, and GitHub Actions Secrets/Variables setup.
@@ -50,8 +49,8 @@ flowchart LR
 | `infra/` | OpenTofu OCI VCN, Always Free ARM VM, 75 GB persistent volume, encrypted S3 backend, and cloud-init template |
 | `app/docker-compose.yml` | ARM64 Docker Compose stack for `hermes-agent` (Gateway Webapp + API) and `n8n` |
 | `app/scripts/` | Idempotent boot mount/Tailscale bootstrap, config renderer, and maintenance CLI |
-| `app/n8n-workflows/` | Starter n8n workflow pre-wired to Hermes Agent's local OpenAI-compatible API |
-| `local/` | All-in-Docker local variant (`docker-compose.yml`, `init.sh`, `.env.example`, optional Tailscale sidecar) |
-| `usb-kit/` | Thumbdrive delivery kit (`unwrap.sh`, `prepare-usb.sh`, 2-container Tailscale + Caddy `localhost` bridge, and Day 2 local guide) |
+| `app/n8n-workflows/` | 7 pre-wired starter n8n workflows (auto-seeded on boot; 4 interactive forms pre-published with `Show Answer` screens) |
+| `local/` | All-in-Docker local variant (`docker-compose.yml`, `init.sh`, `seed-n8n.sh`, `.env.example`, optional Tailscale sidecar) |
+| `usb-kit/` | Thumbdrive delivery kit (`unwrap.sh`, `prepare-usb.sh`, 3-container zero-capability Tailscale + Caddy + nginx `localhost` bridge, `FAQ.md`, and Day 2 local guide) |
 | `site/` | Responsive mobile/desktop Gift Landing Page (`index.html`), publishable to GitHub Pages for a printed QR code |
 | `.github/workflows/` | `infra-plan.yml`, `infra-apply.yml`, `infra-destroy.yml`, `lab-maintain.yml`, and `deploy-pages.yml` |

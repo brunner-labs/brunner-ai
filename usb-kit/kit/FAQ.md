@@ -54,6 +54,11 @@ Stopping the bridge only pauses the connection on **this computer**. Your cloud 
    All 3 containers (`ai-lab-bridge-tailscale`, `ai-lab-bridge-caddy`, `ai-lab-bridge-n8n-rewrite`) should show **Up**.
 3. If port 80 was busy when you ran `unwrap.sh`, try `http://localhost:8080` instead.
 
+### How do I access Tailscale or OpenRouter directly (e.g., from my phone)?
+Everything on this computer works out of the box through the local bridge—no extra logins required. When you want direct access on other devices:
+- **Tailscale:** Once your GitHub account is added to the **brunner-labs** GitHub organization (`https://github.com/brunner-labs`), sign into Tailscale (`https://login.tailscale.com` or the Tailscale mobile app) using **Sign in with GitHub**.
+- **OpenRouter:** You will also be added to the **brunner-labs** OpenRouter organization using that same GitHub account—sign in at `https://openrouter.ai` with GitHub to browse models and check credits.
+
 ### Where are the guides and starter workflows saved?
 Everything from the USB drive was copied locally so you don't need the thumbdrive plugged in:
 - Guides: `~/ai-lab/docs/`

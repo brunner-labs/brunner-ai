@@ -67,21 +67,21 @@ Instead of paying \$20/month separately to OpenAI, Anthropic, and Google, your l
 
 Open **n8n** (`http://localhost:5678` via the USB bridge, or `https://<lab-address>:8443` via Tailscale) to run, customize, or build visual workflows by dragging and connecting blocks.
 
-### Ready-to-Use Starter Workflows Included
-You can import any of these from `~/ai-lab/starter-workflows/` (USB kit) or `app/n8n-workflows/` in GitHub:
+### Pre-Loaded Starter Workflows (Ready Out of the Box!)
+All 7 workflows are **automatically pre-loaded and pre-wired** into n8n — and the first 4 are **already published** as 1-click web forms right on your Launchpad (`http://localhost`) that display the AI's answer directly on the page after you hit Submit:
 
-1. **AI Model Arena (`model-arena.json`)**
-   - Opens a clean web form in your browser where you type one prompt and pick two OpenRouter models—n8n runs both in parallel and shows their answers side by side.
-2. **3-Persona Roundtable (`three-persona-roundtable.json`)**
+1. **AI Model Arena (`/form/model-arena`)**
+   - Opens a clean web form in your browser where you type one prompt and pick two OpenRouter models (`openrouter/free` vs. `openrouter/auto` by default)—n8n runs both in parallel and shows their answers side by side.
+2. **3-Persona Roundtable (`/form/roundtable`)**
    - Type one question and hear from **three contrasting advisors at once**: a *Plain-English Teacher*, a *Skeptical Engineer*, and a *Creative Brainstormer*. Great for big decisions and learning how system prompts work.
-3. **Photo Identifier (`photo-identifier.json`)**
-   - Upload a photo from your computer or phone (a mystery garage part, a backyard plant or bird, a handwritten recipe, a dashboard warning icon, or an error screen) and let a vision-capable AI identify it and suggest next steps.
-4. **Web Article Summarizer (`url-article-summarizer.json`)**
+3. **Photo Identifier (`/form/photo-id`)**
+   - Upload a photo from your computer or phone (a mystery garage part, a backyard plant or bird, a handwritten recipe, a dashboard warning icon, or an error screen) and let `openrouter/auto` vision identify it and suggest next steps.
+4. **Web Article Summarizer (`/form/summarizer`)**
    - Paste any public article URL (plus an optional focus question) and Hermes returns 5 crisp bullet points plus a bottom-line takeaway.
 5. **Daily Morning Briefing (`morning-briefing.json`)**
-   - Runs automatically on a schedule (e.g., 7:30 AM), pulls headlines from your favorite RSS feeds (news, hobbies, sports, tech), and asks Hermes to write a calm, clickbait-free morning digest you can send to Telegram or email.
+   - Click **Execute** in n8n to test anytime—or click **Publish** to run automatically on a schedule (e.g., 7:30 AM), pulling headlines from your favorite RSS feeds and asking Hermes to write a calm, clickbait-free morning digest.
 6. **OpenRouter Credit Watchdog (`openrouter-credit-watchdog.json`)**
-   - Checks your OpenRouter spend and remaining balance in one click—or daily on a schedule—with a built-in low-balance alert branch (`< $2.00`) so there are never any billing surprises.
+   - Click **Execute** in n8n anytime to check your OpenRouter spend and remaining balance—with a built-in low-balance alert branch (`< $2.00`) so there are never any billing surprises.
 7. **Hermes Starter (`hermes-agent-starter.json`)**
    - Minimal 3-node template showing how any n8n workflow can send a prompt to Hermes over the local private bridge (`http://hermes-agent:8642/v1/chat/completions`).
 
@@ -95,7 +95,7 @@ You can import any of these from `~/ai-lab/starter-workflows/` (USB kit) or `app
 
 ## 5. What You Can Do With Your **Launchpad & Maintenance Tools**
 
-- **One-Click Launchpad (USB Kit):** Bookmark `http://localhost` to see live green/red status dots for Hermes and n8n, 1-click Copy buttons for fun starter prompts, and a 5-Level AI Lab Quest tracker that saves your progress.
+- **One-Click Launchpad (USB Kit):** Bookmark `http://localhost` for live green/red status dots, your private sign-in card (with Show/Hide + Copy), 1-click links to all 4 live AI forms, starter prompts, a 5-Level Quest tracker, and a plain-English start/stop guide saved at `~/ai-lab/FAQ.md`.
 - **Safe Experimentation & Backups:** Run **GitHub Actions → Lab Maintain & Upgrade → `upgrade`** anytime to automatically create a backup snapshot of your memories, workflows, and `/workspace` before updating Hermes and n8n to the latest versions.
 - **Move Local Anytime:** Outgrow the free cloud server or want to experiment with 100% offline local hardware later? Because everything runs in Docker and backs up to `/mnt/data/backups/`, you can move your entire lab onto a home PC or Proxmox server using [local/README.md](../local/README.md) with the exact same `localhost` URLs.
 

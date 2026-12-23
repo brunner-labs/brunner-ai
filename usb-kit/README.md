@@ -17,10 +17,10 @@ Recipient's Browser (Host OS — zero VPN/DNS/firewall changes)
 ## 1. Builder Checklist (Before Wrapping the USB Drive)
 
 ### 1.1 Pre-Warm the Cloud Lab
-Confirm your OCI cloud lab is running and pre-wired so Day 1 "just works":
-- Complete n8n's initial account setup on the cloud server.
-- Import the starter workflows from `app/n8n-workflows/` and attach the Hermes & OpenRouter credentials inside n8n.
-- *(Optional)* Start a short chat or drop a custom welcome skill in Hermes.
+Confirm your OCI cloud lab is running cleanly so Day 1 "just works":
+- First boot (or **Actions → Lab Maintain & Upgrade → `sync-config`**) automatically creates the n8n owner account (`admin@ailab.local`), seeds the `Hermes Agent API`, `OpenRouter`, and `OpenRouter Account` credentials, imports all 7 starter workflows, and pre-publishes the 4 interactive AI forms (`/form/model-arena`, `/form/roundtable`, `/form/photo-id`, `/form/summarizer`).
+- Verify via **Actions → Lab Maintain & Upgrade → `status`** that both containers (`hermes-agent`, `n8n`), Tailscale Serve routes, and persistent `/mnt/data/tailscale` state are healthy.
+- *(Optional)* Start a short chat or drop a custom welcome note in Hermes.
 
 ### 1.2 Add `tag:operator` to Tailscale Access Controls
 In **Tailscale Admin Console → Access Controls**, add a least-privilege `tag:operator` tag so the USB bridge container can reach **only** `tag:ai-lab` (and nothing else on your tailnet):
@@ -66,7 +66,7 @@ Plug in a FAT32/exFAT USB thumbdrive and run the builder helper from the repo ro
 ./usb-kit/prepare-usb.sh /run/media/$USER/YOUR_USB_NAME
 ```
 
-The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, an optional custom holiday greeting, and an optional private **Lab Sign-In card** (`LAB_LOGIN_USER`, default `admin@ailab.local`, and hidden `LAB_LOGIN_PASS` — stamped only onto the USB's `127.0.0.1` Launchpad with Show/Copy buttons, never committed to git; press Enter to omit). It also copies `docs/WELCOME-CARD.md`, `docs/USER-GUIDE.md`, `docs/OPERATOR-GUIDE.md`, `docs/EXPERIMENTS.md`, and the starter workflows from `app/n8n-workflows/` onto the USB drive (which `unwrap.sh` copies into `~/ai-lab/` so they stay available after ejecting the thumbdrive).
+The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, an optional custom holiday greeting, and an optional private **Lab Sign-In card** (`LAB_LOGIN_USER`, default `admin@ailab.local`, and hidden `LAB_LOGIN_PASS` — stamped only onto the USB's `127.0.0.1` Launchpad with Show/Copy buttons, never committed to git; press Enter to omit). It also copies `FAQ.md` (start/stop reference), `docs/USER-GUIDE.md`, `docs/OPERATOR-GUIDE.md`, `docs/EXPERIMENTS.md`, and backup copies of the starter workflows from `app/n8n-workflows/` onto the USB drive (which `unwrap.sh` copies into `~/ai-lab/` so they stay available after ejecting the thumbdrive).
 
 ### 1.5 Optional: Publish the QR-Code Gift Landing Page (GitHub Pages)
 To print a QR code on the greeting card that opens a clean mobile & desktop explanation of the gift (`site/index.html`):
@@ -108,7 +108,8 @@ With `--keep`, Lima forwards the VM's ports to your Mac (`http://localhost:18080
 2. `unwrap.sh` will:
    - Install Docker via `zypper` on openSUSE (or `apt`/`dnf`/`pacman` on other distros) if not already installed—handling first-run permissions so **no reboot or re-login is needed**.
    - Copy the bridge kit off the USB into `~/ai-lab`.
-   - Start the `tailscale` + `caddy` containers (`restart: unless-stopped`), choosing `http://localhost` (or `http://localhost:8080` if port 80 is busy).
+   - Start the `tailscale` + `caddy` + `n8n-rewrite` (`nginx`) containers (`restart: unless-stopped`) on a private Docker bridge network, choosing `http://localhost` (or `http://localhost:8080` if port 80 is busy).
+   - Copy `~/ai-lab/FAQ.md` (plain-English start/stop commands) and offline guides to disk.
    - Scrub the one-time `TS_AUTHKEY` from `~/ai-lab/.env` as soon as the container's Tailscale state is saved.
    - Verify end-to-end connectivity to Hermes and open the Launchpad in the browser.
 3. Eject the thumbdrive—the bridge persists in `~/ai-lab` and reconnects automatically after reboots.
