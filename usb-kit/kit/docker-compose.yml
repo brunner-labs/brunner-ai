@@ -1,23 +1,20 @@
 name: ai-lab-bridge
 
 services:
-  # Isolated Tailscale sidecar: joins the tailnet strictly inside this container's
-  # network namespace (zero VPN/DNS/firewall changes on the host OS).
+  # Isolated userspace Tailscale sidecar: joins the tailnet strictly inside this
+  # container with zero elevated capabilities and no /dev/net/tun device
+  # (zero VPN/DNS/firewall changes on the host OS; works on rootless Docker/Podman/LXC too).
   tailscale:
     image: tailscale/tailscale:${TAILSCALE_IMAGE_TAG:-latest}
     container_name: ai-lab-bridge-tailscale
     restart: unless-stopped
     hostname: ${TS_BRIDGE_HOSTNAME:-ai-lab-bridge}
-    cap_add:
-      - NET_ADMIN
-    devices:
-      - /dev/net/tun:/dev/net/tun
     environment:
       TS_AUTHKEY: ${TS_AUTHKEY:-}
       TS_STATE_DIR: /var/lib/tailscale
-      TS_USERSPACE: "false"
-      TS_ACCEPT_DNS: "true"
-      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:---accept-dns=true}
+      TS_USERSPACE: "true"
+      TS_OUTBOUND_HTTP_PROXY_LISTEN: "127.0.0.1:1055"
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
     volumes:
       - ./state/tailscale:/var/lib/tailscale
     ports:
@@ -28,8 +25,9 @@ services:
       - "127.0.0.1:${HERMES_API_PORT:-8642}:8642"
 
   # Lightweight reverse proxy sharing the Tailscale container's network namespace.
-  # Serves the local launchpad on http://localhost and proxies Hermes & n8n over
-  # WireGuard using Tailscale MagicDNS (100.100.100.100).
+  # Serves the local launchpad on http://localhost and tunnels Hermes & n8n traffic
+  # through Tailscale's local userspace HTTP proxy (127.0.0.1:1055), which handles
+  # MagicDNS (*.ts.net) resolution, WireGuard transport, TLS, and WebSockets.
   caddy:
     image: caddy:${CADDY_IMAGE_TAG:-2-alpine}
     container_name: ai-lab-bridge-caddy
@@ -42,6 +40,9 @@ services:
       HERMES_WEB_PORT: ${HERMES_WEB_PORT:-9119}
       N8N_PORT: ${N8N_PORT:-5678}
       HERMES_API_PORT: ${HERMES_API_PORT:-8642}
+      HTTP_PROXY: http://127.0.0.1:1055
+      HTTPS_PROXY: http://127.0.0.1:1055
+      NO_PROXY: localhost,127.0.0.1
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./launchpad:/srv/launchpad:ro

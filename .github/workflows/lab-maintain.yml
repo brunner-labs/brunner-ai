@@ -11,6 +11,7 @@ on:
         options:
           - sync-config-and-upgrade
           - sync-config
+          - refresh-workflows
           - upgrade
           - backup
           - status
@@ -42,7 +43,7 @@ jobs:
           ping: ${{ secrets.TS_HOSTNAME || 'ai-lab' }}
 
       - name: Sync latest compose & maintenance scripts to VM
-        if: inputs.action == 'sync-config-and-upgrade' || inputs.action == 'sync-config' || inputs.action == 'upgrade'
+        if: inputs.action == 'sync-config-and-upgrade' || inputs.action == 'sync-config' || inputs.action == 'refresh-workflows' || inputs.action == 'upgrade'
         env:
           TS_HOST: ${{ secrets.TS_HOSTNAME || 'ai-lab' }}
         run: |
@@ -64,9 +65,13 @@ jobs:
           NEW_OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           NEW_OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'openrouter/free' }}
           NEW_N8N_ENCRYPTION_KEY: ${{ secrets.N8N_ENCRYPTION_KEY }}
+          NEW_N8N_OWNER_EMAIL: ${{ secrets.N8N_OWNER_EMAIL || secrets.HERMES_DASHBOARD_USERNAME || vars.HERMES_DASHBOARD_USERNAME || 'admin@ailab.local' }}
+          NEW_N8N_OWNER_PASSWORD: ${{ secrets.N8N_OWNER_PASSWORD || secrets.HERMES_DASHBOARD_PASSWORD }}
+          NEW_N8N_OWNER_FIRST_NAME: ${{ vars.N8N_OWNER_FIRST_NAME || 'Lab' }}
+          NEW_N8N_OWNER_LAST_NAME: ${{ vars.N8N_OWNER_LAST_NAME || 'Owner' }}
           NEW_HERMES_API_KEY: ${{ secrets.HERMES_API_KEY }}
-          NEW_HERMES_DASHBOARD_USERNAME: ${{ vars.HERMES_DASHBOARD_USERNAME || 'admin' }}
-          NEW_HERMES_DASHBOARD_PASSWORD: ${{ secrets.HERMES_DASHBOARD_PASSWORD }}
+          NEW_HERMES_DASHBOARD_USERNAME: ${{ secrets.HERMES_DASHBOARD_USERNAME || secrets.N8N_OWNER_EMAIL || vars.HERMES_DASHBOARD_USERNAME || 'admin@ailab.local' }}
+          NEW_HERMES_DASHBOARD_PASSWORD: ${{ secrets.HERMES_DASHBOARD_PASSWORD || secrets.N8N_OWNER_PASSWORD }}
           NEW_TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           NEW_TELEGRAM_ALLOWED_USERS: ${{ secrets.TELEGRAM_ALLOWED_USERS }}
           NEW_HERMES_IMAGE_TAG: ${{ vars.HERMES_IMAGE_TAG || 'latest' }}
@@ -84,6 +89,10 @@ jobs:
               "NEW_OPENROUTER_API_KEY",
               "NEW_OPENROUTER_MODEL",
               "NEW_N8N_ENCRYPTION_KEY",
+              "NEW_N8N_OWNER_EMAIL",
+              "NEW_N8N_OWNER_PASSWORD",
+              "NEW_N8N_OWNER_FIRST_NAME",
+              "NEW_N8N_OWNER_LAST_NAME",
               "NEW_HERMES_API_KEY",
               "NEW_HERMES_DASHBOARD_USERNAME",
               "NEW_HERMES_DASHBOARD_PASSWORD",
@@ -112,6 +121,10 @@ jobs:
             sync-config)
               ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@${TS_HOST}" \
                 "sudo /usr/local/bin/ai-lab-maintain.sh status --redact"
+              ;;
+            refresh-workflows)
+              ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@${TS_HOST}" \
+                "sudo /usr/local/bin/ai-lab-maintain.sh seed-n8n --force-workflows"
               ;;
             backup)
               ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@${TS_HOST}" \

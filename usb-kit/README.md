@@ -66,7 +66,7 @@ Plug in a FAT32/exFAT USB thumbdrive and run the builder helper from the repo ro
 ./usb-kit/prepare-usb.sh /run/media/$USER/YOUR_USB_NAME
 ```
 
-The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, and an optional custom holiday greeting (saved only to the USB drive, never committed to git), and also copies `docs/WELCOME-CARD.md`, `docs/USER-GUIDE.md`, `docs/OPERATOR-GUIDE.md`, `docs/EXPERIMENTS.md`, and the starter workflows from `app/n8n-workflows/` onto the USB drive (which `unwrap.sh` copies into `~/ai-lab/` so they stay available after ejecting the thumbdrive).
+The script prompts for your cloud lab's MagicDNS FQDN (`<hostname>.<tailnet>.ts.net`), the single-use auth key, an optional custom holiday greeting, and an optional private **Lab Sign-In card** (`LAB_LOGIN_USER`, default `admin@ailab.local`, and hidden `LAB_LOGIN_PASS` — stamped only onto the USB's `127.0.0.1` Launchpad with Show/Copy buttons, never committed to git; press Enter to omit). It also copies `docs/WELCOME-CARD.md`, `docs/USER-GUIDE.md`, `docs/OPERATOR-GUIDE.md`, `docs/EXPERIMENTS.md`, and the starter workflows from `app/n8n-workflows/` onto the USB drive (which `unwrap.sh` copies into `~/ai-lab/` so they stay available after ejecting the thumbdrive).
 
 ### 1.5 Optional: Publish the QR-Code Gift Landing Page (GitHub Pages)
 To print a QR code on the greeting card that opens a clean mobile & desktop explanation of the gift (`site/index.html`):
@@ -81,12 +81,13 @@ To print a QR code on the greeting card that opens a clean mobile & desktop expl
 If you have [Lima](https://lima-vm.io/) (`limactl`, e.g. from Colima) installed on macOS, you can validate the entire `zypper` → Docker → Tailscale → Caddy → Launchpad flow in a disposable openSUSE Leap or Tumbleweed VM with a simulated read-only USB mount:
 
 ```bash
-# Offline smoke test (no Tailscale key needed; verifies zypper, Docker, TUN, Caddyfile & Launchpad):
+# Offline smoke test (no Tailscale key needed; verifies zypper, Docker, userspace Tailscale, Caddyfile & Launchpad):
 ./usb-kit/qa-suse-vm.sh
 ./usb-kit/qa-suse-vm.sh --distro tumbleweed
 
 # Full live E2E test against your cloud lab (use an EPHEMERAL tag:operator key so it auto-cleans up!):
-TS_FQDN="ai-lab.tail12345.ts.net" TS_AUTHKEY="tskey-auth-ephemeral..." \
+# Optionally pass LAB_LOGIN_PASS (and LAB_LOGIN_USER, default admin@ailab.local) to preview the private Launchpad sign-in card.
+TS_FQDN="ai-lab.tail12345.ts.net" TS_AUTHKEY="tskey-auth-ephemeral..." LAB_LOGIN_PASS="YourLabPassword1" \
   ./usb-kit/qa-suse-vm.sh --live --keep
 
 # Clean up any kept QA VM when done:

@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000006",
   "name": "3-Persona Roundtable (Same Question, 3 Perspectives)",
   "nodes": [
     {
@@ -21,9 +22,12 @@
           ]
         },
         "responseMode": "lastNode",
-        "options": {}
+        "options": {
+          "path": "roundtable"
+        }
       },
       "id": "rt-form-1",
+      "webhookId": "roundtable",
       "name": "Roundtable Form",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -37,14 +41,20 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": {{ JSON.stringify($json['OpenRouter Model'] || 'openrouter/free') }},\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are a warm, plain-English teacher. Answer concisely in 1 short paragraph and 3 simple bullet points using everyday analogies.\" },\n    { \"role\": \"user\", \"content\": {{ JSON.stringify($json.Question) }} }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: String($json['OpenRouter Model'] || 'openrouter/free').trim(), messages: [{ role: 'system', content: 'You are a warm, plain-English teacher. Answer concisely in 1 short paragraph and 3 simple bullet points using everyday analogies.' }, { role: 'user', content: String($json.Question || 'Should I add a battery backup to my home workshop?') }] }) }}",
         "options": { "timeout": 120000 }
       },
       "id": "rt-teacher-1",
       "name": "Plain-English Teacher",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 180]
+      "position": [480, 180],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -54,14 +64,20 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": {{ JSON.stringify($json['OpenRouter Model'] || 'openrouter/free') }},\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are a pragmatic, skeptical engineer. Briefly point out hidden tradeoffs, maintenance gotchas, and cost traps in 3 sharp bullets.\" },\n    { \"role\": \"user\", \"content\": {{ JSON.stringify($json.Question) }} }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: String($json['OpenRouter Model'] || 'openrouter/free').trim(), messages: [{ role: 'system', content: 'You are a pragmatic, skeptical engineer. Briefly point out hidden tradeoffs, maintenance gotchas, and cost traps in 3 sharp bullets.' }, { role: 'user', content: String($json.Question || 'Should I add a battery backup to my home workshop?') }] }) }}",
         "options": { "timeout": 120000 }
       },
       "id": "rt-engineer-1",
       "name": "Skeptical Engineer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 340]
+      "position": [480, 340],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -71,14 +87,20 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": {{ JSON.stringify($json['OpenRouter Model'] || 'openrouter/free') }},\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are an inventive brainstormer. Offer 3 creative, unconventional ideas or fun weekend experiments related to the user's question.\" },\n    { \"role\": \"user\", \"content\": {{ JSON.stringify($json.Question) }} }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: String($json['OpenRouter Model'] || 'openrouter/free').trim(), messages: [{ role: 'system', content: 'You are an inventive brainstormer. Offer 3 creative, unconventional ideas or fun weekend experiments related to the user\\'s question.' }, { role: 'user', content: String($json.Question || 'Should I add a battery backup to my home workshop?') }] }) }}",
         "options": { "timeout": 120000 }
       },
       "id": "rt-creative-1",
       "name": "Creative Brainstormer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 500]
+      "position": [480, 500],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -93,7 +115,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const q = $('Roundtable Form').first().json.Question;\nconst pick = (name) => $(name).first().json.choices?.[0]?.message?.content || 'No reply';\nreturn [{\n  json: {\n    question: q,\n    plain_english_teacher: pick('Plain-English Teacher'),\n    skeptical_engineer: pick('Skeptical Engineer'),\n    creative_brainstormer: pick('Creative Brainstormer')\n  }\n}];"
+        "jsCode": "const q = $('Roundtable Form').first().json.Question || 'Should I add a battery backup to my home workshop?';\nconst pick = (name) => $(name).first().json.choices?.[0]?.message?.content || 'No reply';\nreturn [{\n  json: {\n    question: q,\n    plain_english_teacher: pick('Plain-English Teacher'),\n    skeptical_engineer: pick('Skeptical Engineer'),\n    creative_brainstormer: pick('Creative Brainstormer')\n  }\n}];"
       },
       "id": "rt-format-1",
       "name": "Format Roundtable",
@@ -103,7 +125,7 @@
     },
     {
       "parameters": {
-        "content": "## 3-Persona Roundtable Setup\n\n1. Attach your `OpenRouter` Header Auth credential (`Authorization: Bearer YOUR_OPENROUTER_API_KEY`) to all 3 persona nodes.\n2. Defaults to `openrouter/free` (zero credits needed!).\n3. Click **Test workflow** to see how system prompts completely reshape the same model's answer!",
+        "content": "## 3-Persona Roundtable\n\nAll 3 persona nodes are pre-wired to your `OpenRouter` credential (defaults to `openrouter/free`).\n\n- **Submit your own question:** Make sure this workflow is **Published**, then open `http://localhost:5678/form/roundtable` (or `https://<your-lab>.ts.net:8443/form/roundtable`) in a new browser tab!\n- **Quick demo:** Click **Execute** at the bottom to test with a built-in sample question.",
         "height": 180,
         "width": 460
       },

@@ -169,6 +169,97 @@
       font-size: 1.08rem;
       color: var(--gold);
     }
+    .cred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+    }
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .cred-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .cred-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .cred-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .cred-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .ghost-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .ghost-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .form-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .form-tile:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--blue);
+    }
+    .form-tile strong {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .form-tile span {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .form-tile .url-pill {
+      margin-top: auto;
+      padding: 0.2rem 0.48rem;
+      font-size: 0.74rem;
+    }
     .prompt-list {
       list-style: none;
       margin: 0;
@@ -334,6 +425,63 @@
       </div>
     </section>
 
+    <section id="login-panel" class="panel" style="display: none;">
+      <h3>Your Lab Sign-In (Works for Both Hermes &amp; n8n)</h3>
+      <div class="cred-grid">
+        <div class="cred-row">
+          <div class="cred-meta">
+            <span class="cred-label">Username / Email</span>
+            <span id="lab-user-val" class="cred-value">__LAB_LOGIN_USER__</span>
+          </div>
+          <div class="cred-actions">
+            <button id="copy-user-btn" class="copy-btn" type="button" data-copy="__LAB_LOGIN_USER__">Copy</button>
+          </div>
+        </div>
+        <div class="cred-row">
+          <div class="cred-meta">
+            <span class="cred-label">Password</span>
+            <span id="lab-pass-val" class="cred-value" data-secret="__LAB_LOGIN_PASS__">••••••••••••</span>
+          </div>
+          <div class="cred-actions">
+            <button id="toggle-pass-btn" class="ghost-btn" type="button" aria-label="Show password">Show</button>
+            <button id="copy-pass-btn" class="copy-btn" type="button" data-copy="__LAB_LOGIN_PASS__">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        Stored strictly on this computer (<code>127.0.0.1</code> only)—never published online.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>1-Click AI Forms (Powered by Your n8n Workflows)</h3>
+      <div class="form-grid">
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/model-arena" target="_blank" rel="noopener">
+          <strong>⚔️ AI Model Arena</strong>
+          <span>Ask one prompt and compare two OpenRouter models side by side.</span>
+          <span class="url-pill">/form/model-arena</span>
+        </a>
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/roundtable" target="_blank" rel="noopener">
+          <strong>🎭 3-Persona Roundtable</strong>
+          <span>Get Teacher, Skeptical Engineer, and Creative Brainstormer takes at once.</span>
+          <span class="url-pill">/form/roundtable</span>
+        </a>
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/photo-id" target="_blank" rel="noopener">
+          <strong>📷 Photo Identifier</strong>
+          <span>Upload a photo of any tool, plant, part, or label for instant ID + tips.</span>
+          <span class="url-pill">/form/photo-id</span>
+        </a>
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/summarizer" target="_blank" rel="noopener">
+          <strong>📰 Article Summarizer</strong>
+          <span>Paste any web article URL and let Hermes boil it down into 5 bullets.</span>
+          <span class="url-pill">/form/summarizer</span>
+        </a>
+      </div>
+      <div class="note">
+        <strong>First time opening a form?</strong> Make sure that workflow is switched to <strong>Published</strong> in <a href="http://localhost:__N8N_PORT__" target="_blank" rel="noopener" style="color: var(--blue);">n8n</a> (top-right toggle) so its live form link is active.
+      </div>
+    </section>
+
     <section class="panel">
       <h3>Fun First Prompts to Try in Hermes (1-Click Copy)</h3>
       <ul class="prompt-list">
@@ -442,6 +590,23 @@
 
       document.getElementById("refresh-btn").addEventListener("click", checkAll);
       checkAll();
+
+      // Private local sign-in card (shown only when stamped with a password by prepare-usb.sh)
+      const loginPanel = document.getElementById("login-panel");
+      const passEl = document.getElementById("lab-pass-val");
+      const togglePassBtn = document.getElementById("toggle-pass-btn");
+      const secretVal = (passEl && passEl.getAttribute("data-secret")) || "";
+      const unrenderedPlaceholder = "__" + "LAB_LOGIN_PASS" + "__";
+      if (secretVal && secretVal !== unrenderedPlaceholder) {
+        loginPanel.style.display = "block";
+        let revealed = false;
+        togglePassBtn.addEventListener("click", () => {
+          revealed = !revealed;
+          passEl.textContent = revealed ? secretVal : "••••••••••••";
+          togglePassBtn.textContent = revealed ? "Hide" : "Show";
+          togglePassBtn.setAttribute("aria-label", revealed ? "Hide password" : "Show password");
+        });
+      }
 
       // 1-click Copy Prompt buttons
       document.querySelectorAll(".copy-btn").forEach((btn) => {

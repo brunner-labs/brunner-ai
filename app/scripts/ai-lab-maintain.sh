@@ -9,6 +9,7 @@ set -euo pipefail
 #   sudo ai-lab-maintain.sh backup
 #   sudo ai-lab-maintain.sh upgrade
 #   sudo ai-lab-maintain.sh sync-config
+#   sudo ai-lab-maintain.sh seed-n8n [--force-workflows]
 #   sudo ai-lab-maintain.sh repair-serve
 #   sudo ai-lab-maintain.sh show-urls
 
@@ -101,7 +102,156 @@ cmd_sync_config() {
   cmd_repair_serve
   echo "[sync-config] Recreating containers with updated configuration..."
   dc up -d --remove-orphans
+  cmd_seed_n8n || echo "[sync-config] Warning: n8n auto-seeding did not complete (non-fatal)."
   echo "[sync-config] Configuration synced."
+}
+
+read_env_key() {
+  local file="$1"
+  local key="$2"
+  if [[ -f "${file}" ]]; then
+    awk -v k="${key}" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "${file}"
+  fi
+}
+
+cmd_seed_n8n() {
+  local force_workflows="${1:-}"
+  local n8n_url="http://127.0.0.1:5678"
+  local marker="${MOUNT_POINT}/n8n/.starter-workflows-seeded"
+
+  echo "[seed-n8n] Waiting for n8n readiness (DB migrations & REST API)..."
+  local ready=false
+  for _ in $(seq 1 45); do
+    if curl -fsS --max-time 3 -H "X-Forwarded-For: 127.0.0.1" "${n8n_url}/healthz/readiness" >/dev/null 2>&1; then
+      ready=true
+      break
+    fi
+    sleep 2
+  done
+
+  if [[ "${ready}" != "true" ]]; then
+    echo "[seed-n8n] n8n did not respond on ${n8n_url}/healthz/readiness within 90s; skipping seeding for now."
+    return 0
+  fi
+
+  local show_setup="unknown"
+  local settings_body=""
+  for _ in $(seq 1 15); do
+    settings_body="$(curl -fsS --max-time 5 -H "X-Forwarded-For: 127.0.0.1" "${n8n_url}/rest/settings" 2>/dev/null || true)"
+    if [[ -n "${settings_body}" ]]; then
+      show_setup="$(printf '%s' "${settings_body}" | jq -r '
+        (.data.userManagement // .userManagement // {}) as $um |
+        if ($um.showSetupOnFirstLoad == true or $um.isInstanceOwnerSetUp == false) then "true"
+        elif ($um.showSetupOnFirstLoad == false or $um.isInstanceOwnerSetUp == true) then "false"
+        else "unknown" end
+      ' 2>/dev/null || echo "unknown")"
+      if [[ "${show_setup}" == "true" || "${show_setup}" == "false" ]]; then
+        break
+      fi
+    fi
+    sleep 2
+  done
+  echo "[seed-n8n] Owner setup needed: ${show_setup}"
+
+  if [[ "${show_setup}" == "true" ]]; then
+    local owner_email="${NEW_N8N_OWNER_EMAIL:-${N8N_OWNER_EMAIL:-admin@ailab.local}}"
+    local owner_password="${NEW_N8N_OWNER_PASSWORD:-${N8N_OWNER_PASSWORD:-${NEW_HERMES_DASHBOARD_PASSWORD:-}}}"
+    local owner_first="${NEW_N8N_OWNER_FIRST_NAME:-${N8N_OWNER_FIRST_NAME:-Lab}}"
+    local owner_last="${NEW_N8N_OWNER_LAST_NAME:-${N8N_OWNER_LAST_NAME:-Owner}}"
+
+    if [[ -n "${owner_email}" && -n "${owner_password}" ]]; then
+      echo "[seed-n8n] Creating initial n8n owner account..."
+      local payload http_code resp_file
+      resp_file="$(mktemp)"
+      payload="$(jq -n \
+        --arg email "${owner_email}" \
+        --arg password "${owner_password}" \
+        --arg firstName "${owner_first}" \
+        --arg lastName "${owner_last}" \
+        '{email: $email, password: $password, firstName: $firstName, lastName: $lastName}')"
+      http_code="$(curl -sS -o "${resp_file}" -w '%{http_code}' --max-time 15 \
+        -X POST "${n8n_url}/rest/owner/setup" \
+        -H "Content-Type: application/json" \
+        -H "X-Forwarded-For: 127.0.0.1" \
+        -d "${payload}" || echo "000")"
+      if [[ "${http_code}" == "200" || "${http_code}" == "201" ]]; then
+        echo "[seed-n8n] Created n8n owner account cleanly."
+        sleep 2
+        show_setup="$(curl -fsS --max-time 5 -H "X-Forwarded-For: 127.0.0.1" "${n8n_url}/rest/settings" 2>/dev/null \
+          | jq -r '(.data.userManagement // .userManagement // {}) as $um | if ($um.showSetupOnFirstLoad == false or $um.isInstanceOwnerSetUp == true) then "false" else "true" end' 2>/dev/null || echo "false")"
+      else
+        echo "[seed-n8n] Warning: /rest/owner/setup returned HTTP ${http_code}: $(cat "${resp_file}")"
+        echo "[seed-n8n] (n8n passwords require 8+ chars with at least 1 uppercase letter and 1 number.)"
+      fi
+      rm -f "${resp_file}"
+    else
+      echo "[seed-n8n] n8n owner setup not yet completed (set N8N_OWNER_EMAIL & N8N_OWNER_PASSWORD secrets or finish the browser setup screen, then run 'sync-config' to auto-seed credentials & starter workflows)."
+      return 0
+    fi
+  fi
+
+  if [[ "${show_setup}" != "false" ]]; then
+    echo "[seed-n8n] Skipping credential/workflow import (owner setup status=${show_setup})."
+    return 0
+  fi
+
+  local hermes_key openrouter_key
+  hermes_key="$(read_env_key "${ENV_FILE}" HERMES_API_KEY)"
+  openrouter_key="$(read_env_key "${ENV_FILE}" OPENROUTER_API_KEY)"
+
+  if [[ -n "${hermes_key}" || -n "${openrouter_key}" ]]; then
+    echo "[seed-n8n] Syncing Hermes & OpenRouter credentials into n8n..."
+    HERMES_KEY_IN="${hermes_key}" OPENROUTER_KEY_IN="${openrouter_key}" python3 - <<'PY' \
+      | docker exec -i -u node n8n sh -c '
+          set -eu
+          dir="$(mktemp -d /tmp/n8n-seed.XXXXXX)"
+          trap '\''rm -rf "$dir"'\'' EXIT
+          chmod 700 "$dir"
+          cat > "$dir/creds.json"
+          chmod 600 "$dir/creds.json"
+          n8n import:credentials --input="$dir/creds.json"
+        '
+import json, os
+
+creds = []
+hermes_key = os.environ.get("HERMES_KEY_IN", "").strip()
+or_key = os.environ.get("OPENROUTER_KEY_IN", "").strip()
+
+if hermes_key:
+    creds.append({
+        "id": "ailabcredhermes1",
+        "name": "Hermes Agent API",
+        "type": "httpHeaderAuth",
+        "data": {"name": "Authorization", "value": f"Bearer {hermes_key}"},
+    })
+if or_key:
+    creds.append({
+        "id": "ailabcredorhdr01",
+        "name": "OpenRouter",
+        "type": "httpHeaderAuth",
+        "data": {"name": "Authorization", "value": f"Bearer {or_key}"},
+    })
+    creds.append({
+        "id": "ailabcredorapi01",
+        "name": "OpenRouter Account",
+        "type": "openRouterApi",
+        "data": {"apiKey": or_key},
+    })
+
+print(json.dumps(creds))
+PY
+    echo "[seed-n8n] Credentials synced cleanly."
+  fi
+
+  if [[ ! -f "${marker}" || "${force_workflows}" == "--force-workflows" ]]; then
+    echo "[seed-n8n] Importing pre-wired starter workflows into n8n..."
+    docker exec -u node n8n n8n import:workflow --separate --input=/templates
+    touch "${marker}"
+    chown 1000:1000 "${marker}" || true
+    echo "[seed-n8n] Starter workflows imported and ready to run."
+  else
+    echo "[seed-n8n] Starter workflows already seeded (preserving user edits)."
+  fi
 }
 
 cmd_upgrade() {
@@ -142,6 +292,9 @@ case "${1:-}" in
   sync-config)
     cmd_sync_config
     ;;
+  seed-n8n)
+    cmd_seed_n8n "${2:-}"
+    ;;
   upgrade)
     cmd_upgrade
     ;;
@@ -152,7 +305,7 @@ case "${1:-}" in
     cmd_show_urls
     ;;
   *)
-    echo "Usage: $0 {status [--redact]|backup|sync-config|upgrade|repair-serve|show-urls}" >&2
+    echo "Usage: $0 {status [--redact]|backup|sync-config|seed-n8n [--force-workflows]|upgrade|repair-serve|show-urls}" >&2
     exit 1
     ;;
 esac

@@ -167,10 +167,10 @@ Always-on OCI ARM VM accessed privately over Tailscale. Best when you want zero 
 
 ### 6.2 USB Gift Bridge (`usb-kit/`)
 Installing a system-wide VPN onto someone else's Linux desktop (especially openSUSE with Firewalld/NetworkManager/wicked) can disrupt corporate VPNs, DNS, or firewall rules. `usb-kit/` solves this cleanly:
-- **2-container isolated bridge:** `tailscale` (with `/dev/net/tun` inside the container only) + `caddy` sharing its network namespace (`network_mode: service:tailscale`). Zero host VPN, DNS, or firewall changes—Docker is the single prerequisite.
+- **2-container isolated bridge:** `tailscale` (in zero-capability userspace mode via `TS_USERSPACE=true` + `TS_OUTBOUND_HTTP_PROXY_LISTEN=127.0.0.1:1055`, needing neither `NET_ADMIN` nor `/dev/net/tun`) + `caddy` sharing its network namespace (`network_mode: service:tailscale`). Zero host VPN, DNS, or firewall changes—Docker is the single prerequisite.
 - **Least-privilege `tag:operator` key:** The USB holds a single-use, pre-authorized key scoped *only* to reach `tag:ai-lab` (never your other tailnet devices or `TS_OAUTH_SECRET`), and `unwrap.sh` scrubs it from `~/ai-lab/.env` as soon as the container enrolls.
 - **Caddy reverse proxy (`usb-kit/kit/Caddyfile`):**
-  - Resolves the cloud server's MagicDNS name through Tailscale's internal DNS (`resolvers 100.100.100.100`).
+  - Routes upstream `https://<TS_FQDN>` requests through Tailscale's loopback outbound HTTP proxy (`HTTPS_PROXY=http://127.0.0.1:1055`), which handles MagicDNS (`*.ts.net`), WireGuard transport, TLS, and WebSockets in userspace.
   - Strips the `Secure` attribute from `Set-Cookie` headers (`header_down Set-Cookie "(?i);[[:space:]]*Secure" ""`) so n8n and Hermes cookies work smoothly over `http://localhost:5678` and `http://localhost:9119`.
   - Exposes same-origin `/health/hermes` and `/health/n8n` (`/healthz`) routes on `:80` so the Launchpad displays live Online/Offline dots with zero browser CORS errors.
 - **Disposable openSUSE QA (`usb-kit/qa-suse-vm.sh`):** Uses Lima on macOS to test `zypper` → Docker → Tailscale → Caddy → Launchpad on a fresh openSUSE Leap or Tumbleweed VM before handing off the thumbdrive.

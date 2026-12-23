@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000005",
   "name": "Photo Identifier (What Is This?)",
   "nodes": [
     {
@@ -27,9 +28,12 @@
           ]
         },
         "responseMode": "lastNode",
-        "options": {}
+        "options": {
+          "path": "photo-id"
+        }
       },
       "id": "photo-form-1",
+      "webhookId": "photo-id",
       "name": "Upload Photo Form",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -60,7 +64,13 @@
       "name": "Analyze Photo via OpenRouter",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 320]
+      "position": [680, 320],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -74,7 +84,7 @@
     },
     {
       "parameters": {
-        "content": "## Photo Identifier Setup\n\n1. Attach your `OpenRouter` Header Auth credential (`Authorization: Bearer YOUR_OPENROUTER_API_KEY`) on **Analyze Photo via OpenRouter**.\n2. Uses `google/gemini-2.5-flash` by default (fast, inexpensive vision model—or try `openrouter/free` / any vision slug on OpenRouter).\n3. Click **Test workflow** (or activate it) and drop in a photo!",
+        "content": "## Photo Identifier\n\n1. **Analyze Photo via OpenRouter** is pre-wired to your `OpenRouter` credential (uses `google/gemini-2.5-flash` by default).\n2. Make sure this workflow is **Published**, then open `http://localhost:5678/form/photo-id` (or `https://<your-lab>.ts.net:8443/form/photo-id`) in a browser tab to upload a photo and submit!",
         "height": 200,
         "width": 460
       },

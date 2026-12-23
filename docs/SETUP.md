@@ -140,7 +140,9 @@ Store all of the following as **Secrets** (not Variables) so GitHub automaticall
 | `N8N_ENCRYPTION_KEY` | Yes | 32-char secret for n8n credential encryption |
 | `HERMES_API_KEY` | Yes | 32-char Bearer token for Hermes OpenAI-compatible API |
 | `OPENROUTER_API_KEY` | Optional* | OpenRouter API key (`sk-or-...`) — add anytime and run `sync-config` |
-| `HERMES_DASHBOARD_PASSWORD` | Recommended | Browser sign-in password for Hermes Web UI (auto-hashed with scrypt on the VM; username defaults to `admin`) |
+| `HERMES_DASHBOARD_PASSWORD` | Recommended | Browser sign-in password for Hermes Web UI (also used for automated n8n owner setup if `N8N_OWNER_PASSWORD` isn't set; use 8+ chars with 1+ uppercase & 1+ number; username defaults to `admin@ailab.local`) |
+| `N8N_OWNER_EMAIL` | Optional | Override the default `admin@ailab.local` login email for automated first-boot n8n owner setup (and shared Hermes fallback) |
+| `N8N_OWNER_PASSWORD` | Optional | Override `HERMES_DASHBOARD_PASSWORD` if you want a separate n8n owner password (requires 8+ chars, 1+ uppercase letter, 1+ number) |
 | `TELEGRAM_BOT_TOKEN` | Optional | Bot token from `@BotFather` to message Hermes from Telegram (outbound polling; no public ports) |
 | `TELEGRAM_ALLOWED_USERS` | Optional | Comma-separated numeric Telegram user IDs (from `@userinfobot`) allowed to message the bot |
 | `OCI_BUDGET_ALERT_EMAIL` | Recommended | Email address(es) (comma-separated) for OCI \$1 actual & forecast monthly spend alerts |
@@ -153,7 +155,9 @@ Non-identifying knobs that the operator can adjust anytime:
 | Variable Name | Default | Description |
 | --- | --- | --- |
 | `OPENROUTER_MODEL` | `openrouter/free` | Default OpenRouter model slug for Hermes Agent (free tool-calling router; switch to any paid model anytime) |
-| `HERMES_DASHBOARD_USERNAME` | `admin` | Browser sign-in username for the Hermes Web UI |
+| `HERMES_DASHBOARD_USERNAME` | `admin@ailab.local` | Shared browser sign-in username for Hermes Web UI and n8n (override via Secret if using a real email) |
+| `N8N_OWNER_FIRST_NAME` | `Lab` | First name for optional automated n8n owner setup |
+| `N8N_OWNER_LAST_NAME` | `Owner` | Last name for optional automated n8n owner setup |
 | `LAB_TIMEZONE` | `UTC` | IANA timezone for n8n schedules (e.g., `America/Chicago`) |
 | `AVAILABILITY_DOMAIN_INDEX` | `0` | OCI Availability Domain index (`0`, `1`, or `2` if an AD is out of A1 capacity) |
 | `HERMES_IMAGE_TAG` | `latest` | Docker image tag for `nousresearch/hermes-agent` |
@@ -173,16 +177,12 @@ Non-identifying knobs that the operator can adjust anytime:
 
 ---
 
-## 8. First-Time App Wiring (Hermes ↔ n8n)
+## 8. First-Time App Wiring (Automated!)
 
 1. From any device connected to your Tailscale tailnet, open:
    - **Hermes Web UI:** `https://<your-ts-hostname>.<your-tailnet>.ts.net`
    - **n8n:** `https://<your-ts-hostname>.<your-tailnet>.ts.net:8443`
-2. Complete n8n's initial owner account creation screen (stored persistently on `/mnt/data/n8n`).
-3. In n8n, import the pre-built starter workflow from `app/n8n-workflows/hermes-agent-starter.json`:
-   - Click **Workflows → Add workflow → ⋮ → Import from File** (or copy/paste the JSON).
-   - Open the **Ask Hermes Agent** node → create a **Header Auth** credential:
-     - **Name:** `Authorization`
-     - **Value:** `Bearer <your HERMES_API_KEY>`
-   - Click **Test workflow** to confirm n8n talks to Hermes over the private Docker bridge (`http://hermes-agent:8642/v1/chat/completions`) and Hermes responds via OpenRouter.
-4. *(Optional)* In n8n, you can also add a direct **OpenRouter** credential using **OpenAI API** credentials with Base URL `https://openrouter.ai/api/v1` and your `OPENROUTER_API_KEY` if you want n8n AI Agent nodes to call OpenRouter directly alongside Hermes.
+2. **Automatic n8n setup & seeding:**
+   - If you configured `N8N_OWNER_EMAIL` and `N8N_OWNER_PASSWORD`, first boot (or **Actions → Lab Maintain & Upgrade → `sync-config`**) automatically creates your n8n owner account, seeds your **`Hermes Agent API`**, **`OpenRouter`**, and **`OpenRouter Account`** credentials, and imports all **7 pre-wired starter workflows** ready to click **Test workflow**.
+   - If you left `N8N_OWNER_EMAIL` / `N8N_OWNER_PASSWORD` blank, simply finish n8n's browser owner-setup screen once, then run **Actions → Lab Maintain & Upgrade → `sync-config`** to auto-seed all credentials and starter workflows.
+   - Rotating `OPENROUTER_API_KEY` or `HERMES_API_KEY` later and running `sync-config` automatically updates both Hermes and n8n credentials in place (without overwriting edited workflows).

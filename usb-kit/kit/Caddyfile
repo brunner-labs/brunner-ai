@@ -5,14 +5,14 @@
 
 # Local Launchpad (http://localhost or http://localhost:<LAUNCHPAD_PORT>)
 # Includes same-origin /health/* probes so Launchpad status dots work with zero CORS issues.
+# All upstream https://{$TS_FQDN} requests automatically route through Tailscale's
+# userspace outbound HTTP proxy (HTTPS_PROXY=http://127.0.0.1:1055), which handles
+# MagicDNS resolution and WireGuard tunneling without needing /dev/net/tun or NET_ADMIN.
 :80 {
 	handle /health/hermes {
 		rewrite * /
 		reverse_proxy https://{$TS_FQDN} {
 			header_up Host {$TS_FQDN}
-			transport http {
-				resolvers 100.100.100.100
-			}
 		}
 	}
 
@@ -20,9 +20,6 @@
 		rewrite * /healthz
 		reverse_proxy https://{$TS_FQDN}:8443 {
 			header_up Host {$TS_FQDN}:8443
-			transport http {
-				resolvers 100.100.100.100
-			}
 		}
 	}
 
@@ -39,9 +36,6 @@
 		header_up Origin https://{$TS_FQDN}
 		header_down Set-Cookie "(?i);[[:space:]]*Secure" ""
 		header_down Location "^https://{$TS_FQDN}" "http://localhost:{$HERMES_WEB_PORT}"
-		transport http {
-			resolvers 100.100.100.100
-		}
 	}
 }
 
@@ -52,9 +46,6 @@
 		header_up Origin https://{$TS_FQDN}:8443
 		header_down Set-Cookie "(?i);[[:space:]]*Secure" ""
 		header_down Location "^https://{$TS_FQDN}:8443" "http://localhost:{$N8N_PORT}"
-		transport http {
-			resolvers 100.100.100.100
-		}
 	}
 }
 
@@ -63,8 +54,5 @@
 	reverse_proxy https://{$TS_FQDN}:8642 {
 		header_up Host {$TS_FQDN}:8642
 		header_up Origin https://{$TS_FQDN}:8642
-		transport http {
-			resolvers 100.100.100.100
-		}
 	}
 }

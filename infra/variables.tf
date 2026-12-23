@@ -201,6 +201,32 @@ variable "n8n_encryption_key" {
   }
 }
 
+variable "n8n_owner_email" {
+  type        = string
+  default     = "admin@ailab.local"
+  sensitive   = true
+  description = "Email/username for automated first-boot n8n owner setup (defaults to admin@ailab.local)."
+}
+
+variable "n8n_owner_password" {
+  type        = string
+  default     = ""
+  sensitive   = true
+  description = "Optional password for automated first-boot n8n owner setup (8+ chars, 1+ uppercase, 1+ number)."
+}
+
+variable "n8n_owner_first_name" {
+  type        = string
+  default     = "Lab"
+  description = "Optional first name for automated first-boot n8n owner setup."
+}
+
+variable "n8n_owner_last_name" {
+  type        = string
+  default     = "Owner"
+  description = "Optional last name for automated first-boot n8n owner setup."
+}
+
 variable "hermes_api_key" {
   type        = string
   sensitive   = true
@@ -214,8 +240,9 @@ variable "hermes_api_key" {
 
 variable "hermes_dashboard_username" {
   type        = string
-  default     = "admin"
-  description = "Username for Hermes Web UI browser sign-in (Basic Auth)."
+  default     = "admin@ailab.local"
+  sensitive   = true
+  description = "Username for Hermes Web UI browser sign-in (Basic Auth; defaults to admin@ailab.local to match n8n)."
 }
 
 variable "hermes_dashboard_password" {

@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000002",
   "name": "AI Model Arena (Compare Two OpenRouter Models)",
   "nodes": [
     {
@@ -26,9 +27,12 @@
           ]
         },
         "responseMode": "lastNode",
-        "options": {}
+        "options": {
+          "path": "model-arena"
+        }
       },
       "id": "arena-form-1",
+      "webhookId": "model-arena",
       "name": "Prompt Form",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -42,14 +46,20 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": {{ JSON.stringify($json['Model A'] || 'openrouter/free') }},\n  \"messages\": [\n    { \"role\": \"user\", \"content\": {{ JSON.stringify($json.Prompt) }} }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: String($json['Model A'] || 'openrouter/free').trim(), messages: [{ role: 'user', content: String($json.Prompt || 'Explain how solar panels work in 3 simple analogies.') }] }) }}",
         "options": { "timeout": 120000 }
       },
       "id": "arena-model-a",
       "name": "Ask Model A",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 220]
+      "position": [480, 220],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -59,14 +69,20 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": {{ JSON.stringify($json['Model B'] || 'google/gemini-2.5-flash') }},\n  \"messages\": [\n    { \"role\": \"user\", \"content\": {{ JSON.stringify($json.Prompt) }} }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: String($json['Model B'] || 'google/gemini-2.5-flash').trim(), messages: [{ role: 'user', content: String($json.Prompt || 'Explain how solar panels work in 3 simple analogies.') }] }) }}",
         "options": { "timeout": 120000 }
       },
       "id": "arena-model-b",
       "name": "Ask Model B",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 420]
+      "position": [480, 420],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredorhdr01",
+          "name": "OpenRouter"
+        }
+      }
     },
     {
       "parameters": {
@@ -82,7 +98,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const a = $('Ask Model A').first().json;\nconst b = $('Ask Model B').first().json;\nconst prompt = $('Prompt Form').first().json.Prompt;\nreturn [{\n  json: {\n    prompt,\n    model_a: a.model || 'Model A',\n    reply_a: a.choices?.[0]?.message?.content || 'No response',\n    model_b: b.model || 'Model B',\n    reply_b: b.choices?.[0]?.message?.content || 'No response'\n  }\n}];"
+        "jsCode": "const a = $('Ask Model A').first().json;\nconst b = $('Ask Model B').first().json;\nconst prompt = $('Prompt Form').first().json.Prompt || 'Explain how solar panels work in 3 simple analogies.';\nreturn [{\n  json: {\n    prompt,\n    model_a: a.model || 'Model A',\n    reply_a: a.choices?.[0]?.message?.content || 'No response',\n    model_b: b.model || 'Model B',\n    reply_b: b.choices?.[0]?.message?.content || 'No response'\n  }\n}];"
       },
       "id": "arena-format",
       "name": "Format Comparison",
@@ -92,7 +108,7 @@
     },
     {
       "parameters": {
-        "content": "## AI Model Arena Setup\n\n1. Open **Ask Model A** and **Ask Model B**.\n2. Attach a **Header Auth** credential named `OpenRouter`:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_OPENROUTER_API_KEY`\n3. Click **Test workflow** (or activate it and open the Form URL) to compare any two OpenRouter models side by side!",
+        "content": "## AI Model Arena\n\nBoth **Ask Model A** and **Ask Model B** are pre-wired to your `OpenRouter` credential.\n\n- **Submit your own prompt:** Make sure this workflow is **Published**, then open `http://localhost:5678/form/model-arena` (or `https://<your-lab>.ts.net:8443/form/model-arena`) in a new tab!\n- **Quick demo:** Click **Execute** at the bottom to test with a built-in sample question.",
         "height": 220,
         "width": 420
       },

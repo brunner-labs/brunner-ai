@@ -48,6 +48,7 @@ jobs:
           bash -n app/scripts/ai-lab-maintain.sh
           bash -n app/scripts/render-config.sh
           bash -n local/init.sh
+          bash -n local/seed-n8n.sh
           bash -n usb-kit/unwrap.sh
           bash -n usb-kit/prepare-usb.sh
           bash -n usb-kit/qa-suse-vm.sh
@@ -161,9 +162,13 @@ jobs:
           TF_VAR_tailscale_hostname: ${{ secrets.TS_HOSTNAME || 'ai-lab' }}
           TF_VAR_openrouter_api_key: ${{ secrets.OPENROUTER_API_KEY }}
           TF_VAR_n8n_encryption_key: ${{ secrets.N8N_ENCRYPTION_KEY }}
+          TF_VAR_n8n_owner_email: ${{ secrets.N8N_OWNER_EMAIL || secrets.HERMES_DASHBOARD_USERNAME || vars.HERMES_DASHBOARD_USERNAME || 'admin@ailab.local' }}
+          TF_VAR_n8n_owner_password: ${{ secrets.N8N_OWNER_PASSWORD || secrets.HERMES_DASHBOARD_PASSWORD }}
+          TF_VAR_n8n_owner_first_name: ${{ vars.N8N_OWNER_FIRST_NAME || 'Lab' }}
+          TF_VAR_n8n_owner_last_name: ${{ vars.N8N_OWNER_LAST_NAME || 'Owner' }}
           TF_VAR_hermes_api_key: ${{ secrets.HERMES_API_KEY }}
-          TF_VAR_hermes_dashboard_username: ${{ vars.HERMES_DASHBOARD_USERNAME || 'admin' }}
-          TF_VAR_hermes_dashboard_password: ${{ secrets.HERMES_DASHBOARD_PASSWORD }}
+          TF_VAR_hermes_dashboard_username: ${{ secrets.HERMES_DASHBOARD_USERNAME || secrets.N8N_OWNER_EMAIL || vars.HERMES_DASHBOARD_USERNAME || 'admin@ailab.local' }}
+          TF_VAR_hermes_dashboard_password: ${{ secrets.HERMES_DASHBOARD_PASSWORD || secrets.N8N_OWNER_PASSWORD }}
           TF_VAR_telegram_bot_token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TF_VAR_telegram_allowed_users: ${{ secrets.TELEGRAM_ALLOWED_USERS }}
           TF_VAR_budget_alert_emails: ${{ secrets.OCI_BUDGET_ALERT_EMAIL }}

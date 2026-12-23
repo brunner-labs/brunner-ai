@@ -19,8 +19,11 @@ cd local
 #    Then re-sync Hermes config:
 ./init.sh
 
-# 3. Start Hermes Agent, Hermes Web UI, and n8n
+# 3. Start Hermes Agent and n8n
 docker compose up -d
+
+# 4. Auto-seed n8n owner (optional), Hermes/OpenRouter credentials, and all 7 starter workflows
+./seed-n8n.sh
 ```
 
 Open your apps locally:
@@ -31,13 +34,10 @@ Open your apps locally:
 | **n8n Workflows** | `http://localhost:5678` |
 | **Hermes OpenAI-Compatible API** | `http://localhost:8642/v1` (or `http://hermes-agent:8642/v1` from inside n8n) |
 
-### Wire n8n to Hermes Agent
-1. Open n8n (`http://localhost:5678`) and create your local owner account.
-2. Import `../app/n8n-workflows/hermes-agent-starter.json` (**Workflows → Add workflow → ⋮ → Import from File**).
-3. In the **Ask Hermes Agent** node, create a **Header Auth** credential:
-   - **Name:** `Authorization`
-   - **Value:** `Bearer <HERMES_API_KEY from local/.env>`
-4. Click **Test workflow**.
+### Wire n8n to Hermes Agent & OpenRouter (Automated!)
+1. Optionally set `N8N_OWNER_EMAIL` and `N8N_OWNER_PASSWORD` in `local/.env` (or complete n8n's owner setup screen once at `http://localhost:5678`).
+2. Run `./seed-n8n.sh` — it automatically seeds the `Hermes Agent API`, `OpenRouter`, and `OpenRouter Account` credentials and imports all **7 pre-wired starter workflows** from `app/n8n-workflows/`.
+3. Open n8n (`http://localhost:5678`), pick any starter workflow (e.g., **Hermes Agent Starter** or **AI Model Arena**), and click **Test workflow**!
 
 ---
 

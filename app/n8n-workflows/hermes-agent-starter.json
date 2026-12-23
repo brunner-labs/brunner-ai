@@ -1,4 +1,5 @@
 {
+  "id": "ailabwf000000001",
   "name": "Hermes Agent Starter (OpenAI-Compatible API)",
   "nodes": [
     {
@@ -37,7 +38,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"hermes-agent\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($json.prompt) }}\n    }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: 'hermes-agent', messages: [{ role: 'user', content: String($json.prompt || 'Give me a quick 3-bullet summary of what you can help me automate in this AI lab.') }] }) }}",
         "options": {
           "timeout": 120000
         }
@@ -46,11 +47,17 @@
       "name": "Ask Hermes Agent",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [700, 320]
+      "position": [700, 320],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ailabcredhermes1",
+          "name": "Hermes Agent API"
+        }
+      }
     },
     {
       "parameters": {
-        "content": "## Wiring n8n to Hermes Agent\n\n1. Open the **Ask Hermes Agent** node.\n2. Under **Credential for Header Auth**, click **Create New Credential**.\n3. Set **Name** to `Authorization`.\n4. Set **Value** to `Bearer YOUR_HERMES_API_KEY` (the `HERMES_API_KEY` secret from GitHub Actions).\n5. Click **Test workflow**!\n\nBecause n8n and Hermes share the private Docker network, requests stay completely local at `http://hermes-agent:8642/v1` and Hermes routes LLM calls through your OpenRouter key.",
+        "content": "## Wiring n8n to Hermes Agent\n\nThis workflow is **pre-wired** to your `Hermes Agent API` Header Auth credential (`Authorization: Bearer <HERMES_API_KEY>`).\n\nJust click **Execute** at the bottom! Double-click **Set Prompt** to change the question anytime.\n\nBecause n8n and Hermes share the private Docker network, requests stay completely local at `http://hermes-agent:8642/v1` and Hermes routes LLM calls through your OpenRouter key.",
         "height": 260,
         "width": 440
       },

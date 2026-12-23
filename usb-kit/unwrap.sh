@@ -30,14 +30,14 @@ error() { printf "${RED}[x]${RESET} %s\n" "$*" >&2; }
 
 print_banner() {
   printf "\n"
-  printf "${GREEN}            *${RESET}\n"
-  printf "${GREEN}           / \\${RESET}\n"
-  printf "${GREEN}          /${RED}o${GREEN}  \\${RESET}\n"
-  printf "${GREEN}         /   ${YELLOW}*${GREEN} \\${RESET}      ${BOLD}Merry Christmas!${RESET}\n"
-  printf "${GREEN}        / ${BLUE}o${GREEN}     \\${RESET}     Unwrapping your Private Cloud AI Lab...\n"
-  printf "${GREEN}       /    ${RED}o${GREEN}  ${YELLOW}*${GREEN} \\${RESET}    (Hermes Agent + n8n + OpenRouter)\n"
-  printf "${GREEN}      /___________\\${RESET}\n"
-  printf "${YELLOW}           |||${RESET}\n"
+  printf "%b            *%b\n" "${GREEN}" "${RESET}"
+  printf "%b           / \\%b\n" "${GREEN}" "${RESET}"
+  printf "%b          /%bo%b  \\%b\n" "${GREEN}" "${RED}" "${GREEN}" "${RESET}"
+  printf "%b         /   %b*%b \\%b      %bMerry Christmas!%b\n" "${GREEN}" "${YELLOW}" "${GREEN}" "${RESET}" "${BOLD}" "${RESET}"
+  printf "%b        / %bo%b     \\%b     Unwrapping your Private Cloud AI Lab...\n" "${GREEN}" "${BLUE}" "${GREEN}" "${RESET}"
+  printf "%b       /    %bo%b  %b*%b \\%b    (Hermes Agent + n8n + OpenRouter)\n" "${GREEN}" "${RED}" "${GREEN}" "${YELLOW}" "${GREEN}" "${RESET}"
+  printf "%b      /___________\\%b\n" "${GREEN}" "${RESET}"
+  printf "%b           |||%b\n" "${YELLOW}" "${RESET}"
   printf "\n"
 }
 
@@ -161,6 +161,8 @@ render_launchpad_ports() {
     -e "s|__HERMES_API_PORT__|${api_port}|g" \
     -e "s|__GIFT_HEADING__|Merry Christmas — Welcome to Your AI Lab|g" \
     -e "s|__GIFT_MESSAGE__|Your private cloud server is online and connected over an encrypted tunnel inside Docker. Zero changes to your system VPN or firewall—everything is right here on localhost.|g" \
+    -e "s|__LAB_LOGIN_USER__|admin@ailab.local|g" \
+    -e "s|__LAB_LOGIN_PASS__||g" \
     "${html_file}" > "${tmp_file}"
   mv "${tmp_file}" "${html_file}"
 }
@@ -264,7 +266,7 @@ main() {
   fi
 
   if [[ "${AI_LAB_OFFLINE_QA:-0}" == "1" ]]; then
-    info "Offline QA mode: verifying Tailscale TUN daemon, Caddyfile validation, and local Launchpad..."
+    info "Offline QA mode: verifying userspace Tailscale daemon, Caddyfile validation, and local Launchpad..."
     local qa_ts_state=""
     for _ in $(seq 1 20); do
       qa_ts_state="$("${DOCKER_PREFIX[@]}" exec ai-lab-bridge-tailscale tailscale status --json 2>/dev/null \

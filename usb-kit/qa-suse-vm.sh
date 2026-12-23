@@ -6,12 +6,13 @@ set -euo pipefail
 # USB payload read-only at /mnt/usb, and runs the real `bash /mnt/usb/unwrap.sh` flow.
 #
 # Usage:
-#   # Offline smoke test (no Tailscale key needed; tests zypper, Docker, TUN, Caddy, Launchpad):
+#   # Offline smoke test (no Tailscale key needed; tests zypper, Docker, userspace Tailscale, Caddy, Launchpad):
 #   ./usb-kit/qa-suse-vm.sh
 #   ./usb-kit/qa-suse-vm.sh --distro tumbleweed
 #
 #   # Full live E2E test against your running cloud AI Lab (use an EPHEMERAL tag:operator key!):
-#   TS_FQDN="ai-lab.tail12345.ts.net" TS_AUTHKEY="tskey-auth-ephemeral..." \
+#   # Optional: pass LAB_LOGIN_PASS (and LAB_LOGIN_USER, default admin@ailab.local) to test the Launchpad sign-in card.
+#   TS_FQDN="ai-lab.tail12345.ts.net" TS_AUTHKEY="tskey-auth-ephemeral..." LAB_LOGIN_PASS="YourLabPassword1" \
 #     ./usb-kit/qa-suse-vm.sh --live
 #
 #   # Keep the VM alive after QA to click around in your Mac browser:
@@ -126,6 +127,8 @@ if [[ "${MODE}" == "live" ]]; then
   TS_BRIDGE_HOSTNAME="ai-lab-qa-${DISTRO}" \
   GIFT_HEADING="Merry Christmas — QA Live Test" \
   GIFT_MESSAGE="Running live E2E verification from an openSUSE ${DISTRO} Lima VM." \
+  LAB_LOGIN_USER="${LAB_LOGIN_USER:-admin@ailab.local}" \
+  LAB_LOGIN_PASS="${LAB_LOGIN_PASS:-}" \
     "${SCRIPT_DIR}/prepare-usb.sh" "${USB_DIR}" >/dev/null
 else
   TS_FQDN="ai-lab.example.ts.net" \
@@ -133,6 +136,8 @@ else
   TS_BRIDGE_HOSTNAME="ai-lab-qa-${DISTRO}" \
   GIFT_HEADING="Merry Christmas — QA Smoke Test" \
   GIFT_MESSAGE="Running offline verification from an openSUSE ${DISTRO} Lima VM." \
+  LAB_LOGIN_USER="${LAB_LOGIN_USER:-admin@ailab.local}" \
+  LAB_LOGIN_PASS="${LAB_LOGIN_PASS:-}" \
     "${SCRIPT_DIR}/prepare-usb.sh" "${USB_DIR}" >/dev/null
   # Clear dummy key so tailscaled stays up cleanly in NeedsLogin state during offline QA.
   awk 'index($0, "TS_AUTHKEY=") == 1 { print "TS_AUTHKEY="; next } { print }' \
@@ -178,16 +183,16 @@ EOF
 limactl start --name="${VM_NAME}" --tty=false "${LIMA_YAML}"
 
 echo "[qa] Step 3: Confirming bare openSUSE environment (no Docker preinstalled)..."
-limactl shell "${VM_NAME}" -- bash -lc 'cat /etc/os-release | grep -E "^(NAME|VERSION)="; ! command -v docker >/dev/null 2>&1 && echo "Confirmed: Docker is not preinstalled."'
+limactl shell --workdir / "${VM_NAME}" -- bash -lc 'cat /etc/os-release | grep -E "^(NAME|VERSION)="; ! command -v docker >/dev/null 2>&1 && echo "Confirmed: Docker is not preinstalled."'
 
 echo "[qa] Step 4: Running bash /mnt/usb/unwrap.sh inside openSUSE VM (${MODE} mode)..."
 if [[ "${MODE}" == "offline" ]]; then
-  limactl shell "${VM_NAME}" -- env AI_LAB_OFFLINE_QA=1 bash /mnt/usb/unwrap.sh
+  limactl shell --workdir / "${VM_NAME}" -- env AI_LAB_OFFLINE_QA=1 bash /mnt/usb/unwrap.sh
 else
-  limactl shell "${VM_NAME}" -- bash /mnt/usb/unwrap.sh
+  limactl shell --workdir / "${VM_NAME}" -- bash /mnt/usb/unwrap.sh
 
   echo "[qa] Step 5: Verifying TS_AUTHKEY was scrubbed from ~/ai-lab/.env..."
-  limactl shell "${VM_NAME}" -- bash -lc '
+  limactl shell --workdir / "${VM_NAME}" -- bash -lc '
     if grep -q "^TS_AUTHKEY=.\+" "$HOME/ai-lab/.env"; then
       echo "ERROR: TS_AUTHKEY was NOT scrubbed!" >&2
       exit 1
@@ -196,7 +201,7 @@ else
   '
 
   echo "[qa] Step 6: Verifying cloud Hermes & n8n respond through local Caddy proxy..."
-  limactl shell "${VM_NAME}" -- bash -lc '
+  limactl shell --workdir / "${VM_NAME}" -- bash -lc '
     curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:9119/ && echo "Hermes UI (:9119) OK"
     curl -fsS -o /dev/null --max-time 10 http://127.0.0.1:5678/ && echo "n8n Studio (:5678) OK"
   '
@@ -204,7 +209,7 @@ else
   echo "[qa] Step 7: Testing VM reboot persistence (simulating ejected USB + host reboot)..."
   limactl stop "${VM_NAME}"
   limactl start "${VM_NAME}"
-  limactl shell "${VM_NAME}" -- bash -lc '
+  limactl shell --workdir / "${VM_NAME}" -- bash -lc '
     for _ in $(seq 1 30); do
       state="$(sudo docker exec ai-lab-bridge-tailscale tailscale status --json 2>/dev/null \
         | sed -n "s/.*\"BackendState\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n1 || true)"

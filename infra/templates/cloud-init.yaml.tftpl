@@ -12,7 +12,6 @@ packages:
   - jq
   - git
   - unattended-upgrades
-  - apt-transport-https
 
 write_files:
   - path: /etc/ai-lab/bootstrap.env
@@ -94,18 +93,50 @@ runcmd:
   # 2. Enable unattended security updates
   - dpkg-reconfigure -f noninteractive unattended-upgrades
 
-  # 3. Install Docker Engine + Compose plugin (ARM64 official repo)
+  # 2b. Wait for outbound IPv4 HTTPS (brand-new OCI VCN/IGW routes & DHCP can take
+  # 30-60s to converge right after provisioning) before installing Docker & Tailscale.
+  - |
+    echo "[cloud-init] Waiting for outbound HTTPS connectivity..."
+    net_ready=0
+    for i in $(seq 1 40); do
+      if curl -4 -fsS --max-time 5 -o /dev/null https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg 2>/dev/null; then
+        echo "[cloud-init] Outbound HTTPS ready (attempt $i)."
+        net_ready=1
+        break
+      fi
+      sleep 3
+    done
+    if [ "$net_ready" -ne 1 ]; then
+      echo "[cloud-init] WARNING: Outbound HTTPS still unreachable after 120s."
+      ip -4 addr || true
+      ip -4 route || true
+      cat /etc/resolv.conf || true
+    fi
+
+  # 3. Install Docker Engine + Compose plugin (ARM64 official repo, with retries)
   - |
     if ! command -v docker >/dev/null 2>&1; then
-      curl -fsSL https://get.docker.com | sh
+      for i in 1 2 3 4 5; do
+        echo "[cloud-init] Installing Docker (attempt $i/5)..."
+        if curl -4 -fsSL --retry 3 --retry-delay 5 https://get.docker.com | sh; then
+          break
+        fi
+        sleep 10
+      done
     fi
     usermod -aG docker ubuntu || true
     systemctl enable --now docker
 
-  # 4. Install Tailscale (official repo)
+  # 4. Install Tailscale (official repo, with retries)
   - |
     if ! command -v tailscale >/dev/null 2>&1; then
-      curl -fsSL https://tailscale.com/install.sh | sh
+      for i in 1 2 3 4 5; do
+        echo "[cloud-init] Installing Tailscale (attempt $i/5)..."
+        if curl -4 -fsSL --retry 3 --retry-delay 5 https://tailscale.com/install.sh | sh; then
+          break
+        fi
+        sleep 10
+      done
     fi
     systemctl enable --now tailscaled
 
