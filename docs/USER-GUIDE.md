@@ -57,7 +57,7 @@ Hermes exposes an **OpenAI-compatible API** (`http://localhost:8642/v1` via the 
 Instead of paying \$20/month separately to OpenAI, Anthropic, and Google, your lab connects through **OpenRouter**:
 
 1. **Start at \$0 with `openrouter/free`:** Out of the box, Hermes uses OpenRouter's free router, which automatically picks an active zero-cost model with tool-calling support—perfect for daily experimenting without worrying about spending credits.
-2. **Try Frontier Models Pay-As-You-Go:** When credits are added, you only pay pennies (often fractions of a cent per conversation) for the exact tokens you use—so you can try top models like `anthropic/claude-sonnet-4.5`, `google/gemini-2.5-flash`, `openai/gpt-4o-mini`, or `nousresearch/hermes-4-70b` on demand.
+2. **Try Frontier Models Pay-As-You-Go:** When credits are added, you only pay pennies (often fractions of a cent per conversation) for the exact tokens you use—so you can use `openrouter/auto` or any active frontier model slug listed on [openrouter.ai/models](https://openrouter.ai/models) on demand.
 3. **Compare Models Head-to-Head:** Use the included **AI Model Arena** workflow in n8n to see how a free model compares to a flagship model on the exact same question.
 4. **Switch Models With Zero Command-Line Work:** Change `OPENROUTER_MODEL` in GitHub Repository Variables and click **Run workflow → `sync-config`** (see [Operator Guide](OPERATOR-GUIDE.md#4-changing-the-ai-model-openrouter)).
 

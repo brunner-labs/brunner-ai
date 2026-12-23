@@ -246,9 +246,17 @@ PY
   if [[ ! -f "${marker}" || "${force_workflows}" == "--force-workflows" ]]; then
     echo "[seed-n8n] Importing pre-wired starter workflows into n8n..."
     docker exec -u node n8n n8n import:workflow --separate --input=/templates
+    echo "[seed-n8n] Publishing on-demand form workflows (model-arena, roundtable, photo-id, summarizer)..."
+    for wf_id in ailabwf000000002 ailabwf000000005 ailabwf000000006 ailabwf000000007; do
+      docker exec -u node n8n n8n publish:workflow --id="${wf_id}" >/dev/null 2>&1 \
+        || docker exec -u node n8n n8n update:workflow --id="${wf_id}" --active=true >/dev/null 2>&1 \
+        || echo "[seed-n8n] Warning: could not auto-publish ${wf_id} (can be published in n8n UI)."
+    done
+    echo "[seed-n8n] Restarting n8n to activate live /form/* routes..."
+    docker restart n8n >/dev/null
     touch "${marker}"
     chown 1000:1000 "${marker}" || true
-    echo "[seed-n8n] Starter workflows imported and ready to run."
+    echo "[seed-n8n] Starter workflows imported and form links published."
   else
     echo "[seed-n8n] Starter workflows already seeded (preserving user edits)."
   fi

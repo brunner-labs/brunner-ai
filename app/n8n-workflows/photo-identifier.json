@@ -22,7 +22,7 @@
             },
             {
               "fieldLabel": "Vision Model",
-              "placeholder": "google/gemini-2.5-flash",
+              "placeholder": "openrouter/free",
               "requiredField": false
             }
           ]
@@ -41,7 +41,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const item = $input.first();\nconst binKeys = Object.keys(item.binary || {});\nif (!binKeys.length) throw new Error('No image file received.');\nconst key = binKeys[0];\nconst bin = item.binary[key];\nconst buf = await this.helpers.getBinaryDataBuffer(0, key);\nconst mime = bin.mimeType || 'image/jpeg';\nconst dataUrl = `data:${mime};base64,${buf.toString('base64')}`;\nconst question = item.json['Question (optional)'] || 'Identify what is in this photo, explain what it is used for, and give 3 practical tips or next steps.';\nconst model = item.json['Vision Model'] || 'google/gemini-2.5-flash';\nreturn [{\n  json: {\n    model,\n    payload: {\n      model,\n      messages: [{\n        role: 'user',\n        content: [\n          { type: 'text', text: question },\n          { type: 'image_url', image_url: { url: dataUrl } }\n        ]\n      }]\n    }\n  }\n}];"
+        "jsCode": "const item = $input.first();\nconst binKeys = Object.keys(item.binary || {});\nif (!binKeys.length) throw new Error('No image file received.');\nconst key = binKeys[0];\nconst bin = item.binary[key];\nconst buf = await this.helpers.getBinaryDataBuffer(0, key);\nconst mime = bin.mimeType || 'image/jpeg';\nconst dataUrl = `data:${mime};base64,${buf.toString('base64')}`;\nconst question = item.json['Question (optional)'] || 'Identify what is in this photo, explain what it is used for, and give 3 practical tips or next steps.';\nconst model = String(item.json['Vision Model'] || 'openrouter/free').trim();\nreturn [{\n  json: {\n    model,\n    payload: {\n      model,\n      messages: [{\n        role: 'user',\n        content: [\n          { type: 'text', text: question },\n          { type: 'image_url', image_url: { url: dataUrl } }\n        ]\n      }]\n    }\n  }\n}];"
       },
       "id": "photo-prep-1",
       "name": "Encode Image for Vision API",
@@ -84,7 +84,21 @@
     },
     {
       "parameters": {
-        "content": "## Photo Identifier\n\n1. **Analyze Photo via OpenRouter** is pre-wired to your `OpenRouter` credential (uses `google/gemini-2.5-flash` by default).\n2. Make sure this workflow is **Published**, then open `http://localhost:5678/form/photo-id` (or `https://<your-lab>.ts.net:8443/form/photo-id`) in a browser tab to upload a photo and submit!",
+        "operation": "completion",
+        "completionTitle": "Photo Identification",
+        "completionMessage": "={{ 'Model: ' + $json.model_used + '\\n\\n' + $json.identification }}",
+        "options": {}
+      },
+      "id": "photo-done-1",
+      "webhookId": "photo-id-done",
+      "name": "Show Answer",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [1140, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Photo Identifier\n\n1. **Analyze Photo via OpenRouter** is pre-wired to your `OpenRouter` credential and defaults to `openrouter/free` (automatically routes to an active free vision model—or type `openrouter/auto` / any vision slug on OpenRouter).\n2. Open `http://localhost:5678/form/photo-id` (or `https://<your-lab>.ts.net:8443/form/photo-id`) in a browser tab to upload a photo and submit!",
         "height": 200,
         "width": 460
       },
@@ -104,6 +118,9 @@
     },
     "Analyze Photo via OpenRouter": {
       "main": [[{ "node": "Format Answer", "type": "main", "index": 0 }]]
+    },
+    "Format Answer": {
+      "main": [[{ "node": "Show Answer", "type": "main", "index": 0 }]]
     }
   },
   "active": false,

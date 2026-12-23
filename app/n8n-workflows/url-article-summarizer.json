@@ -82,6 +82,20 @@
     },
     {
       "parameters": {
+        "operation": "completion",
+        "completionTitle": "Article Summary",
+        "completionMessage": "={{ $json.choices?.[0]?.message?.content || 'No summary returned.' }}",
+        "options": {}
+      },
+      "id": "sum-done-1",
+      "webhookId": "summarizer-done",
+      "name": "Show Answer",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [1140, 320]
+    },
+    {
+      "parameters": {
         "content": "## Article Summarizer\n\n**Summarize with Hermes** is pre-wired to your `Hermes Agent API` credential.\n\n- **Submit any URL:** Make sure this workflow is **Published**, then open `http://localhost:5678/form/summarizer` (or `https://<your-lab>.ts.net:8443/form/summarizer`) in a new tab!\n- **Quick demo:** Click **Execute** at the bottom to test with `https://example.com`.",
         "height": 180,
         "width": 440
@@ -102,6 +116,9 @@
     },
     "Extract Readable Text": {
       "main": [[{ "node": "Summarize with Hermes", "type": "main", "index": 0 }]]
+    },
+    "Summarize with Hermes": {
+      "main": [[{ "node": "Show Answer", "type": "main", "index": 0 }]]
     }
   },
   "active": false,

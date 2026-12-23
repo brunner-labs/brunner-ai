@@ -21,7 +21,7 @@
             },
             {
               "fieldLabel": "Model B",
-              "placeholder": "google/gemini-2.5-flash",
+              "placeholder": "openrouter/auto",
               "requiredField": true
             }
           ]
@@ -69,7 +69,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: String($json['Model B'] || 'google/gemini-2.5-flash').trim(), messages: [{ role: 'user', content: String($json.Prompt || 'Explain how solar panels work in 3 simple analogies.') }] }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: String($json['Model B'] || 'openrouter/auto').trim(), messages: [{ role: 'user', content: String($json.Prompt || 'Explain how solar panels work in 3 simple analogies.') }] }) }}",
         "options": { "timeout": 120000 }
       },
       "id": "arena-model-b",
@@ -108,6 +108,20 @@
     },
     {
       "parameters": {
+        "operation": "completion",
+        "completionTitle": "AI Model Arena Results",
+        "completionMessage": "={{ 'MODEL A (' + $json.model_a + '):\\n' + $json.reply_a + '\\n\\n────────────────────────\\n\\nMODEL B (' + $json.model_b + '):\\n' + $json.reply_b }}",
+        "options": {}
+      },
+      "id": "arena-done-1",
+      "webhookId": "model-arena-done",
+      "name": "Show Answer",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [1160, 320]
+    },
+    {
+      "parameters": {
         "content": "## AI Model Arena\n\nBoth **Ask Model A** and **Ask Model B** are pre-wired to your `OpenRouter` credential.\n\n- **Submit your own prompt:** Make sure this workflow is **Published**, then open `http://localhost:5678/form/model-arena` (or `https://<your-lab>.ts.net:8443/form/model-arena`) in a new tab!\n- **Quick demo:** Click **Execute** at the bottom to test with a built-in sample question.",
         "height": 220,
         "width": 420
@@ -136,6 +150,9 @@
     },
     "Combine Replies": {
       "main": [[{ "node": "Format Comparison", "type": "main", "index": 0 }]]
+    },
+    "Format Comparison": {
+      "main": [[{ "node": "Show Answer", "type": "main", "index": 0 }]]
     }
   },
   "active": false,

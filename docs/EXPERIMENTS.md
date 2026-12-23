@@ -45,7 +45,7 @@ Track your progress right on the Launchpad (`http://localhost`) or check these o
 
 | Workflow | Experiment to Try |
 | --- | --- |
-| **`model-arena.json`** | Ask a trick logic puzzle or creative writing prompt and compare `openrouter/free` vs. `anthropic/claude-sonnet-4.5` or `google/gemini-2.5-flash`. |
+| **`model-arena.json`** | Ask a trick logic puzzle or creative writing prompt and compare `openrouter/free` vs. `openrouter/auto` (or any two model slugs from [openrouter.ai/models](https://openrouter.ai/models)). |
 | **`three-persona-roundtable.json`** | Ask a real decision you're mulling over (buying a tool, planning a trip, upgrading a computer) and compare the **Teacher**, **Skeptical Engineer**, and **Creative Brainstormer**. |
 | **`photo-identifier.json`** | Snap a photo of a mystery bolt/part, a backyard plant, a handwritten recipe card, or a confusing dashboard warning light and see what the vision model spots. |
 | **`url-article-summarizer.json`** | Paste a long 20-minute article or technical guide and ask a focused follow-up question like *"What does this mean for a homeowner?"* |
