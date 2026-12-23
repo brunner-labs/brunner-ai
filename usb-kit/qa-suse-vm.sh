@@ -11,7 +11,8 @@ set -euo pipefail
 #   ./usb-kit/qa-suse-vm.sh --distro tumbleweed
 #
 #   # Full live E2E test against your running cloud AI Lab (use an EPHEMERAL tag:operator key!):
-#   TS_FQDN="ai-lab.tail12345.ts.net" TS_AUTHKEY="tskey-auth-ephemeral..." \
+#   # Optional: pass LAB_LOGIN_PASS (and LAB_LOGIN_USER, default admin@ailab.local) to test the Launchpad sign-in card.
+#   TS_FQDN="ai-lab.tail12345.ts.net" TS_AUTHKEY="tskey-auth-ephemeral..." LAB_LOGIN_PASS="YourLabPassword1" \
 #     ./usb-kit/qa-suse-vm.sh --live
 #
 #   # Keep the VM alive after QA to click around in your Mac browser:
