@@ -218,7 +218,11 @@ main() {
   mkdir -p "${INSTALL_DIR}/state/tailscale" "${INSTALL_DIR}/launchpad"
   cp "${KIT_SRC}/docker-compose.yml" "${INSTALL_DIR}/docker-compose.yml"
   cp "${KIT_SRC}/Caddyfile" "${INSTALL_DIR}/Caddyfile"
+  cp "${KIT_SRC}/n8n-rewrite.conf.template" "${INSTALL_DIR}/n8n-rewrite.conf.template"
   cp "${KIT_SRC}/launchpad/index.html" "${INSTALL_DIR}/launchpad/index.html"
+  if [[ -f "${KIT_SRC}/FAQ.md" ]]; then
+    cp "${KIT_SRC}/FAQ.md" "${INSTALL_DIR}/FAQ.md"
+  fi
 
   # Also preserve bundled offline docs and starter workflows after ejecting the USB drive.
   if [[ -d "${SCRIPT_DIR}/docs" ]]; then
@@ -245,7 +249,7 @@ main() {
 
   # If port 80 is busy on the host (and not already our own container), fall back cleanly to 8080.
   if [[ "${LAUNCHPAD_PORT}" == "80" ]] && port_in_use 80; then
-    if ! "${DOCKER_PREFIX[@]}" ps --format '{{.Names}}' | grep -qx 'ai-lab-bridge-tailscale'; then
+    if ! "${DOCKER_PREFIX[@]}" ps --format '{{.Names}}' | grep -qx 'ai-lab-bridge-caddy'; then
       warn "Port 80 is already in use on this machine—using http://localhost:8080 for the Launchpad instead."
       LAUNCHPAD_PORT="8080"
       set_env_var "${INSTALL_DIR}/.env" "LAUNCHPAD_PORT" "${LAUNCHPAD_PORT}"
@@ -254,7 +258,7 @@ main() {
 
   render_launchpad_ports "${INSTALL_DIR}/launchpad/index.html" "${HERMES_WEB_PORT}" "${N8N_PORT}" "${HERMES_API_PORT}"
 
-  info "Pulling lightweight container images (Tailscale + Caddy)..."
+  info "Pulling lightweight container images (Tailscale + Caddy + nginx)..."
   (cd "${INSTALL_DIR}" && "${COMPOSE_CMD[@]}" pull --quiet || "${COMPOSE_CMD[@]}" pull)
 
   info "Starting your private AI Lab bridge in Docker..."
@@ -285,6 +289,9 @@ main() {
 
     "${DOCKER_PREFIX[@]}" exec ai-lab-bridge-caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
     ok "Caddyfile validated cleanly inside Caddy container."
+
+    "${DOCKER_PREFIX[@]}" exec ai-lab-bridge-n8n-rewrite nginx -t >/dev/null 2>&1
+    ok "nginx n8n URL-rewrite config validated cleanly inside nginx container."
 
     local lp_ok=false
     for _ in $(seq 1 15); do
@@ -359,7 +366,7 @@ main() {
   printf "  ${BOLD}n8n Studio:${RESET}   ${CYAN}http://localhost:%s${RESET}\n" "${N8N_PORT}"
   printf "  ${BOLD}Hermes API:${RESET}   ${CYAN}http://localhost:%s/v1${RESET}\n" "${HERMES_API_PORT}"
   printf "\n"
-  printf "  Installed in: ${BOLD}%s${RESET}\n" "${INSTALL_DIR}"
+  printf "  Installed in: ${BOLD}%s${RESET} (start/stop FAQ saved at ${BOLD}%s/FAQ.md${RESET})\n" "${INSTALL_DIR}" "${INSTALL_DIR}"
   printf "  You can safely eject the USB thumbdrive now.\n"
   printf "\n"
 

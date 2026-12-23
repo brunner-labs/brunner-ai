@@ -1,0 +1,47 @@
+# Rewrites embedded cloud n8n URLs (https://<TS_FQDN>:8443 -> http://localhost:<N8N_PORT>)
+# inside HTML, JSON, JS, and Server-Sent Events (SSE) so n8n forms, form-waiting
+# completion screens ("Show Answer"), and editor popups work seamlessly on localhost.
+#
+# Mounted at /etc/nginx/templates/default.conf.template inside nginx:alpine so
+# envsubst replaces ONLY ${TS_FQDN} and ${N8N_PORT} (via NGINX_ENVSUBST_FILTER)
+# and replaces nginx's stock port-80 default.conf cleanly.
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      '';
+}
+
+server {
+    listen 5678;
+    server_name _;
+
+    # Allow large image uploads for Photo Identifier
+    client_max_body_size 50m;
+
+    # Use Docker's embedded DNS so nginx starts cleanly even if caddy boots slightly later after a reboot
+    resolver 127.0.0.11 valid=30s ipv6=off;
+
+    location / {
+        set $caddy_upstream http://caddy:15678;
+        proxy_pass $caddy_upstream;
+        proxy_http_version 1.1;
+
+        # WebSockets & SSE streaming (disable buffering so form-waiting events deliver immediately)
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+
+        # Request uncompressed responses so sub_filter can rewrite embedded URLs reliably
+        proxy_set_header Accept-Encoding "";
+
+        # Rewrite both redirect headers and response bodies (HTML, JSON, JS, SSE)
+        proxy_redirect https://${TS_FQDN}:8443/ http://localhost:${N8N_PORT}/;
+        sub_filter_once off;
+        sub_filter_types application/json application/javascript text/javascript text/event-stream text/plain;
+        sub_filter 'https://${TS_FQDN}:8443' 'http://localhost:${N8N_PORT}';
+        sub_filter 'wss://${TS_FQDN}:8443' 'ws://localhost:${N8N_PORT}';
+    }
+}

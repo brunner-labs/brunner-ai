@@ -2,14 +2,14 @@
 
 Deliver your already-running cloud AI Lab on a thumbdrive with **Docker as the single host prerequisite**.
 
-Instead of installing Tailscale directly onto the recipient's operating system (avoiding any host VPN, DNS, or firewall changes—especially helpful on **openSUSE**), this kit runs a lightweight **2-container Docker bridge** (`tailscale` + `caddy`) bound strictly to `127.0.0.1`:
+Instead of installing Tailscale directly onto the recipient's operating system (avoiding any host VPN, DNS, or firewall changes—especially helpful on **openSUSE**), this kit runs a lightweight **3-container Docker bridge** (`tailscale` + `caddy` + `nginx` URL rewriter for n8n forms/SSE) bound strictly to `127.0.0.1`:
 
 ```text
 Recipient's Browser (Host OS — zero VPN/DNS/firewall changes)
   ├── http://localhost          ──▶ Caddy Launchpad (bookmarks & quick start)
-  ├── http://localhost:9119     ──▶ Caddy ──[WireGuard inside container]──▶ https://<lab>.ts.net (Hermes UI)
-  ├── http://localhost:5678     ──▶ Caddy ──[WireGuard inside container]──▶ https://<lab>.ts.net:8443 (n8n)
-  └── http://localhost:8642/v1  ──▶ Caddy ──[WireGuard inside container]──▶ https://<lab>.ts.net:8642/v1 (Hermes API)
+  ├── http://localhost:9119     ──▶ Caddy ──[userspace WireGuard]──▶ https://<lab>.ts.net (Hermes UI)
+  ├── http://localhost:5678     ──▶ nginx (sub_filter) ──▶ Caddy ──▶ https://<lab>.ts.net:8443 (n8n + Forms)
+  └── http://localhost:8642/v1  ──▶ Caddy ──[userspace WireGuard]──▶ https://<lab>.ts.net:8642/v1 (Hermes API)
 ```
 
 ---

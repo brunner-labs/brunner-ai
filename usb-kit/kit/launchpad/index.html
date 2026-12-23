@@ -499,7 +499,7 @@
         </li>
       </ul>
       <div class="note">
-        <strong>Tip for n8n Form Workflows:</strong> If an n8n Form Trigger displays a <code>https://...ts.net:8443/form/...</code> link, simply replace the host with <code>http://localhost:__N8N_PORT__/form/...</code> in your browser.
+        <strong>Tip:</strong> All n8n form links and completion screens (<code>Show Answer</code>) are automatically rewritten to <code>http://localhost:__N8N_PORT__</code> by your local bridge—just click any form tile above and hit Submit!
       </div>
     </section>
 
@@ -522,7 +522,7 @@
     <section class="panel">
       <h3>Managing Your Local Bridge</h3>
       <ul class="simple">
-        <li>Your bridge, guides (<code>~/ai-lab/docs/</code>), and starter workflows (<code>~/ai-lab/starter-workflows/</code>) stay on this computer—you can safely eject the USB drive.</li>
+        <li>Your bridge, start/stop FAQ (<code>~/ai-lab/FAQ.md</code>), guides (<code>~/ai-lab/docs/</code>), and starter workflows (<code>~/ai-lab/starter-workflows/</code>) stay on this computer—you can safely eject the USB drive.</li>
         <li>Check status: <code>cd ~/ai-lab &amp;&amp; docker compose ps</code></li>
         <li>Stop bridge: <code>cd ~/ai-lab &amp;&amp; docker compose down</code></li>
         <li>Start bridge: <code>cd ~/ai-lab &amp;&amp; docker compose up -d</code></li>

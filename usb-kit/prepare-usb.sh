@@ -103,6 +103,9 @@ mkdir -p "${TARGET_DIR}/kit/launchpad" "${TARGET_DIR}/docs" "${TARGET_DIR}/start
 cp "${SCRIPT_DIR}/unwrap.sh" "${TARGET_DIR}/unwrap.sh"
 cp "${SCRIPT_DIR}/kit/docker-compose.yml" "${TARGET_DIR}/kit/docker-compose.yml"
 cp "${SCRIPT_DIR}/kit/Caddyfile" "${TARGET_DIR}/kit/Caddyfile"
+cp "${SCRIPT_DIR}/kit/n8n-rewrite.conf.template" "${TARGET_DIR}/kit/n8n-rewrite.conf.template"
+cp "${SCRIPT_DIR}/kit/FAQ.md" "${TARGET_DIR}/kit/FAQ.md"
+cp "${SCRIPT_DIR}/kit/FAQ.md" "${TARGET_DIR}/FAQ.md"
 
 # Bundle offline operator docs and starter n8n workflows onto the USB drive.
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -133,6 +136,7 @@ N8N_PORT=5678
 HERMES_API_PORT=8642
 TAILSCALE_IMAGE_TAG=latest
 CADDY_IMAGE_TAG=2-alpine
+NGINX_IMAGE_TAG=alpine
 EOF
 
 chmod 600 "${TARGET_DIR}/kit/.env" 2>/dev/null || true

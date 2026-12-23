@@ -6,7 +6,7 @@
 # Local Launchpad (http://localhost or http://localhost:<LAUNCHPAD_PORT>)
 # Includes same-origin /health/* probes so Launchpad status dots work with zero CORS issues.
 # All upstream https://{$TS_FQDN} requests automatically route through Tailscale's
-# userspace outbound HTTP proxy (HTTPS_PROXY=http://127.0.0.1:1055), which handles
+# userspace outbound HTTP proxy (HTTPS_PROXY=http://tailscale:1055), which handles
 # MagicDNS resolution and WireGuard tunneling without needing /dev/net/tun or NET_ADMIN.
 :80 {
 	handle /health/hermes {
@@ -39,11 +39,16 @@
 	}
 }
 
-# n8n Automations -> https://<TS_FQDN>:8443 (port 8443 on cloud lab)
-:5678 {
+# Internal n8n upstream tunnel for nginx sub_filter rewriter (caddy:15678 -> https://<TS_FQDN>:8443)
+# Not published on the host; reachable only over the private Docker bridge network.
+# Strips Accept-Encoding so nginx can rewrite embedded cloud URLs, disables buffering
+# for immediate SSE/form-waiting event delivery, and strips Secure cookie flags for localhost.
+:15678 {
 	reverse_proxy https://{$TS_FQDN}:8443 {
+		flush_interval -1
 		header_up Host {$TS_FQDN}:8443
 		header_up Origin https://{$TS_FQDN}:8443
+		header_up -Accept-Encoding
 		header_down Set-Cookie "(?i);[[:space:]]*Secure" ""
 		header_down Location "^https://{$TS_FQDN}:8443" "http://localhost:{$N8N_PORT}"
 	}

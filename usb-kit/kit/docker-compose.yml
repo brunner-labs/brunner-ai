@@ -4,6 +4,8 @@ services:
   # Isolated userspace Tailscale sidecar: joins the tailnet strictly inside this
   # container with zero elevated capabilities and no /dev/net/tun device
   # (zero VPN/DNS/firewall changes on the host OS; works on rootless Docker/Podman/LXC too).
+  # Exposes its outbound HTTP CONNECT proxy only on the private Docker bridge network
+  # (never published to the host) so caddy & nginx start independently across reboots.
   tailscale:
     image: tailscale/tailscale:${TAILSCALE_IMAGE_TAG:-latest}
     container_name: ai-lab-bridge-tailscale
@@ -13,26 +15,21 @@ services:
       TS_AUTHKEY: ${TS_AUTHKEY:-}
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
-      TS_OUTBOUND_HTTP_PROXY_LISTEN: "127.0.0.1:1055"
+      TS_OUTBOUND_HTTP_PROXY_LISTEN: ":1055"
       TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
     volumes:
       - ./state/tailscale:/var/lib/tailscale
-    ports:
-      # Bound strictly to 127.0.0.1 so only this machine can reach the bridge.
-      - "127.0.0.1:${LAUNCHPAD_PORT:-80}:80"
-      - "127.0.0.1:${HERMES_WEB_PORT:-9119}:9119"
-      - "127.0.0.1:${N8N_PORT:-5678}:5678"
-      - "127.0.0.1:${HERMES_API_PORT:-8642}:8642"
+    networks:
+      - bridge-net
 
-  # Lightweight reverse proxy sharing the Tailscale container's network namespace.
+  # Lightweight reverse proxy on the private bridge network.
   # Serves the local launchpad on http://localhost and tunnels Hermes & n8n traffic
-  # through Tailscale's local userspace HTTP proxy (127.0.0.1:1055), which handles
+  # through Tailscale's userspace HTTP proxy (http://tailscale:1055), which handles
   # MagicDNS (*.ts.net) resolution, WireGuard transport, TLS, and WebSockets.
   caddy:
     image: caddy:${CADDY_IMAGE_TAG:-2-alpine}
     container_name: ai-lab-bridge-caddy
     restart: unless-stopped
-    network_mode: service:tailscale
     depends_on:
       - tailscale
     environment:
@@ -40,9 +37,41 @@ services:
       HERMES_WEB_PORT: ${HERMES_WEB_PORT:-9119}
       N8N_PORT: ${N8N_PORT:-5678}
       HERMES_API_PORT: ${HERMES_API_PORT:-8642}
-      HTTP_PROXY: http://127.0.0.1:1055
-      HTTPS_PROXY: http://127.0.0.1:1055
-      NO_PROXY: localhost,127.0.0.1
+      HTTP_PROXY: http://tailscale:1055
+      HTTPS_PROXY: http://tailscale:1055
+      NO_PROXY: localhost,127.0.0.1,tailscale,caddy,n8n-rewrite
+    ports:
+      # Bound strictly to 127.0.0.1 so only this machine can reach the bridge.
+      - "127.0.0.1:${LAUNCHPAD_PORT:-80}:80"
+      - "127.0.0.1:${HERMES_WEB_PORT:-9119}:9119"
+      - "127.0.0.1:${HERMES_API_PORT:-8642}:8642"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./launchpad:/srv/launchpad:ro
+    networks:
+      - bridge-net
+
+  # Lightweight nginx sub_filter front-end for n8n (:5678 -> http://caddy:15678).
+  # Rewrites embedded https://<TS_FQDN>:8443 URLs in n8n HTML, JSON, JS, and SSE
+  # responses into http://localhost:<N8N_PORT> so Form Completion ("Show Answer")
+  # events and Form Trigger links work cleanly on localhost without host Tailscale.
+  n8n-rewrite:
+    image: nginx:${NGINX_IMAGE_TAG:-alpine}
+    container_name: ai-lab-bridge-n8n-rewrite
+    restart: unless-stopped
+    depends_on:
+      - caddy
+    environment:
+      TS_FQDN: ${TS_FQDN:?Set TS_FQDN in .env before starting}
+      N8N_PORT: ${N8N_PORT:-5678}
+      NGINX_ENVSUBST_FILTER: "^(TS_FQDN|N8N_PORT)$$"
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    volumes:
+      - ./n8n-rewrite.conf.template:/etc/nginx/templates/default.conf.template:ro
+    networks:
+      - bridge-net
+
+networks:
+  bridge-net:
+    driver: bridge
