@@ -41,17 +41,17 @@ N8N_OWNER_FIRST_NAME="$(read_env_val N8N_OWNER_FIRST_NAME "Lab")"
 N8N_OWNER_LAST_NAME="$(read_env_val N8N_OWNER_LAST_NAME "Owner")"
 N8N_URL="http://127.0.0.1:${N8N_PORT}"
 
-echo "[seed-n8n] Waiting for ${CONTAINER} on ${N8N_URL}/healthz..."
+echo "[seed-n8n] Waiting for ${CONTAINER} on ${N8N_URL}/healthz/readiness..."
 ready=false
-for _ in $(seq 1 30); do
-  if curl -fsS --max-time 3 "${N8N_URL}/healthz" >/dev/null 2>&1; then
+for _ in $(seq 1 45); do
+  if curl -fsS --max-time 3 "${N8N_URL}/healthz/readiness" >/dev/null 2>&1; then
     ready=true
     break
   fi
   sleep 2
 done
 if [[ "${ready}" != "true" ]]; then
-  echo "[seed-n8n] n8n did not respond on ${N8N_URL}/healthz. Start it first with: docker compose up -d" >&2
+  echo "[seed-n8n] n8n did not respond on ${N8N_URL}/healthz/readiness. Start it first with: docker compose up -d" >&2
   exit 1
 fi
 
@@ -63,7 +63,14 @@ check_show_setup() {
         process.stdin.on("end", () => {
           try {
             const j = JSON.parse(buf);
-            console.log(Boolean(j?.data?.userManagement?.showSetupOnFirstLoad));
+            const um = (j && (j.data?.userManagement || j.userManagement)) || {};
+            if (um.showSetupOnFirstLoad === true || um.isInstanceOwnerSetUp === false) {
+              console.log("true");
+            } else if (um.showSetupOnFirstLoad === false || um.isInstanceOwnerSetUp === true) {
+              console.log("false");
+            } else {
+              console.log("unknown");
+            }
           } catch (_) {
             console.log("unknown");
           }
@@ -71,7 +78,14 @@ check_show_setup() {
       '
 }
 
-show_setup="$(check_show_setup)"
+show_setup="unknown"
+for _ in $(seq 1 15); do
+  show_setup="$(check_show_setup)"
+  if [[ "${show_setup}" == "true" || "${show_setup}" == "false" ]]; then
+    break
+  fi
+  sleep 2
+done
 
 if [[ "${show_setup}" == "true" ]]; then
   if [[ -n "${N8N_OWNER_EMAIL}" && -n "${N8N_OWNER_PASSWORD}" ]]; then

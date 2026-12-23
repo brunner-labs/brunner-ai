@@ -119,10 +119,10 @@ cmd_seed_n8n() {
   local n8n_url="http://127.0.0.1:5678"
   local marker="${MOUNT_POINT}/n8n/.starter-workflows-seeded"
 
-  echo "[seed-n8n] Waiting for n8n to become healthy..."
+  echo "[seed-n8n] Waiting for n8n readiness (DB migrations & REST API)..."
   local ready=false
-  for _ in $(seq 1 30); do
-    if curl -fsS --max-time 3 "${n8n_url}/healthz" >/dev/null 2>&1; then
+  for _ in $(seq 1 45); do
+    if curl -fsS --max-time 3 -H "X-Forwarded-For: 127.0.0.1" "${n8n_url}/healthz/readiness" >/dev/null 2>&1; then
       ready=true
       break
     fi
@@ -130,13 +130,28 @@ cmd_seed_n8n() {
   done
 
   if [[ "${ready}" != "true" ]]; then
-    echo "[seed-n8n] n8n did not respond on ${n8n_url}/healthz within 60s; skipping seeding for now."
+    echo "[seed-n8n] n8n did not respond on ${n8n_url}/healthz/readiness within 90s; skipping seeding for now."
     return 0
   fi
 
-  local show_setup
-  show_setup="$(curl -fsS --max-time 5 "${n8n_url}/rest/settings" 2>/dev/null \
-    | jq -r '.data.userManagement.showSetupOnFirstLoad // false' 2>/dev/null || echo "unknown")"
+  local show_setup="unknown"
+  local settings_body=""
+  for _ in $(seq 1 15); do
+    settings_body="$(curl -fsS --max-time 5 -H "X-Forwarded-For: 127.0.0.1" "${n8n_url}/rest/settings" 2>/dev/null || true)"
+    if [[ -n "${settings_body}" ]]; then
+      show_setup="$(printf '%s' "${settings_body}" | jq -r '
+        (.data.userManagement // .userManagement // {}) as $um |
+        if ($um.showSetupOnFirstLoad == true or $um.isInstanceOwnerSetUp == false) then "true"
+        elif ($um.showSetupOnFirstLoad == false or $um.isInstanceOwnerSetUp == true) then "false"
+        else "unknown" end
+      ' 2>/dev/null || echo "unknown")"
+      if [[ "${show_setup}" == "true" || "${show_setup}" == "false" ]]; then
+        break
+      fi
+    fi
+    sleep 2
+  done
+  echo "[seed-n8n] Owner setup needed: ${show_setup}"
 
   if [[ "${show_setup}" == "true" ]]; then
     local owner_email="${NEW_N8N_OWNER_EMAIL:-${N8N_OWNER_EMAIL:-admin@ailab.local}}"
@@ -162,8 +177,8 @@ cmd_seed_n8n() {
       if [[ "${http_code}" == "200" || "${http_code}" == "201" ]]; then
         echo "[seed-n8n] Created n8n owner account cleanly."
         sleep 2
-        show_setup="$(curl -fsS --max-time 5 "${n8n_url}/rest/settings" 2>/dev/null \
-          | jq -r '.data.userManagement.showSetupOnFirstLoad // false' 2>/dev/null || echo "false")"
+        show_setup="$(curl -fsS --max-time 5 -H "X-Forwarded-For: 127.0.0.1" "${n8n_url}/rest/settings" 2>/dev/null \
+          | jq -r '(.data.userManagement // .userManagement // {}) as $um | if ($um.showSetupOnFirstLoad == false or $um.isInstanceOwnerSetUp == true) then "false" else "true" end' 2>/dev/null || echo "false")"
       else
         echo "[seed-n8n] Warning: /rest/owner/setup returned HTTP ${http_code}: $(cat "${resp_file}")"
         echo "[seed-n8n] (n8n passwords require 8+ chars with at least 1 uppercase letter and 1 number.)"
@@ -176,7 +191,7 @@ cmd_seed_n8n() {
   fi
 
   if [[ "${show_setup}" != "false" ]]; then
-    echo "[seed-n8n] Skipping credential/workflow import until n8n owner setup is complete."
+    echo "[seed-n8n] Skipping credential/workflow import (owner setup status=${show_setup})."
     return 0
   fi
 
