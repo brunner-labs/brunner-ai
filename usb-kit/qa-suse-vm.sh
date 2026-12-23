@@ -136,8 +136,8 @@ else
   TS_BRIDGE_HOSTNAME="ai-lab-qa-${DISTRO}" \
   GIFT_HEADING="Merry Christmas — QA Smoke Test" \
   GIFT_MESSAGE="Running offline verification from an openSUSE ${DISTRO} Lima VM." \
-  LAB_LOGIN_USER="admin@ailab.local" \
-  LAB_LOGIN_PASS="" \
+  LAB_LOGIN_USER="${LAB_LOGIN_USER:-admin@ailab.local}" \
+  LAB_LOGIN_PASS="${LAB_LOGIN_PASS:-}" \
     "${SCRIPT_DIR}/prepare-usb.sh" "${USB_DIR}" >/dev/null
   # Clear dummy key so tailscaled stays up cleanly in NeedsLogin state during offline QA.
   awk 'index($0, "TS_AUTHKEY=") == 1 { print "TS_AUTHKEY="; next } { print }' \

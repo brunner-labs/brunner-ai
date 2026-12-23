@@ -85,7 +85,7 @@ fi
 # Escape HTML special characters for safe embedding in index.html
 escape_html() {
   printf '%s' "$1" \
-    | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e "s/'/\\&#39;/g"
+    | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e "s/'/\&\#39;/g"
 }
 
 HEADING_ESC="$(escape_html "${GIFT_HEADING}")"

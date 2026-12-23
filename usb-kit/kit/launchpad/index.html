@@ -531,7 +531,8 @@
       const passEl = document.getElementById("lab-pass-val");
       const togglePassBtn = document.getElementById("toggle-pass-btn");
       const secretVal = (passEl && passEl.getAttribute("data-secret")) || "";
-      if (secretVal && secretVal !== "__LAB_LOGIN_PASS__") {
+      const unrenderedPlaceholder = "__" + "LAB_LOGIN_PASS" + "__";
+      if (secretVal && secretVal !== unrenderedPlaceholder) {
         loginPanel.style.display = "block";
         let revealed = false;
         togglePassBtn.addEventListener("click", () => {
