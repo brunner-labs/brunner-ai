@@ -9,11 +9,9 @@ resource "oci_core_volume" "data" {
   size_in_gbs         = var.data_volume_size_gb
   vpus_per_gb         = 10
 
-  # Wait until the compute instance succeeds before creating the block volume so
-  # OCI Ampere A1 "Out of host capacity" retries across Availability Domains do
-  # not leave behind an orphaned volume protected by prevent_destroy.
-  depends_on = [oci_core_instance.lab]
-
+  # Intentionally independent of oci_core_instance.lab so guarded compute-only
+  # destroys (tofu destroy -target=oci_core_instance.lab ...) never pull this
+  # persistent volume into the destroy plan.
   lifecycle {
     prevent_destroy = true
   }
