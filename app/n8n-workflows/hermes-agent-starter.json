@@ -38,7 +38,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"hermes-agent\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($json.prompt) }}\n    }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: 'hermes-agent', messages: [{ role: 'user', content: String($json.prompt || 'Give me a quick 3-bullet summary of what you can help me automate in this AI lab.') }] }) }}",
         "options": {
           "timeout": 120000
         }
@@ -57,7 +57,7 @@
     },
     {
       "parameters": {
-        "content": "## Wiring n8n to Hermes Agent\n\nThis workflow is **pre-wired** to your `Hermes Agent API` Header Auth credential (`Authorization: Bearer <HERMES_API_KEY>`).\n\nJust click **Test workflow**! *(If you imported this JSON manually into another n8n instance, attach a Header Auth credential on **Ask Hermes Agent**.)*\n\nBecause n8n and Hermes share the private Docker network, requests stay completely local at `http://hermes-agent:8642/v1` and Hermes routes LLM calls through your OpenRouter key.",
+        "content": "## Wiring n8n to Hermes Agent\n\nThis workflow is **pre-wired** to your `Hermes Agent API` Header Auth credential (`Authorization: Bearer <HERMES_API_KEY>`).\n\nJust click **Execute** at the bottom! Double-click **Set Prompt** to change the question anytime.\n\nBecause n8n and Hermes share the private Docker network, requests stay completely local at `http://hermes-agent:8642/v1` and Hermes routes LLM calls through your OpenRouter key.",
         "height": 260,
         "width": 440
       },

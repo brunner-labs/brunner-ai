@@ -11,6 +11,7 @@ on:
         options:
           - sync-config-and-upgrade
           - sync-config
+          - refresh-workflows
           - upgrade
           - backup
           - status
@@ -42,7 +43,7 @@ jobs:
           ping: ${{ secrets.TS_HOSTNAME || 'ai-lab' }}
 
       - name: Sync latest compose & maintenance scripts to VM
-        if: inputs.action == 'sync-config-and-upgrade' || inputs.action == 'sync-config' || inputs.action == 'upgrade'
+        if: inputs.action == 'sync-config-and-upgrade' || inputs.action == 'sync-config' || inputs.action == 'refresh-workflows' || inputs.action == 'upgrade'
         env:
           TS_HOST: ${{ secrets.TS_HOSTNAME || 'ai-lab' }}
         run: |
@@ -120,6 +121,10 @@ jobs:
             sync-config)
               ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@${TS_HOST}" \
                 "sudo /usr/local/bin/ai-lab-maintain.sh status --redact"
+              ;;
+            refresh-workflows)
+              ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@${TS_HOST}" \
+                "sudo /usr/local/bin/ai-lab-maintain.sh seed-n8n --force-workflows"
               ;;
             backup)
               ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "ubuntu@${TS_HOST}" \

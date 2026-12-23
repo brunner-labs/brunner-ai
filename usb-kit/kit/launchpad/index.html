@@ -224,6 +224,42 @@
       border-color: var(--blue);
       color: var(--text);
     }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .form-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .form-tile:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--blue);
+    }
+    .form-tile strong {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .form-tile span {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .form-tile .url-pill {
+      margin-top: auto;
+      padding: 0.2rem 0.48rem;
+      font-size: 0.74rem;
+    }
     .prompt-list {
       list-style: none;
       margin: 0;
@@ -414,6 +450,35 @@
       </div>
       <div class="note">
         Stored strictly on this computer (<code>127.0.0.1</code> only)—never published online.
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>1-Click AI Forms (Powered by Your n8n Workflows)</h3>
+      <div class="form-grid">
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/model-arena" target="_blank" rel="noopener">
+          <strong>⚔️ AI Model Arena</strong>
+          <span>Ask one prompt and compare two OpenRouter models side by side.</span>
+          <span class="url-pill">/form/model-arena</span>
+        </a>
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/roundtable" target="_blank" rel="noopener">
+          <strong>🎭 3-Persona Roundtable</strong>
+          <span>Get Teacher, Skeptical Engineer, and Creative Brainstormer takes at once.</span>
+          <span class="url-pill">/form/roundtable</span>
+        </a>
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/photo-id" target="_blank" rel="noopener">
+          <strong>📷 Photo Identifier</strong>
+          <span>Upload a photo of any tool, plant, part, or label for instant ID + tips.</span>
+          <span class="url-pill">/form/photo-id</span>
+        </a>
+        <a class="form-tile" href="http://localhost:__N8N_PORT__/form/summarizer" target="_blank" rel="noopener">
+          <strong>📰 Article Summarizer</strong>
+          <span>Paste any web article URL and let Hermes boil it down into 5 bullets.</span>
+          <span class="url-pill">/form/summarizer</span>
+        </a>
+      </div>
+      <div class="note">
+        <strong>First time opening a form?</strong> Make sure that workflow is switched to <strong>Published</strong> in <a href="http://localhost:__N8N_PORT__" target="_blank" rel="noopener" style="color: var(--blue);">n8n</a> (top-right toggle) so its live form link is active.
       </div>
     </section>
 

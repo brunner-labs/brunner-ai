@@ -76,7 +76,7 @@
     },
     {
       "parameters": {
-        "content": "## OpenRouter Credit Watchdog\n\n1. **Query OpenRouter Key Info** is pre-wired to your `OpenRouter` Header Auth credential.\n2. Click **Test workflow** anytime to see spend and remaining budget.\n3. Connect a **Telegram** or **Send Email** node to the `true` output of **Remaining < $2.00?** to get an automatic low-balance heads-up.",
+        "content": "## OpenRouter Credit Watchdog\n\n1. **Query OpenRouter Key Info** is pre-wired to your `OpenRouter` Header Auth credential.\n2. Click **Execute** anytime to see spend and remaining budget.\n3. Connect a **Telegram** or **Send Email** node to the `true` output of **Remaining < $2.00?** and click **Publish** for an automatic daily low-balance heads-up.",
         "height": 200,
         "width": 460
       },

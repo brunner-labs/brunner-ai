@@ -62,7 +62,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"hermes-agent\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify('Using your daily-briefing skill, turn these headlines into a calm, friendly 5-bullet morning briefing with 1 interesting tech highlight:\\n\\n' + $json.headlines) }}\n    }\n  ]\n}",
+        "jsonBody": "={{ JSON.stringify({ model: 'hermes-agent', messages: [{ role: 'user', content: 'Using your daily-briefing skill, turn these headlines into a calm, friendly 5-bullet morning briefing with 1 interesting tech highlight:\\n\\n' + String($json.headlines || 'No headlines fetched.') }] }) }}",
         "options": { "timeout": 120000 }
       },
       "id": "brief-hermes-1",
@@ -79,7 +79,7 @@
     },
     {
       "parameters": {
-        "content": "## Morning Briefing Setup\n\n1. **Write Briefing with Hermes** is pre-wired to your `Hermes Agent API` credential.\n2. Swap the RSS URLs for your favorite news, sports, or hobby feeds.\n3. Optionally add a **Telegram** or **Send Email** node after Hermes to deliver your briefing automatically each morning.",
+        "content": "## Morning Briefing Setup\n\n1. **Write Briefing with Hermes** is pre-wired to your `Hermes Agent API` credential.\n2. Click **Execute** to run a briefing right now, or **Publish** to run every morning at 7:30.\n3. Swap the RSS URLs for your favorite news, sports, or hobby feeds, and optionally add a **Telegram** or **Send Email** node after Hermes.",
         "height": 190,
         "width": 480
       },

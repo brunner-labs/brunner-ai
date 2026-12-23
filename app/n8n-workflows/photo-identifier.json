@@ -28,9 +28,12 @@
           ]
         },
         "responseMode": "lastNode",
-        "options": {}
+        "options": {
+          "path": "photo-id"
+        }
       },
       "id": "photo-form-1",
+      "webhookId": "photo-id",
       "name": "Upload Photo Form",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -81,7 +84,7 @@
     },
     {
       "parameters": {
-        "content": "## Photo Identifier\n\n1. **Analyze Photo via OpenRouter** is pre-wired to your `OpenRouter` Header Auth credential.\n2. Uses `google/gemini-2.5-flash` by default (fast, inexpensive vision model—or try `openrouter/free` / any vision slug on OpenRouter).\n3. Click **Test workflow** (or activate it) and drop in a photo!",
+        "content": "## Photo Identifier\n\n1. **Analyze Photo via OpenRouter** is pre-wired to your `OpenRouter` credential (uses `google/gemini-2.5-flash` by default).\n2. Make sure this workflow is **Published**, then open `http://localhost:5678/form/photo-id` (or `https://<your-lab>.ts.net:8443/form/photo-id`) in a browser tab to upload a photo and submit!",
         "height": 200,
         "width": 460
       },
