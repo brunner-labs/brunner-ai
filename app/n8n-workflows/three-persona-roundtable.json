@@ -125,6 +125,20 @@
     },
     {
       "parameters": {
+        "operation": "completion",
+        "completionTitle": "3-Persona Roundtable",
+        "completionMessage": "={{ 'PLAIN-ENGLISH TEACHER:\\n' + $json.plain_english_teacher + '\\n\\n────────────────────────\\n\\nSKEPTICAL ENGINEER:\\n' + $json.skeptical_engineer + '\\n\\n────────────────────────\\n\\nCREATIVE BRAINSTORMER:\\n' + $json.creative_brainstormer }}",
+        "options": {}
+      },
+      "id": "rt-done-1",
+      "webhookId": "roundtable-done",
+      "name": "Show Answer",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [1200, 340]
+    },
+    {
+      "parameters": {
         "content": "## 3-Persona Roundtable\n\nAll 3 persona nodes are pre-wired to your `OpenRouter` credential (defaults to `openrouter/free`).\n\n- **Submit your own question:** Make sure this workflow is **Published**, then open `http://localhost:5678/form/roundtable` (or `https://<your-lab>.ts.net:8443/form/roundtable`) in a new browser tab!\n- **Quick demo:** Click **Execute** at the bottom to test with a built-in sample question.",
         "height": 180,
         "width": 460
@@ -157,6 +171,9 @@
     },
     "Gather All 3 Voices": {
       "main": [[{ "node": "Format Roundtable", "type": "main", "index": 0 }]]
+    },
+    "Format Roundtable": {
+      "main": [[{ "node": "Show Answer", "type": "main", "index": 0 }]]
     }
   },
   "active": false,

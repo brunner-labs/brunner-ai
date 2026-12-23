@@ -68,7 +68,7 @@ You can switch which AI model Hermes Agent uses anytime—no terminal required:
 2. Edit **`OPENROUTER_MODEL`** and set it to any model slug from [openrouter.ai/models](https://openrouter.ai/models). Good everyday options:
    - `openrouter/free` — **default**: OpenRouter's automatic free router (picks an active zero-cost model with tool calling, no credits required)
    - `anthropic/claude-sonnet-4.5` — strong all-around reasoning & tool use (uses credits)
-   - `google/gemini-2.5-flash` — very fast and inexpensive (uses credits)
+   - `openrouter/auto` — OpenRouter's automatic paid frontier router (picks a strong active model automatically; never goes stale)
    - `openai/gpt-4o-mini` — fast, low-cost everyday helper (uses credits)
    - `nousresearch/hermes-4-70b` — Nous Research's open-weights Hermes model (uses credits)
    - `openrouter/auto` — lets OpenRouter pick automatically across paid models
