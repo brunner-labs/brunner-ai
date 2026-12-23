@@ -3,12 +3,28 @@ set -euo pipefail
 
 # Festive bootstrap script for the Private Cloud AI Lab local Docker bridge.
 # - Only host prerequisite: Docker (auto-installs on openSUSE and common Linux distros).
-# - Runs Tailscale + Caddy strictly inside isolated Docker containers (zero host VPN/DNS changes).
+# - Shows exact privileged (sudo) commands and asks for confirmation before running them
+#   (pass --yes or AI_LAB_ASSUME_YES=1 for unattended QA runs).
+# - Runs Tailscale + Caddy + nginx strictly inside isolated Docker containers (zero host VPN/DNS changes).
 # - Copies everything to ~/ai-lab so the USB thumbdrive can be safely ejected right after setup.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KIT_SRC="${SCRIPT_DIR}/kit"
 INSTALL_DIR="${AI_LAB_DIR:-$HOME/ai-lab}"
+ASSUME_YES="${AI_LAB_ASSUME_YES:-0}"
+
+for arg in "$@"; do
+  case "${arg}" in
+    -y|--yes)
+      ASSUME_YES=1
+      ;;
+    -h|--help)
+      echo "Usage: bash unwrap.sh [--yes]"
+      echo "  -y, --yes   Skip interactive confirmation prompts before sudo commands"
+      exit 0
+      ;;
+  esac
+done
 
 # Colors (disabled automatically if stdout is not a TTY)
 if [[ -t 1 ]]; then
@@ -27,6 +43,55 @@ info()  { printf "${CYAN}[*]${RESET} %s\n" "$*"; }
 ok()    { printf "${GREEN}[+]${RESET} %s\n" "$*"; }
 warn()  { printf "${YELLOW}[!]${RESET} %s\n" "$*"; }
 error() { printf "${RED}[x]${RESET} %s\n" "$*" >&2; }
+
+# Display the exact sudo command(s) about to be executed and require explicit
+# confirmation from the user (unless --yes / AI_LAB_ASSUME_YES=1 is set).
+confirm_privileged() {
+  local title="$1"
+  shift
+  local note=""
+  if [[ "${1:-}" == "--note" ]]; then
+    note="$2"
+    shift 2
+  fi
+
+  printf "\n"
+  warn "Privileged action required: ${title}"
+  if [[ -n "${note}" ]]; then
+    printf "    %s\n" "${note}"
+  fi
+  printf "    The following command(s) will be run with sudo:\n"
+  local cmd
+  for cmd in "$@"; do
+    printf "      ${BOLD}%s${RESET}\n" "${cmd}"
+  done
+
+  if [[ "${ASSUME_YES}" == "1" ]]; then
+    info "Auto-confirmed (--yes / AI_LAB_ASSUME_YES=1)."
+    return 0
+  fi
+
+  local reply=""
+  printf "\n"
+  if [[ -r /dev/tty ]]; then
+    read -r -p "Proceed with these sudo command(s)? [y/N]: " reply </dev/tty || true
+  elif [[ -t 0 ]]; then
+    read -r -p "Proceed with these sudo command(s)? [y/N]: " reply || true
+  else
+    error "Interactive terminal required to confirm privileged sudo commands (or re-run with --yes)."
+    exit 1
+  fi
+  case "${reply}" in
+    y|Y|yes|YES)
+      return 0
+      ;;
+    *)
+      error "Aborted before running privileged commands."
+      echo "You can inspect and run the command(s) above manually, then re-run: bash unwrap.sh" >&2
+      exit 1
+      ;;
+  esac
+}
 
 print_banner() {
   printf "\n"
@@ -70,32 +135,73 @@ install_docker() {
     distro_like="${ID_LIKE:-}"
   fi
 
-  info "Docker is the one prerequisite—installing it now (you may be asked for your password)..."
+  local distro_label=""
+  local install_cmds=()
+  local distro_kind=""
   case "${distro_id} ${distro_like}" in
     *suse*|*opensuse*|*sles*)
-      info "Detected openSUSE / SUSE—installing Docker via zypper..."
-      sudo zypper --non-interactive refresh
-      sudo zypper --non-interactive install docker docker-compose
+      distro_kind="suse"
+      distro_label="openSUSE / SUSE"
+      install_cmds=(
+        "sudo zypper --non-interactive refresh"
+        "sudo zypper --non-interactive install docker docker-compose"
+      )
       ;;
     *ubuntu*|*debian*)
-      info "Detected Debian/Ubuntu—installing Docker..."
-      curl -fsSL https://get.docker.com | sudo sh
+      distro_kind="debian"
+      distro_label="Debian / Ubuntu"
+      install_cmds=("curl -fsSL https://get.docker.com | sudo sh")
       ;;
     *fedora*|*rhel*|*centos*)
-      info "Detected Fedora/RHEL—installing Docker..."
-      sudo dnf install -y docker docker-compose-plugin || curl -fsSL https://get.docker.com | sudo sh
+      distro_kind="fedora"
+      distro_label="Fedora / RHEL"
+      install_cmds=("sudo dnf install -y docker docker-compose-plugin")
       ;;
     *arch*)
-      info "Detected Arch Linux—installing Docker..."
-      sudo pacman -S --needed --noconfirm docker docker-compose
+      distro_kind="arch"
+      distro_label="Arch Linux"
+      install_cmds=("sudo pacman -S --needed --noconfirm docker docker-compose")
       ;;
     *)
       if [[ "$(uname -s)" == "Darwin" ]]; then
         error "Please install Docker Desktop (or OrbStack/Colima) on macOS, then re-run: bash unwrap.sh"
         exit 1
       fi
-      info "Attempting Docker install via get.docker.com..."
+      distro_kind="other"
+      distro_label="Linux"
+      install_cmds=("curl -fsSL https://get.docker.com | sudo sh")
+      ;;
+  esac
+
+  local planned_cmds=("${install_cmds[@]}")
+  if command -v systemctl >/dev/null 2>&1; then
+    planned_cmds+=("sudo systemctl enable --now docker")
+  fi
+  if [[ -n "${USER:-}" ]]; then
+    planned_cmds+=("sudo usermod -aG docker ${USER}")
+  fi
+
+  info "Docker is the one prerequisite (${distro_label})."
+  confirm_privileged "Install Docker, enable the service, and add '${USER:-your user}' to the docker group" \
+    "${planned_cmds[@]}"
+
+  case "${distro_kind}" in
+    suse)
+      sudo zypper --non-interactive refresh
+      sudo zypper --non-interactive install docker docker-compose
+      ;;
+    debian|other)
       curl -fsSL https://get.docker.com | sudo sh
+      ;;
+    fedora)
+      if ! sudo dnf install -y docker docker-compose-plugin; then
+        confirm_privileged "Fallback Docker install via official get.docker.com script" \
+          "curl -fsSL https://get.docker.com | sudo sh"
+        curl -fsSL https://get.docker.com | sudo sh
+      fi
+      ;;
+    arch)
+      sudo pacman -S --needed --noconfirm docker docker-compose
       ;;
   esac
 
@@ -116,20 +222,30 @@ detect_docker_cmd() {
   DOCKER_PREFIX=()
   if docker info >/dev/null 2>&1; then
     DOCKER_PREFIX=(docker)
-  elif sudo docker info >/dev/null 2>&1; then
-    DOCKER_PREFIX=(sudo docker)
   else
-    if command -v systemctl >/dev/null 2>&1; then
-      info "Starting Docker daemon..."
+    # Check whether the Docker daemon needs to be started first (no sudo needed to query systemd).
+    if command -v systemctl >/dev/null 2>&1 && ! systemctl is-active --quiet docker 2>/dev/null; then
+      confirm_privileged "Start and enable the Docker daemon" \
+        "sudo systemctl enable --now docker"
       sudo systemctl enable --now docker
     fi
+
+    # Retry without sudo in case the user already belongs to the docker group.
     if docker info >/dev/null 2>&1; then
       DOCKER_PREFIX=(docker)
-    elif sudo docker info >/dev/null 2>&1; then
-      DOCKER_PREFIX=(sudo docker)
     else
-      error "Docker daemon is not responding. Start Docker and re-run: bash unwrap.sh"
-      exit 1
+      confirm_privileged "Run Docker Compose with sudo for this first-time setup" \
+        --note "Your current shell doesn't have direct Docker socket access yet (new docker group membership applies after re-login)." \
+        "sudo docker info" \
+        "sudo docker compose pull" \
+        "sudo docker compose up -d --remove-orphans" \
+        "sudo docker exec ai-lab-bridge-tailscale tailscale status --json"
+      if sudo docker info >/dev/null 2>&1; then
+        DOCKER_PREFIX=(sudo docker)
+      else
+        error "Docker daemon is not responding. Start Docker and re-run: bash unwrap.sh"
+        exit 1
+      fi
     fi
   fi
 

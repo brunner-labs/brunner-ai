@@ -187,9 +187,9 @@ limactl shell --workdir / "${VM_NAME}" -- bash -lc 'cat /etc/os-release | grep -
 
 echo "[qa] Step 4: Running bash /mnt/usb/unwrap.sh inside openSUSE VM (${MODE} mode)..."
 if [[ "${MODE}" == "offline" ]]; then
-  limactl shell --workdir / "${VM_NAME}" -- env AI_LAB_OFFLINE_QA=1 bash /mnt/usb/unwrap.sh
+  limactl shell --workdir / "${VM_NAME}" -- env AI_LAB_OFFLINE_QA=1 AI_LAB_ASSUME_YES=1 bash /mnt/usb/unwrap.sh
 else
-  limactl shell --workdir / "${VM_NAME}" -- bash /mnt/usb/unwrap.sh
+  limactl shell --workdir / "${VM_NAME}" -- env AI_LAB_ASSUME_YES=1 bash /mnt/usb/unwrap.sh
 
   echo "[qa] Step 5: Verifying TS_AUTHKEY was scrubbed from ~/ai-lab/.env..."
   limactl shell --workdir / "${VM_NAME}" -- bash -lc '
