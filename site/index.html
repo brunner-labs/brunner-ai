@@ -613,6 +613,7 @@
         <a href="#try">Ideas</a>
         <a href="#start">Quick Start</a>
         <a href="#faq">FAQ</a>
+        <a href="https://github.com/brunner-labs/brunner-ai" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </nav>
@@ -909,13 +910,18 @@
 
     <footer>
       Private AI Lab &bull; Built for curiosity, tinkering, and zero-stress experimenting.
+      <div style="margin-top: 0.65rem;">
+        <a href="https://github.com/brunner-labs/brunner-ai" target="_blank" rel="noopener" style="color: var(--blue); text-decoration: none; font-weight: 600;">
+          View Full Source, Docs &amp; Workflows on GitHub &rarr;
+        </a>
+      </div>
     </footer>
   </main>
 
   <script>
     (function () {
       // Optional client-side personalization via URL query parameters so zero personal
-      // names ever need to be committed to git (e.g. ?to=Dad&from=Cameron&note=Merry+Christmas!).
+      // names ever need to be committed to git (e.g. ?to=Dad&from=Your+Name&note=Merry+Christmas!).
       const params = new URLSearchParams(window.location.search);
       const to = (params.get("to") || "").trim().slice(0, 60);
       const from = (params.get("from") || "").trim().slice(0, 60);

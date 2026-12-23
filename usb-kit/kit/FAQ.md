@@ -59,3 +59,4 @@ Everything from the USB drive was copied locally so you don't need the thumbdriv
 - Guides: `~/ai-lab/docs/`
 - Starter n8n workflows: `~/ai-lab/starter-workflows/`
 - This FAQ: `~/ai-lab/FAQ.md`
+- Full GitHub repository & docs: https://github.com/brunner-labs/brunner-ai
