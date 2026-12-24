@@ -139,8 +139,12 @@ CADDY_IMAGE_TAG=2-alpine
 NGINX_IMAGE_TAG=alpine
 EOF
 
-chmod 600 "${TARGET_DIR}/kit/.env" 2>/dev/null || true
-chmod +x "${TARGET_DIR}/unwrap.sh" 2>/dev/null || true
+# Files on the portable USB drive must be readable by whatever user plugs it in
+# on the target computer (different UID than the builder). unwrap.sh immediately
+# installs the local copy in ~/ai-lab/.env as 0600 owned by the target user and
+# scrubs TS_AUTHKEY once connected.
+chmod 644 "${TARGET_DIR}/kit/.env" 2>/dev/null || true
+chmod 755 "${TARGET_DIR}/unwrap.sh" 2>/dev/null || true
 
 cat > "${TARGET_DIR}/README.txt" <<'EOF'
 ======================================================
@@ -166,6 +170,8 @@ What it does:
     start/stop commands) so you can eject this USB drive as soon
     as it finishes.
 EOF
+
+chmod -R a+rX "${TARGET_DIR}" 2>/dev/null || true
 
 echo
 echo "Done! Gift kit written to: ${TARGET_DIR}"

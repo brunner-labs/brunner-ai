@@ -417,13 +417,12 @@ main() {
   info "Copying AI Lab bridge files to ${INSTALL_DIR}..."
   mkdir -p "${INSTALL_DIR}/state/tailscale" "${INSTALL_DIR}/launchpad"
   chmod 700 "${INSTALL_DIR}/state/tailscale" 2>/dev/null || true
-  cp "${KIT_SRC}/docker-compose.yml" "${INSTALL_DIR}/docker-compose.yml"
-  cp "${KIT_SRC}/Caddyfile" "${INSTALL_DIR}/Caddyfile"
-  cp "${KIT_SRC}/n8n-rewrite.conf.template" "${INSTALL_DIR}/n8n-rewrite.conf.template"
-  (umask 077 && cp "${KIT_SRC}/launchpad/index.html" "${INSTALL_DIR}/launchpad/index.html")
-  chmod 600 "${INSTALL_DIR}/launchpad/index.html" 2>/dev/null || true
+  install -m 0644 "${KIT_SRC}/docker-compose.yml" "${INSTALL_DIR}/docker-compose.yml"
+  install -m 0644 "${KIT_SRC}/Caddyfile" "${INSTALL_DIR}/Caddyfile"
+  install -m 0644 "${KIT_SRC}/n8n-rewrite.conf.template" "${INSTALL_DIR}/n8n-rewrite.conf.template"
+  install -m 0600 "${KIT_SRC}/launchpad/index.html" "${INSTALL_DIR}/launchpad/index.html"
   if [[ -f "${KIT_SRC}/FAQ.md" ]]; then
-    cp "${KIT_SRC}/FAQ.md" "${INSTALL_DIR}/FAQ.md"
+    install -m 0644 "${KIT_SRC}/FAQ.md" "${INSTALL_DIR}/FAQ.md"
   fi
 
   # Also preserve bundled offline docs and starter workflows after ejecting the USB drive.
@@ -436,13 +435,12 @@ main() {
     cp -rf "${SCRIPT_DIR}/starter-workflows/." "${INSTALL_DIR}/starter-workflows/"
   fi
 
-  # Preserve an existing enrolled state if re-running, otherwise copy fresh .env from USB
-  # with 0600 permissions from creation (never world-readable even briefly).
+  # Preserve an existing enrolled state if re-running, otherwise install fresh .env
+  # from USB as 0600 owned by the current user (never world-readable even briefly).
   if [[ -f "${INSTALL_DIR}/.env" && -f "${INSTALL_DIR}/state/tailscale/tailscaled.state" ]]; then
     info "Existing enrolled bridge detected in ${INSTALL_DIR}; keeping existing .env and Tailscale state."
   else
-    (umask 077 && cp "${KIT_SRC}/.env" "${INSTALL_DIR}/.env")
-    chmod 600 "${INSTALL_DIR}/.env" 2>/dev/null || true
+    install -m 0600 "${KIT_SRC}/.env" "${INSTALL_DIR}/.env"
   fi
 
   LAUNCHPAD_PORT="$(get_env_var "${INSTALL_DIR}/.env" "LAUNCHPAD_PORT" "80")"
