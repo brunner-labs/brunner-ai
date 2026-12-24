@@ -62,8 +62,8 @@ if [[ -z "${TS_BRIDGE_HOSTNAME:-}" ]]; then
 fi
 
 if [[ -z "${GIFT_HEADING:-}" ]]; then
-  read -r -p "Launchpad heading [Merry Christmas — Welcome to Your AI Lab]: " GIFT_HEADING
-  GIFT_HEADING="${GIFT_HEADING:-Merry Christmas — Welcome to Your AI Lab}"
+  read -r -p 'Launchpad heading [Merry Christmas! — Welcome to Your AI Lab!]: ' GIFT_HEADING
+  GIFT_HEADING="${GIFT_HEADING:-Merry Christmas! — Welcome to Your AI Lab!}"
 fi
 
 if [[ -z "${GIFT_MESSAGE:-}" ]]; then

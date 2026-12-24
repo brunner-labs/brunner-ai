@@ -315,7 +315,7 @@ render_launchpad_ports() {
       -e "s|__HERMES_WEB_PORT__|${hermes_port}|g" \
       -e "s|__N8N_PORT__|${n8n_port}|g" \
       -e "s|__HERMES_API_PORT__|${api_port}|g" \
-      -e "s|__GIFT_HEADING__|Merry Christmas — Welcome to Your AI Lab|g" \
+      -e 's|__GIFT_HEADING__|Merry Christmas! — Welcome to Your AI Lab!|g' \
       -e "s|__GIFT_MESSAGE__|Your private cloud server is online and connected over an encrypted tunnel inside Docker. Zero changes to your system VPN or firewall—everything is right here on localhost.|g" \
       -e "s|__LAB_LOGIN_USER__|admin@ailab.local|g" \
       -e "s|__LAB_LOGIN_PASS__||g" \
