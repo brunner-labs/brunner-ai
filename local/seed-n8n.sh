@@ -90,18 +90,18 @@ done
 if [[ "${show_setup}" == "true" ]]; then
   if [[ -n "${N8N_OWNER_EMAIL}" && -n "${N8N_OWNER_PASSWORD}" ]]; then
     echo "[seed-n8n] Creating initial n8n owner account..."
-    payload="$(docker exec -u node \
-      -e EMAIL="${N8N_OWNER_EMAIL}" \
-      -e PW="${N8N_OWNER_PASSWORD}" \
-      -e FIRST="${N8N_OWNER_FIRST_NAME}" \
-      -e LAST="${N8N_OWNER_LAST_NAME}" \
+    payload="$(EMAIL="${N8N_OWNER_EMAIL}" \
+      PW="${N8N_OWNER_PASSWORD}" \
+      FIRST="${N8N_OWNER_FIRST_NAME}" \
+      LAST="${N8N_OWNER_LAST_NAME}" \
+      docker exec -u node -e EMAIL -e PW -e FIRST -e LAST \
       "${CONTAINER}" node -e 'console.log(JSON.stringify({email:process.env.EMAIL,password:process.env.PW,firstName:process.env.FIRST,lastName:process.env.LAST}))')"
-    resp_file="$(mktemp)"
+    resp_file="$(umask 077 && mktemp)"
     trap 'rm -f "${resp_file}"' EXIT
-    http_code="$(curl -sS -o "${resp_file}" -w '%{http_code}' --max-time 15 \
+    http_code="$(printf '%s' "${payload}" | curl -sS -o "${resp_file}" -w '%{http_code}' --max-time 15 \
       -X POST "${N8N_URL}/rest/owner/setup" \
       -H "Content-Type: application/json" \
-      -d "${payload}" || echo "000")"
+      --data-binary @- || echo "000")"
     if [[ "${http_code}" == "200" || "${http_code}" == "201" ]]; then
       echo "[seed-n8n] Created n8n owner account cleanly."
       sleep 2
@@ -125,9 +125,9 @@ fi
 
 if [[ -n "${HERMES_API_KEY}" || -n "${OPENROUTER_API_KEY}" ]]; then
   echo "[seed-n8n] Syncing Hermes & OpenRouter credentials into ${CONTAINER}..."
-  docker exec -u node \
-    -e HERMES_KEY_IN="${HERMES_API_KEY}" \
-    -e OPENROUTER_KEY_IN="${OPENROUTER_API_KEY}" \
+  HERMES_KEY_IN="${HERMES_API_KEY}" \
+  OPENROUTER_KEY_IN="${OPENROUTER_API_KEY}" \
+  docker exec -u node -e HERMES_KEY_IN -e OPENROUTER_KEY_IN \
     "${CONTAINER}" node -e '
       const fs = require("fs");
       const os = require("os");

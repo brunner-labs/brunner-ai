@@ -331,11 +331,11 @@ cmd_seed_n8n() {
         --arg firstName "${owner_first}" \
         --arg lastName "${owner_last}" \
         '{email: $email, password: $password, firstName: $firstName, lastName: $lastName}')"
-      http_code="$(curl -sS -o "${resp_file}" -w '%{http_code}' --max-time 15 \
+      http_code="$(printf '%s' "${payload}" | curl -sS -o "${resp_file}" -w '%{http_code}' --max-time 15 \
         -X POST "${n8n_url}/rest/owner/setup" \
         -H "Content-Type: application/json" \
         -H "X-Forwarded-For: 127.0.0.1" \
-        -d "${payload}" || echo "000")"
+        --data-binary @- || echo "000")"
       if [[ "${http_code}" == "200" || "${http_code}" == "201" ]]; then
         echo "[seed-n8n] Created n8n owner account cleanly."
         sleep 2

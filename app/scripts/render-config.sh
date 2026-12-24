@@ -66,8 +66,8 @@ if [[ -n "${PASSWORD_TO_HASH}" ]]; then
   echo "[render-config] Hashing Hermes Web UI Basic Auth password..."
   NEW_HASH=""
   if command -v docker >/dev/null 2>&1; then
-    NEW_HASH="$(docker run --rm --entrypoint "" \
-      -e PW="${PASSWORD_TO_HASH}" \
+    NEW_HASH="$(PW="${PASSWORD_TO_HASH}" docker run --rm --entrypoint "" \
+      -e PW \
       "nousresearch/hermes-agent:${HERMES_IMAGE_TAG}" \
       sh -c 'for py in python3 python /opt/hermes/.venv/bin/python; do
         if command -v "$py" >/dev/null 2>&1 || [ -x "$py" ]; then

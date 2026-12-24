@@ -35,24 +35,27 @@ gen_token() {
 mkdir -p "${HERMES_DIR}" "${N8N_DIR}" "${TS_DIR}" "${WORKSPACE_DIR}/inbox" "${WORKSPACE_DIR}/notes"
 
 if [[ ! -f "${ENV_FILE}" ]]; then
-  cp "${EXAMPLE_FILE}" "${ENV_FILE}"
+  (umask 077 && cp "${EXAMPLE_FILE}" "${ENV_FILE}")
   chmod 600 "${ENV_FILE}"
   echo "[init] Created ${ENV_FILE} from .env.example"
 fi
 
-# Populate missing random secrets in local/.env in-place.
+# Populate missing random secrets in local/.env in-place (with 0600 permissions from creation).
 set_if_empty() {
   local key="$1"
   local val="$2"
   if grep -qE "^${key}=$" "${ENV_FILE}"; then
     local tmp
-    tmp="$(mktemp)"
-    awk -v k="${key}" -v v="${val}" '
-      $0 == k "=" { print k "=" v; next }
-      { print }
-    ' "${ENV_FILE}" > "${tmp}"
+    tmp="$(umask 077 && mktemp)"
+    (
+      umask 077
+      awk -v k="${key}" -v v="${val}" '
+        $0 == k "=" { print k "=" v; next }
+        { print }
+      ' "${ENV_FILE}" > "${tmp}"
+    )
+    chmod 600 "${tmp}"
     mv "${tmp}" "${ENV_FILE}"
-    chmod 600 "${ENV_FILE}"
     echo "[init] Generated ${key} in local/.env"
   fi
 }
@@ -98,8 +101,8 @@ fi
 HERMES_DASHBOARD_PASSWORD_HASH="${EXISTING_HASH}"
 if [[ -n "${PASSWORD_TO_HASH}" ]]; then
   if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
-    HERMES_DASHBOARD_PASSWORD_HASH="$(docker run --rm --entrypoint "" \
-      -e PW="${PASSWORD_TO_HASH}" \
+    HERMES_DASHBOARD_PASSWORD_HASH="$(PW="${PASSWORD_TO_HASH}" docker run --rm --entrypoint "" \
+      -e PW \
       "nousresearch/hermes-agent:${HERMES_IMAGE_TAG}" \
       sh -c 'for py in python3 python /opt/hermes/.venv/bin/python; do
         if command -v "$py" >/dev/null 2>&1 || [ -x "$py" ]; then
@@ -119,8 +122,11 @@ PYHASH
   fi
 fi
 
-# Write local/data/hermes/.env (without HERMES_DASHBOARD_SESSION_TOKEN so browser login works)
-cat > "${HERMES_DIR}/.env" <<EOF
+# Write local/data/hermes/.env with 0600 permissions from creation
+# (without HERMES_DASHBOARD_SESSION_TOKEN so browser login works).
+(
+  umask 077
+  cat > "${HERMES_DIR}/.env.tmp" <<EOF
 OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
 API_SERVER_ENABLED=true
 API_SERVER_HOST=0.0.0.0
@@ -132,13 +138,15 @@ HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${HERMES_DASHBOARD_USERNAME}
 HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH=${HERMES_DASHBOARD_PASSWORD_HASH}
 HERMES_DASHBOARD_BASIC_AUTH_SECRET=${HERMES_DASHBOARD_BASIC_AUTH_SECRET}
 EOF
-if [[ -n "${TELEGRAM_BOT_TOKEN}" ]]; then
-  echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}" >> "${HERMES_DIR}/.env"
-fi
-if [[ -n "${TELEGRAM_ALLOWED_USERS}" ]]; then
-  echo "TELEGRAM_ALLOWED_USERS=${TELEGRAM_ALLOWED_USERS}" >> "${HERMES_DIR}/.env"
-fi
-chmod 600 "${HERMES_DIR}/.env"
+  if [[ -n "${TELEGRAM_BOT_TOKEN}" ]]; then
+    echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}" >> "${HERMES_DIR}/.env.tmp"
+  fi
+  if [[ -n "${TELEGRAM_ALLOWED_USERS}" ]]; then
+    echo "TELEGRAM_ALLOWED_USERS=${TELEGRAM_ALLOWED_USERS}" >> "${HERMES_DIR}/.env.tmp"
+  fi
+)
+chmod 600 "${HERMES_DIR}/.env.tmp"
+mv "${HERMES_DIR}/.env.tmp" "${HERMES_DIR}/.env"
 
 # Create or update local/data/hermes/config.yaml while preserving custom user sections.
 HERMES_CFG="${HERMES_DIR}/config.yaml"
